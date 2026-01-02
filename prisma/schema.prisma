@@ -1,0 +1,155 @@
+// Prisma Schema for CondomTrack
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Condominium {
+  id            String          @id @default(cuid())
+  name          String
+  address       String?
+  phone         String?
+  adminEmail    String
+  active        Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  // Relations
+  administrators Administrator[]
+  apartments     Apartment[]
+  deliveries     Delivery[]
+
+  @@index([active])
+  @@map("condominiums")
+}
+
+model Administrator {
+  id             String       @id @default(cuid())
+  condominiumId  String
+  email          String       @unique
+  authUserId     String       @unique
+  name           String
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  // Relations
+  condominium    Condominium  @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
+
+  @@index([condominiumId, active])
+  @@index([authUserId])
+  @@map("administrators")
+}
+
+model Apartment {
+  id             String       @id @default(cuid())
+  condominiumId  String
+  number         String       // e.g., "101", "A-202"
+  block          String?      // e.g., "A", "B"
+  residentName   String?
+  residentEmail  String?
+  residentPhone  String?
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  // Relations
+  condominium    Condominium  @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
+  residents      Resident[]
+  deliveries     Delivery[]
+
+  @@unique([condominiumId, number, block])
+  @@index([condominiumId, active])
+  @@map("apartments")
+}
+
+model Resident {
+  id            String      @id @default(cuid())
+  apartmentId   String
+  authUserId    String      @unique
+  name          String
+  phone         String?
+  active        Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  // Relations
+  apartment     Apartment   @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@index([apartmentId, active])
+  @@index([authUserId])
+  @@map("residents")
+}
+
+enum DeliveryStatus {
+  PENDING
+  DELIVERED
+  PICKED_UP
+}
+
+enum SizeType {
+  SMALL
+  MEDIUM
+  LARGE
+  EXTRA_LARGE
+}
+
+model Delivery {
+  id              String           @id @default(cuid())
+  condominiumId   String
+  apartmentId     String
+  trackingNumber  String
+  qrCodeUnique    String           @unique
+  sizeType        SizeType
+  arrivalDate     DateTime
+  arrivalTime     String           // HH:mm format
+  deliveryDate    DateTime?
+  deliveryTime    String?          // HH:mm format
+  digitalSignature String?         @db.Text
+  status          DeliveryStatus   @default(PENDING)
+  notes           String?          @db.Text
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  // Relations
+  condominium     Condominium      @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
+  apartment       Apartment        @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+  history         DeliveryHistory[]
+
+  @@index([condominiumId, status])
+  @@index([apartmentId])
+  @@index([trackingNumber])
+  @@index([qrCodeUnique])
+  @@index([status])
+  @@index([arrivalDate])
+  @@map("deliveries")
+}
+
+enum UserType {
+  ADMIN
+  RESIDENT
+  SYSTEM
+}
+
+model DeliveryHistory {
+  id             String         @id @default(cuid())
+  deliveryId     String
+  previousStatus DeliveryStatus
+  newStatus      DeliveryStatus
+  userType       UserType
+  userId         String?        // ID of admin or resident who made change
+  changeDate     DateTime       @default(now())
+  notes          String?        @db.Text
+
+  // Relations
+  delivery       Delivery       @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+
+  @@index([deliveryId])
+  @@index([changeDate])
+  @@map("delivery_history")
+}
