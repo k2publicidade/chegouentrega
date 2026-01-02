@@ -23,8 +23,9 @@ export default function RegisterPage() {
             if (result.error) {
                 setError(result.error);
             } else {
-                alert('Cadastro realizado com sucesso! Por favor, verifique seu email para confirmar a conta antes de fazer o login.');
-                router.push('/admin/login');
+                alert('Cadastro realizado com sucesso! Você será redirecionado para a página de login.');
+                // Force refresh and redirect to login
+                window.location.href = '/admin/login';
             }
         } catch (e) {
             console.error("Erro na submissão:", e);

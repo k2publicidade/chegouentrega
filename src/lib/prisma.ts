@@ -41,14 +41,14 @@ export function createTenantPrisma(condominiumId: string) {
           return result;
         },
         async create({ args, query }) {
-          args.data = { ...args.data, condominiumId };
+          args.data = { ...args.data, condominiumId } as any;
           return query(args);
         },
         async createMany({ args, query }) {
           if (Array.isArray(args.data)) {
-            args.data = args.data.map(d => ({ ...d, condominiumId }));
+            args.data = args.data.map(d => ({ ...d, condominiumId })) as any;
           } else {
-            args.data = { ...args.data, condominiumId };
+            args.data = { ...args.data, condominiumId } as any;
           }
           return query(args);
         },
@@ -88,14 +88,14 @@ export function createTenantPrisma(condominiumId: string) {
           return result;
         },
         async create({ args, query }) {
-          args.data = { ...args.data, condominiumId };
+          args.data = { ...args.data, condominiumId } as any;
           return query(args);
         },
         async createMany({ args, query }) {
           if (Array.isArray(args.data)) {
-            args.data = args.data.map(d => ({ ...d, condominiumId }));
+            args.data = args.data.map(d => ({ ...d, condominiumId })) as any;
           } else {
-            args.data = { ...args.data, condominiumId };
+            args.data = { ...args.data, condominiumId } as any;
           }
           return query(args);
         },

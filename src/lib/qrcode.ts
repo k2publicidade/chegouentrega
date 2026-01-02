@@ -28,10 +28,8 @@ export async function generateQRCodeImage(
 
   const qrString = JSON.stringify(qrData);
 
-  return QRCode.toDataURL(qrString, {
+  const dataUrl = await QRCode.toDataURL(qrString, {
     errorCorrectionLevel: 'H',
-    type: 'image/png',
-    quality: 0.92,
     margin: 1,
     width: 300,
     color: {
@@ -39,6 +37,8 @@ export async function generateQRCodeImage(
       light: '#FFFFFF'
     }
   });
+
+  return dataUrl;
 }
 
 /**
@@ -55,12 +55,14 @@ export async function generateQRCodeSVG(
 
   const qrString = JSON.stringify(qrData);
 
-  return QRCode.toString(qrString, {
+  const svgString = await QRCode.toString(qrString, {
     type: 'svg',
     errorCorrectionLevel: 'H',
     margin: 1,
     width: 300,
   });
+
+  return svgString;
 }
 
 /**

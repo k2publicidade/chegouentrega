@@ -79,6 +79,9 @@ export async function registerAdmin(formData: FormData) {
             return { condominium, admin };
         });
 
+        // Logout user after registration to force them to login
+        await supabase.auth.signOut();
+
         revalidatePath('/admin');
         return { success: true };
     } catch (dbError: any) {

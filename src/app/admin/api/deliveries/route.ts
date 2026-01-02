@@ -93,6 +93,7 @@ export async function POST(request: NextRequest) {
     // Create delivery with status PENDING
     const delivery = await db.delivery.create({
       data: {
+        condominiumId, // Explicitly set even though it's auto-injected by tenant-scoped Prisma
         apartmentId: validated.apartmentId,
         trackingNumber: validated.trackingNumber,
         qrCodeUnique,

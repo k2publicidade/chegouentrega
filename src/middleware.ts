@@ -1,5 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { PrismaClient } from "@prisma/client";
+
+// Initialize Prisma Client for middleware
+const prisma = new PrismaClient();
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({
@@ -52,78 +56,85 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(loginPath, request.url));
   }
 
-  // 2. If authenticated, determine role and tenant from DB
+  // 2. If authenticated, determine role and tenant from DB using Prisma
   if (user) {
     // Check if accessing protected routes
     const isAdminRoute = path.startsWith("/admin");
     const isResidentRoute = path.startsWith("/resident");
 
     if (isAdminRoute || isResidentRoute) {
-      // Try to find admin
-      const { data: admin } = await supabase
-        .from("administrators")
-        .select("id, condominiumId, active")
-        .eq("authUserId", user.id)
-        .single();
+      try {
+        // Try to find admin using Prisma
+        const admin = await prisma.administrator.findUnique({
+          where: { authUserId: user.id },
+          select: {
+            id: true,
+            condominiumId: true,
+            active: true,
+          },
+        });
 
-      if (admin) {
-        if (!admin.active) {
-          // Inactive admin
-          return NextResponse.redirect(new URL("/admin/login?error=inactive", request.url));
+        if (admin) {
+          if (!admin.active) {
+            // Inactive admin
+            return NextResponse.redirect(new URL("/admin/login?error=inactive", request.url));
+          }
+
+          // It is an admin
+          if (isResidentRoute && !path.startsWith("/resident/login")) {
+            // Admin trying to access resident route?
+            // Redirects to admin dashboard
+            return NextResponse.redirect(new URL("/admin", request.url));
+          }
+
+          // Pass headers
+          response.headers.set("x-condominium-id", admin.condominiumId);
+          response.headers.set("x-user-id", admin.id);
+          response.headers.set("x-user-role", "ADMIN");
+          return response;
         }
 
-        // It is an admin
-        if (isResidentRoute && !path.startsWith("/resident/login")) {
-          // Admin trying to access resident route? 
-          // Ideally redirects to admin dashboard
-          return NextResponse.redirect(new URL("/admin", request.url));
+        // Try to find resident using Prisma
+        const resident = await prisma.resident.findUnique({
+          where: { authUserId: user.id },
+          select: {
+            id: true,
+            apartmentId: true,
+            active: true,
+            apartment: {
+              select: {
+                condominiumId: true,
+              },
+            },
+          },
+        });
+
+        if (resident) {
+          if (!resident.active) {
+            return NextResponse.redirect(new URL("/resident/login?error=inactive", request.url));
+          }
+
+          // It is a resident
+          if (isAdminRoute && !path.startsWith("/admin/login")) {
+            return NextResponse.redirect(new URL("/resident", request.url));
+          }
+
+          // Pass headers
+          response.headers.set("x-condominium-id", resident.apartment.condominiumId);
+          response.headers.set("x-apartment-id", resident.apartmentId);
+          response.headers.set("x-user-id", resident.id);
+          response.headers.set("x-user-role", "RESIDENT");
+          return response;
         }
 
-        // Pass headers
-        response.headers.set("x-condominium-id", admin.condominiumId);
-        response.headers.set("x-user-id", admin.id); // The Administrator ID, not Auth ID
-        response.headers.set("x-user-role", "ADMIN");
-        return response;
-      }
-
-      // Try to find resident
-      const { data: resident } = await supabase
-        .from("residents")
-        .select("id, apartmentId, apartment(condominiumId), active")
-        .eq("authUserId", user.id)
-        .single();
-
-      if (resident) {
-        if (!resident.active) {
-          return NextResponse.redirect(new URL("/resident/login?error=inactive", request.url));
+        // User exists in Auth but not in our tables
+        if (!path.includes("/login") && !path.includes("/register")) {
+          return NextResponse.redirect(new URL("/admin/login?error=no_profile", request.url));
         }
-
-        // It is a resident
-        if (isAdminRoute && !path.startsWith("/admin/login")) {
-          return NextResponse.redirect(new URL("/resident", request.url));
-        }
-
-        // Pass headers
-        // Access nested condominiumId from apartment relation
-        // Supabase returns nested data as: apartment: { condominiumId: ... }
-        // Type assertion needed or safe access
-        const apartment = resident.apartment as any;
-        const condoId = apartment?.condominiumId;
-
-        if (condoId) {
-          response.headers.set("x-condominium-id", condoId);
-        }
-        response.headers.set("x-apartment-id", resident.apartmentId);
-        response.headers.set("x-user-id", resident.id);
-        response.headers.set("x-user-role", "RESIDENT");
-        return response;
-      }
-
-      // User exists in Auth but not in our tables (or lookup failed)
-      // Redirect to login or specialized error page
-      // But avoid redirect loops if they are already ON login page
-      if (!path.includes("/login")) {
-        return NextResponse.redirect(new URL("/admin/login?error=no_profile", request.url));
+      } catch (error) {
+        console.error("Middleware database error:", error);
+        // On database error, allow the request to proceed but log the error
+        // This prevents the entire app from breaking if DB is temporarily unavailable
       }
     }
   }
