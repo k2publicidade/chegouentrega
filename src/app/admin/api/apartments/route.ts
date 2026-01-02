@@ -102,11 +102,12 @@ export async function POST(request: NextRequest) {
     // Create apartment (condominiumId auto-added by tenant client)
     const apartment = await db.apartment.create({
       data: {
+        condominiumId,
         number: validated.number,
-        block: validated.block || null,
-        residentName: validated.residentName || null,
-        residentEmail: validated.residentEmail || null,
-        residentPhone: validated.residentPhone || null,
+        block: validated.block ?? null,
+        residentName: validated.residentName ?? null,
+        residentEmail: validated.residentEmail ?? null,
+        residentPhone: validated.residentPhone ?? null,
       },
     });
 
