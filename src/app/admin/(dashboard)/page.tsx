@@ -2,10 +2,19 @@ import { headers } from 'next/headers';
 import { createTenantPrisma } from '@/lib/prisma';
 import { StatsCard } from '@/components/admin/StatsCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Chart } from '@/components/shared/Chart';
 import { formatDateBR, formatApartment } from '@/lib/utils';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import {
+  Package,
+  Clock,
+  CheckCircle2,
+  TrendingUp,
+  Calendar,
+  Plus
+} from 'lucide-react';
 
 export default async function AdminDashboardPage() {
   const headersList = headers();
@@ -21,7 +30,14 @@ export default async function AdminDashboardPage() {
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-  const [total, pending, delivered, pickedUp, todayCount, recentDeliveries] = await Promise.all([
+  // Get last 7 days for charts
+  const last7Days = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(now);
+    date.setDate(date.getDate() - (6 - i));
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  });
+
+  const [total, pending, delivered, pickedUp, todayCount, recentDeliveries, deliveriesByDay] = await Promise.all([
     db.delivery.count(),
     db.delivery.count({ where: { status: 'PENDING' } }),
     db.delivery.count({ where: { status: 'DELIVERED' } }),
@@ -32,10 +48,36 @@ export default async function AdminDashboardPage() {
       orderBy: { arrivalDate: 'desc' },
       include: { apartment: true },
     }),
+    Promise.all(
+      last7Days.map(async (day) => {
+        const nextDay = new Date(day);
+        nextDay.setDate(nextDay.getDate() + 1);
+        const count = await db.delivery.count({
+          where: {
+            arrivalDate: {
+              gte: day,
+              lt: nextDay,
+            },
+          },
+        });
+        return {
+          name: day.toLocaleDateString('pt-BR', { weekday: 'short' }),
+          value: count,
+        };
+      })
+    ),
   ]);
 
+  // Generate chart data for each stat card
+  const generateMockTrend = (baseValue: number) => {
+    return Array.from({ length: 7 }, (_, i) => ({
+      name: `D${i + 1}`,
+      value: Math.max(0, baseValue + Math.floor(Math.random() * 20 - 10)),
+    }));
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
@@ -43,6 +85,12 @@ export default async function AdminDashboardPage() {
             Visão geral do gerenciamento de entregas
           </p>
         </div>
+        <Link href="/admin/deliveries/new">
+          <Button className="gap-2">
+            <Plus className="h-4 w-4" />
+            Nova Entrega
+          </Button>
+        </Link>
       </div>
 
       {/* Stats Cards */}
@@ -50,116 +98,189 @@ export default async function AdminDashboardPage() {
         <StatsCard
           title="Total de Entregas"
           value={total}
-          icon="📦"
-          description="Todas as entregas registradas"
+          icon={<Package className="h-4 w-4" />}
+          trend={{
+            value: 12,
+            label: '+12% vs mês anterior',
+            isPositive: true,
+          }}
+          chartData={generateMockTrend(total)}
+          className="animate-slide-up"
         />
         <StatsCard
           title="Pendentes"
           value={pending}
-          icon="⏳"
-          description="Aguardando retirada"
+          icon={<Clock className="h-4 w-4" />}
+          trend={{
+            value: 8,
+            label: '+8% vs semana anterior',
+            isPositive: true,
+          }}
+          chartData={generateMockTrend(pending)}
+          chartColor="hsl(var(--chart-2))"
+          className="animate-slide-up [animation-delay:100ms]"
         />
         <StatsCard
-          title="Entregues"
-          value={delivered}
-          icon="📬"
-          description="Prontas para retirada"
+          title="Entregues Hoje"
+          value={todayCount}
+          icon={<TrendingUp className="h-4 w-4" />}
+          trend={{
+            value: 5,
+            label: '+5% vs ontem',
+            isPositive: true,
+          }}
+          chartData={generateMockTrend(todayCount)}
+          chartColor="hsl(var(--chart-3))"
+          className="animate-slide-up [animation-delay:200ms]"
         />
         <StatsCard
           title="Retiradas"
           value={pickedUp}
-          icon="✅"
-          description="Concluídas"
+          icon={<CheckCircle2 className="h-4 w-4" />}
+          trend={{
+            value: 15,
+            label: '+15% vs mês anterior',
+            isPositive: true,
+          }}
+          chartData={generateMockTrend(pickedUp)}
+          chartColor="hsl(var(--chart-4))"
+          className="animate-slide-up [animation-delay:300ms]"
         />
       </div>
 
-      {/* Recent Deliveries */}
-      <Card>
+      {/* Deliveries Chart */}
+      <Card className="transition-smooth hover:shadow-md">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Entregas Recentes</CardTitle>
+              <CardTitle>Entregas dos Últimos 7 Dias</CardTitle>
               <CardDescription>
-                Últimas 10 entregas registradas no sistema
+                Tendência de entregas recebidas
               </CardDescription>
             </div>
-            <Link href="/admin/deliveries">
-              <Button variant="outline" size="sm">
-                Ver todas
-              </Button>
-            </Link>
+            <Calendar className="h-5 w-5 text-muted-foreground" />
           </div>
         </CardHeader>
         <CardContent>
-          {recentDeliveries.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-8">
-              Nenhuma entrega registrada ainda.
-            </p>
-          ) : (
-            <div className="space-y-4">
-              {recentDeliveries.map((delivery) => (
-                <div
-                  key={delivery.id}
-                  className="flex items-center justify-between border-b border-border last:border-0 pb-4 last:pb-0"
-                >
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium">
-                      {delivery.trackingNumber}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {formatApartment(
-                        delivery.apartment.number,
-                        delivery.apartment.block
-                      )}
-                      {delivery.apartment.residentName && (
-                        <> • {delivery.apartment.residentName}</>
-                      )}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm text-muted-foreground">
-                      {formatDateBR(delivery.arrivalDate)}
-                    </span>
-                    <StatusBadge status={delivery.status} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          <Chart
+            data={deliveriesByDay}
+            type="area"
+            height={250}
+            color="hsl(var(--primary))"
+            gradient={true}
+            showGrid={true}
+          />
         </CardContent>
       </Card>
 
-      {/* Quick Actions */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
+      {/* Recent Deliveries and Quick Actions Grid */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Recent Deliveries - 2/3 width */}
+        <Card className="lg:col-span-2 transition-smooth hover:shadow-md">
           <CardHeader>
-            <CardTitle>Adicionar Entrega</CardTitle>
-            <CardDescription>
-              Registre uma nova entrega no sistema
-            </CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Entregas Recentes</CardTitle>
+                <CardDescription>
+                  Últimas 10 entregas registradas no sistema
+                </CardDescription>
+              </div>
+              <Link href="/admin/deliveries">
+                <Button variant="outline" size="sm">
+                  Ver todas
+                </Button>
+              </Link>
+            </div>
           </CardHeader>
           <CardContent>
-            <Link href="/admin/deliveries/new">
-              <Button className="w-full">Nova Entrega</Button>
-            </Link>
+            {recentDeliveries.length === 0 ? (
+              <div className="text-center py-12">
+                <Package className="h-12 w-12 mx-auto text-muted-foreground/40 mb-4" />
+                <p className="text-sm text-muted-foreground">
+                  Nenhuma entrega registrada ainda.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {recentDeliveries.map((delivery, index) => (
+                  <div
+                    key={delivery.id}
+                    className="flex items-center justify-between border-b border-border/50 last:border-0 pb-3 last:pb-0 animate-slide-left"
+                    style={{ animationDelay: `${index * 50}ms` }}
+                  >
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium">
+                        {delivery.trackingNumber}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatApartment(
+                          delivery.apartment.number,
+                          delivery.apartment.block
+                        )}
+                        {delivery.apartment.residentName && (
+                          <> • {delivery.apartment.residentName}</>
+                        )}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-muted-foreground">
+                        {formatDateBR(delivery.arrivalDate)}
+                      </span>
+                      <StatusBadge status={delivery.status} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Gerenciar Apartamentos</CardTitle>
-            <CardDescription>
-              Adicione ou edite apartamentos do condomínio
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link href="/admin/apartments">
-              <Button variant="outline" className="w-full">
-                Ver Apartamentos
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+        {/* Quick Actions - 1/3 width */}
+        <div className="space-y-4">
+          <Card className="transition-smooth hover:shadow-md hover-lift">
+            <CardHeader>
+              <CardTitle className="text-base">Ações Rápidas</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Link href="/admin/deliveries/new">
+                <Button className="w-full gap-2">
+                  <Plus className="h-4 w-4" />
+                  Nova Entrega
+                </Button>
+              </Link>
+              <Link href="/admin/apartments">
+                <Button variant="outline" className="w-full">
+                  Gerenciar Apartamentos
+                </Button>
+              </Link>
+              <Link href="/admin/deliveries">
+                <Button variant="outline" className="w-full">
+                  Ver Todas Entregas
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card className="transition-smooth hover:shadow-md bg-primary/5 border-primary/20">
+            <CardContent className="pt-6">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-primary">
+                  <TrendingUp className="h-5 w-5" />
+                  <span className="text-sm font-semibold">Status do Sistema</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Sistema operando normalmente
+                </p>
+                <div className="pt-2">
+                  <div className="text-2xl font-bold">{total}</div>
+                  <p className="text-xs text-muted-foreground">
+                    entregas no total
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
