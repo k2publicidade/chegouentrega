@@ -9,28 +9,24 @@ export interface QRCodeData {
 /**
  * Generate a unique QR code identifier
  * Uses nanoid for cryptographically secure random IDs
+ * Format: CT-XXXXXXXX (CT prefix + 24 alphanumeric chars = easier to type manually)
  */
 export async function generateUniqueQRCode(): Promise<string> {
-  // Generate a 32-character unique ID
-  return nanoid(32);
+  // Generate a 24-character unique ID with CT prefix for easier identification
+  return `CT-${nanoid(24)}`;
 }
 
 /**
  * Generate QR code image as data URL
+ * Uses raw code directly (no JSON wrapper) for better scanning compatibility
  */
 export async function generateQRCodeImage(
   qrCodeUnique: string
 ): Promise<string> {
-  const qrData: QRCodeData = {
-    code: qrCodeUnique,
-    version: 1,
-  };
-
-  const qrString = JSON.stringify(qrData);
-
-  const dataUrl = await QRCode.toDataURL(qrString, {
-    errorCorrectionLevel: 'H',
-    margin: 1,
+  // Use raw code directly - simpler and more compatible with all scanners
+  const dataUrl = await QRCode.toDataURL(qrCodeUnique, {
+    errorCorrectionLevel: 'H', // High error correction for better reading
+    margin: 2, // Slightly larger margin for better detection
     width: 300,
     color: {
       dark: '#000000',
@@ -48,17 +44,11 @@ export async function generateQRCodeImage(
 export async function generateQRCodeSVG(
   qrCodeUnique: string
 ): Promise<string> {
-  const qrData: QRCodeData = {
-    code: qrCodeUnique,
-    version: 1,
-  };
-
-  const qrString = JSON.stringify(qrData);
-
-  const svgString = await QRCode.toString(qrString, {
+  // Use raw code directly
+  const svgString = await QRCode.toString(qrCodeUnique, {
     type: 'svg',
     errorCorrectionLevel: 'H',
-    margin: 1,
+    margin: 2,
     width: 300,
   });
 
@@ -92,24 +82,49 @@ export function parseQRCodeData(qrString: string): QRCodeData | null {
 
 /**
  * Validate QR code format
+ * Supports both old format (32 chars) and new format (CT-XXXX, 27 chars total)
  */
 export function isValidQRCode(qrCode: string): boolean {
-  // Check if it's a valid nanoid (alphanumeric, 32 chars)
-  return /^[A-Za-z0-9_-]{32}$/.test(qrCode);
+  if (!qrCode) return false;
+
+  // New format: CT-XXXXXXXXXXXXXXXXXXXXXXXX (CT- prefix + 24 chars = 27 total)
+  if (/^CT-[A-Za-z0-9_-]{24}$/.test(qrCode)) {
+    return true;
+  }
+
+  // Old format: 32 alphanumeric chars (for backwards compatibility)
+  if (/^[A-Za-z0-9_-]{32}$/.test(qrCode)) {
+    return true;
+  }
+
+  return false;
 }
 
 /**
  * Extract QR code from scanned text
- * Handles both JSON-encoded format {"code":"...","version":1} and raw codes
+ * Handles multiple formats:
+ * 1. Raw code (new format: CT-XXXX or old format: 32 chars)
+ * 2. JSON-encoded format {"code":"...","version":1} (legacy)
+ * 3. URL-encoded or with extra whitespace
  */
 export function extractQRCode(scannedText: string): string {
   if (!scannedText || typeof scannedText !== 'string') {
     return '';
   }
 
-  const trimmed = scannedText.trim();
+  // Clean up the text
+  let trimmed = scannedText.trim();
 
-  // Try to parse as JSON first (format from our QR generation)
+  // Remove any URL prefix if someone scanned a link
+  if (trimmed.includes('://')) {
+    const urlParts = trimmed.split('/');
+    const lastPart = urlParts[urlParts.length - 1];
+    if (lastPart) {
+      trimmed = lastPart;
+    }
+  }
+
+  // Try to parse as JSON first (legacy format from old QR generation)
   try {
     const parsed = JSON.parse(trimmed);
     if (parsed && typeof parsed.code === 'string') {
@@ -119,9 +134,21 @@ export function extractQRCode(scannedText: string): string {
     // Not JSON, continue to check other formats
   }
 
-  // Check if it's already a valid raw code
+  // Check if it's a valid code format
   if (isValidQRCode(trimmed)) {
     return trimmed;
+  }
+
+  // Try to find a CT- prefixed code in the text
+  const ctMatch = trimmed.match(/CT-[A-Za-z0-9_-]{24}/);
+  if (ctMatch) {
+    return ctMatch[0];
+  }
+
+  // Try to find old format code (32 alphanumeric chars)
+  const oldMatch = trimmed.match(/[A-Za-z0-9_-]{32}/);
+  if (oldMatch) {
+    return oldMatch[0];
   }
 
   // Return as-is for other formats (API will validate)

@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
-import { BrowserMultiFormatReader, DecodeHintType, BarcodeFormat } from '@zxing/library';
+import { Html5Qrcode, Html5QrcodeScanType, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { X, Camera, Upload, Keyboard, Loader2, AlertCircle, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { X, Camera, Upload, Keyboard, Loader2, AlertCircle, RefreshCw, CheckCircle2, Smartphone, Copy } from 'lucide-react';
 
 interface QRScannerProps {
     onScanSuccess: (decodedText: string) => void;
@@ -23,32 +22,38 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
     const [cameraAvailable, setCameraAvailable] = useState(true);
     const [isProcessingImage, setIsProcessingImage] = useState(false);
     const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
+    const [cameraPermissionDenied, setCameraPermissionDenied] = useState(false);
     const scannerRef = useRef<Html5Qrcode | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const zxingReaderRef = useRef<BrowserMultiFormatReader | null>(null);
+    const isMountedRef = useRef(true);
 
-    // Initialize ZXing reader with optimized hints
-    useEffect(() => {
-        const hints = new Map();
-        hints.set(DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.QR_CODE]);
-        hints.set(DecodeHintType.TRY_HARDER, true);
-        zxingReaderRef.current = new BrowserMultiFormatReader(hints);
+    // Check if we're on mobile
+    const isMobile = typeof window !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
-        return () => {
-            if (zxingReaderRef.current) {
-                zxingReaderRef.current.reset();
+    // Cleanup function
+    const cleanupScanner = useCallback(async () => {
+        if (scannerRef.current) {
+            try {
+                const state = scannerRef.current.getState();
+                if (state === 2) { // SCANNING
+                    await scannerRef.current.stop();
+                }
+            } catch (e) {
+                // Ignore errors during cleanup
             }
-        };
+            scannerRef.current = null;
+        }
     }, []);
 
+    // Initialize camera scanner
     useEffect(() => {
+        isMountedRef.current = true;
+
         if (scanMode !== 'camera') {
             setIsInitializing(false);
             return;
         }
-
-        let mounted = true;
 
         const initScanner = async () => {
             setIsInitializing(true);
@@ -57,119 +62,128 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
             // Wait for DOM to be ready
             await new Promise(resolve => setTimeout(resolve, 300));
 
-            if (!mounted) return;
+            if (!isMountedRef.current) return;
+
+            // Check if mediaDevices is supported
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                setCameraAvailable(false);
+                setError('Seu navegador nao suporta acesso a camera. Use o upload de imagem ou digite o codigo.');
+                setIsInitializing(false);
+                return;
+            }
 
             try {
-                // Check camera permissions first
+                // Request camera permission
+                let stream: MediaStream;
                 try {
-                    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: 'environment', // Back camera
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        }
+                    });
+                    // Stop the test stream
                     stream.getTracks().forEach(track => track.stop());
-                } catch (permErr) {
-                    console.error('Camera permission denied:', permErr);
+                } catch (permErr: any) {
+                    console.error('Camera permission error:', permErr);
+                    setCameraPermissionDenied(true);
                     setCameraAvailable(false);
-                    setError('Permissao de camera negada. Por favor, permita o acesso a camera nas configuracoes do navegador.');
+
+                    if (permErr.name === 'NotAllowedError' || permErr.name === 'PermissionDeniedError') {
+                        setError('Permissao de camera negada. Clique no icone de camera na barra de endereco para permitir.');
+                    } else if (permErr.name === 'NotFoundError' || permErr.name === 'DevicesNotFoundError') {
+                        setError('Nenhuma camera encontrada no dispositivo.');
+                    } else if (permErr.name === 'NotReadableError' || permErr.name === 'TrackStartError') {
+                        setError('Camera em uso por outro aplicativo. Feche outros apps que usam camera.');
+                    } else {
+                        setError('Nao foi possivel acessar a camera. Use o upload de imagem ou digite o codigo.');
+                    }
                     setIsInitializing(false);
                     return;
                 }
 
+                if (!isMountedRef.current) return;
+
+                // Create scanner instance
                 const scanner = new Html5Qrcode("qr-reader", {
                     formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
                     verbose: false
                 });
                 scannerRef.current = scanner;
 
-                // Get available cameras
-                const cameras = await Html5Qrcode.getCameras();
-
-                if (cameras.length === 0) {
-                    setCameraAvailable(false);
-                    setError('Nenhuma camera encontrada. Use o upload de imagem ou digite o codigo.');
-                    setIsInitializing(false);
-                    return;
-                }
-
-                // Find back camera (environment) - prefer it for QR scanning
-                const backCamera = cameras.find(camera =>
-                    camera.label.toLowerCase().includes('back') ||
-                    camera.label.toLowerCase().includes('rear') ||
-                    camera.label.toLowerCase().includes('environment') ||
-                    camera.label.toLowerCase().includes('traseira')
-                );
-
-                // Calculate responsive qrbox size - larger for better detection
+                // Calculate responsive size
                 const containerWidth = containerRef.current?.offsetWidth || 300;
-                const qrboxSize = Math.min(280, Math.max(200, containerWidth - 30));
+                const qrboxSize = Math.min(250, Math.max(180, containerWidth - 40));
 
                 const config = {
-                    fps: 10, // Lower FPS for better compatibility
+                    fps: 10,
                     qrbox: { width: qrboxSize, height: qrboxSize },
                     aspectRatio: 1.0,
-                    disableFlip: false, // Allow mirrored images
-                    experimentalFeatures: {
-                        useBarCodeDetectorIfSupported: true // Use native API if available
-                    }
+                    disableFlip: false,
+                    supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
+                    rememberLastUsedCamera: true,
+                    showTorchButtonIfSupported: true,
                 };
 
                 const successCallback = (decodedText: string) => {
-                    // Vibrate on success if supported
+                    // Vibrate on success
                     if (navigator.vibrate) {
-                        navigator.vibrate(100);
+                        navigator.vibrate([100, 50, 100]);
                     }
-                    scanner.stop().then(() => {
-                        onScanSuccess(decodedText);
-                    }).catch(console.error);
+                    cleanupScanner().then(() => {
+                        if (isMountedRef.current) {
+                            onScanSuccess(decodedText);
+                        }
+                    });
                 };
 
-                // Try back camera first, then fallback
+                // Try to start with environment camera
                 try {
-                    if (backCamera) {
-                        await scanner.start(
-                            backCamera.id,
-                            config,
-                            successCallback,
-                            () => { }
-                        );
-                    } else {
-                        await scanner.start(
-                            { facingMode: "environment" },
-                            config,
-                            successCallback,
-                            () => { }
-                        );
-                    }
+                    await scanner.start(
+                        { facingMode: "environment" },
+                        config,
+                        successCallback,
+                        () => { } // Ignore failed scans
+                    );
 
-                    if (mounted) {
+                    if (isMountedRef.current) {
                         setIsInitializing(false);
                     }
                 } catch (startErr: any) {
-                    console.warn('Primary camera failed, trying fallback:', startErr);
+                    console.warn('Environment camera failed, trying any camera:', startErr);
 
                     // Fallback: try any available camera
                     try {
-                        await scanner.start(
-                            cameras[0].id,
-                            config,
-                            successCallback,
-                            () => { }
-                        );
+                        const cameras = await Html5Qrcode.getCameras();
+                        if (cameras.length > 0) {
+                            await scanner.start(
+                                cameras[0].id,
+                                config,
+                                successCallback,
+                                () => { }
+                            );
 
-                        if (mounted) {
-                            setIsInitializing(false);
+                            if (isMountedRef.current) {
+                                setIsInitializing(false);
+                            }
+                        } else {
+                            throw new Error('No cameras found');
                         }
                     } catch (fallbackErr: any) {
                         console.error('All camera attempts failed:', fallbackErr);
-                        if (mounted) {
+                        if (isMountedRef.current) {
                             setCameraAvailable(false);
-                            setError('Nao foi possivel acessar a camera. Use o upload de imagem ou digite o codigo.');
+                            setError('Nao foi possivel iniciar a camera. Use o upload de imagem ou digite o codigo.');
                             setIsInitializing(false);
                         }
                     }
                 }
             } catch (err: any) {
-                console.error('Camera initialization failed:', err);
-                if (mounted) {
+                console.error('Camera initialization error:', err);
+                if (isMountedRef.current) {
                     setCameraAvailable(false);
-                    setError('Erro ao inicializar camera. Use o upload de imagem ou digite o codigo.');
+                    setError('Erro ao inicializar camera. Use o upload ou digite o codigo.');
                     setIsInitializing(false);
                 }
             }
@@ -178,116 +192,12 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
         initScanner();
 
         return () => {
-            mounted = false;
-            if (scannerRef.current) {
-                scannerRef.current.stop().catch(() => { });
-                scannerRef.current = null;
-            }
+            isMountedRef.current = false;
+            cleanupScanner();
         };
-    }, [scanMode, onScanSuccess]);
+    }, [scanMode, onScanSuccess, cleanupScanner]);
 
-    // Robust image processing and QR code reading
-    const processImageWithZxing = useCallback(async (file: File): Promise<string | null> => {
-        return new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                try {
-                    const img = new Image();
-                    img.onload = async () => {
-                        // Try multiple sizes and processing options
-                        const sizes = [
-                            { width: img.width, height: img.height }, // Original
-                            { width: 1200, height: 1200 }, // Large
-                            { width: 800, height: 800 },   // Medium
-                            { width: 500, height: 500 },   // Small
-                        ];
-
-                        for (const size of sizes) {
-                            try {
-                                const canvas = document.createElement('canvas');
-                                const ctx = canvas.getContext('2d');
-                                if (!ctx) continue;
-
-                                // Calculate aspect ratio
-                                const scale = Math.min(size.width / img.width, size.height / img.height);
-                                canvas.width = img.width * scale;
-                                canvas.height = img.height * scale;
-
-                                // Draw with high quality
-                                ctx.imageSmoothingEnabled = true;
-                                ctx.imageSmoothingQuality = 'high';
-                                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-                                // Try normal
-                                try {
-                                    const result = await zxingReaderRef.current?.decodeFromImageElement(canvas as any);
-                                    if (result?.getText()) {
-                                        resolve(result.getText());
-                                        return;
-                                    }
-                                } catch { }
-
-                                // Try with increased contrast
-                                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                                const data = imageData.data;
-
-                                // Increase contrast
-                                const factor = 1.5;
-                                for (let i = 0; i < data.length; i += 4) {
-                                    data[i] = Math.min(255, Math.max(0, (data[i] - 128) * factor + 128));
-                                    data[i + 1] = Math.min(255, Math.max(0, (data[i + 1] - 128) * factor + 128));
-                                    data[i + 2] = Math.min(255, Math.max(0, (data[i + 2] - 128) * factor + 128));
-                                }
-                                ctx.putImageData(imageData, 0, 0);
-
-                                try {
-                                    const result = await zxingReaderRef.current?.decodeFromImageElement(canvas as any);
-                                    if (result?.getText()) {
-                                        resolve(result.getText());
-                                        return;
-                                    }
-                                } catch { }
-
-                                // Try with grayscale + threshold (binary)
-                                const imageData2 = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                                const data2 = imageData2.data;
-                                const threshold = 128;
-
-                                for (let i = 0; i < data2.length; i += 4) {
-                                    const gray = 0.299 * data2[i] + 0.587 * data2[i + 1] + 0.114 * data2[i + 2];
-                                    const binary = gray > threshold ? 255 : 0;
-                                    data2[i] = binary;
-                                    data2[i + 1] = binary;
-                                    data2[i + 2] = binary;
-                                }
-                                ctx.putImageData(imageData2, 0, 0);
-
-                                try {
-                                    const result = await zxingReaderRef.current?.decodeFromImageElement(canvas as any);
-                                    if (result?.getText()) {
-                                        resolve(result.getText());
-                                        return;
-                                    }
-                                } catch { }
-
-                            } catch (sizeErr) {
-                                console.warn('Size attempt failed:', size, sizeErr);
-                            }
-                        }
-
-                        resolve(null);
-                    };
-                    img.onerror = () => resolve(null);
-                    img.src = e.target?.result as string;
-                } catch {
-                    resolve(null);
-                }
-            };
-            reader.onerror = () => resolve(null);
-            reader.readAsDataURL(file);
-        });
-    }, []);
-
+    // Handle file upload with simple approach
     const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (!file) return;
@@ -297,110 +207,37 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
         setSelectedFileName(file.name);
 
         try {
-            // Method 1: Try html5-qrcode first (fastest)
+            // Create a temporary scanner for file scanning
+            const tempScanner = new Html5Qrcode("qr-file-reader-temp", {
+                formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+                verbose: false
+            });
+
             try {
-                const scanner = new Html5Qrcode("qr-file-reader-hidden", {
-                    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
-                    verbose: false
-                });
-                const decodedText = await scanner.scanFile(file, true);
+                const decodedText = await tempScanner.scanFile(file, true);
                 if (decodedText) {
-                    // Vibrate on success
                     if (navigator.vibrate) {
-                        navigator.vibrate(100);
+                        navigator.vibrate([100, 50, 100]);
                     }
                     setIsProcessingImage(false);
                     onScanSuccess(decodedText);
                     return;
                 }
-            } catch (html5Err) {
-                console.warn('html5-qrcode failed, trying ZXing:', html5Err);
+            } catch (scanErr) {
+                console.warn('File scan failed:', scanErr);
             }
 
-            // Method 2: Try ZXing with image processing
-            const zxingResult = await processImageWithZxing(file);
-            if (zxingResult) {
-                // Vibrate on success
-                if (navigator.vibrate) {
-                    navigator.vibrate(100);
-                }
-                setIsProcessingImage(false);
-                onScanSuccess(zxingResult);
-                return;
-            }
-
-            // Method 3: Last resort - try with inverted colors
-            try {
-                const invertedResult = await processImageInverted(file);
-                if (invertedResult) {
-                    if (navigator.vibrate) {
-                        navigator.vibrate(100);
-                    }
-                    setIsProcessingImage(false);
-                    onScanSuccess(invertedResult);
-                    return;
-                }
-            } catch { }
-
-            // All methods failed
-            setError('Nao foi possivel ler o QR Code da imagem. Tente:\n• Uma foto mais nitida\n• Aproximar mais do QR Code\n• Melhor iluminacao\n• Ou digite o codigo manualmente');
+            // If html5-qrcode fails, show error with tips
+            setError('Nao foi possivel ler o QR Code da imagem. Dicas:\n- Tire uma foto mais proxima\n- Garanta boa iluminacao\n- Evite reflexos\n- Ou digite o codigo manualmente');
         } catch (err) {
             console.error('File processing error:', err);
-            setError('Erro ao processar imagem. Tente novamente ou digite o codigo.');
+            setError('Erro ao processar imagem. Tente novamente.');
         } finally {
             setIsProcessingImage(false);
-            // Reset file input
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }
         }
-    };
-
-    // Process image with inverted colors (for inverted QR codes)
-    const processImageInverted = async (file: File): Promise<string | null> => {
-        return new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                try {
-                    const img = new Image();
-                    img.onload = async () => {
-                        const canvas = document.createElement('canvas');
-                        const ctx = canvas.getContext('2d');
-                        if (!ctx) {
-                            resolve(null);
-                            return;
-                        }
-
-                        canvas.width = img.width;
-                        canvas.height = img.height;
-                        ctx.drawImage(img, 0, 0);
-
-                        // Invert colors
-                        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                        const data = imageData.data;
-                        for (let i = 0; i < data.length; i += 4) {
-                            data[i] = 255 - data[i];
-                            data[i + 1] = 255 - data[i + 1];
-                            data[i + 2] = 255 - data[i + 2];
-                        }
-                        ctx.putImageData(imageData, 0, 0);
-
-                        try {
-                            const result = await zxingReaderRef.current?.decodeFromImageElement(canvas as any);
-                            resolve(result?.getText() || null);
-                        } catch {
-                            resolve(null);
-                        }
-                    };
-                    img.onerror = () => resolve(null);
-                    img.src = e.target?.result as string;
-                } catch {
-                    resolve(null);
-                }
-            };
-            reader.onerror = () => resolve(null);
-            reader.readAsDataURL(file);
-        });
     };
 
     const handleManualSubmit = () => {
@@ -412,12 +249,19 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
         onScanSuccess(code);
     };
 
-    const switchMode = (mode: ScanMode) => {
-        // Stop camera if switching away
-        if (scannerRef.current && scanMode === 'camera') {
-            scannerRef.current.stop().catch(() => { });
-            scannerRef.current = null;
+    const handlePaste = async () => {
+        try {
+            const text = await navigator.clipboard.readText();
+            if (text) {
+                setManualCode(text.trim());
+            }
+        } catch (err) {
+            setError('Nao foi possivel acessar a area de transferencia. Cole manualmente no campo.');
         }
+    };
+
+    const switchMode = async (mode: ScanMode) => {
+        await cleanupScanner();
         setError(null);
         setSelectedFileName(null);
         setScanMode(mode);
@@ -425,11 +269,18 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
 
     const retryCamera = () => {
         setCameraAvailable(true);
+        setCameraPermissionDenied(false);
         setError(null);
         setIsInitializing(true);
-        // Force re-mount by switching modes
         setScanMode('manual');
         setTimeout(() => setScanMode('camera'), 100);
+    };
+
+    // Open native camera app (for mobile devices)
+    const openNativeCamera = () => {
+        if (fileInputRef.current) {
+            fileInputRef.current.click();
+        }
     };
 
     return (
@@ -490,29 +341,54 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
                                     <p className="text-sm text-muted-foreground">Iniciando camera...</p>
                                 </div>
                             ) : !cameraAvailable ? (
-                                <div className="py-8 text-center space-y-3">
+                                <div className="py-8 text-center space-y-4">
                                     <Camera className="h-12 w-12 text-gray-300 mx-auto" />
                                     <p className="text-sm text-muted-foreground">
                                         Camera nao disponivel
                                     </p>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={retryCamera}
-                                        className="gap-2"
-                                    >
-                                        <RefreshCw className="h-4 w-4" />
-                                        Tentar novamente
-                                    </Button>
-                                    <p className="text-xs text-muted-foreground">
-                                        Ou use as opcoes de imagem ou codigo acima
+
+                                    <div className="space-y-2">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={retryCamera}
+                                            className="gap-2"
+                                        >
+                                            <RefreshCw className="h-4 w-4" />
+                                            Tentar novamente
+                                        </Button>
+
+                                        {isMobile && (
+                                            <div className="pt-2">
+                                                <p className="text-xs text-muted-foreground mb-2">
+                                                    Alternativa: Use a camera nativa do celular
+                                                </p>
+                                                <Button
+                                                    variant="default"
+                                                    size="sm"
+                                                    onClick={openNativeCamera}
+                                                    className="gap-2"
+                                                >
+                                                    <Smartphone className="h-4 w-4" />
+                                                    Tirar foto com camera nativa
+                                                </Button>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <p className="text-xs text-muted-foreground pt-2">
+                                        Ou use as opcoes de imagem/codigo acima
                                     </p>
                                 </div>
                             ) : (
                                 <>
-                                    <div id="qr-reader" className="overflow-hidden rounded-lg" />
+                                    <div
+                                        id="qr-reader"
+                                        className="overflow-hidden rounded-lg bg-gray-100"
+                                        style={{ minHeight: '280px' }}
+                                    />
                                     <p className="text-center text-sm text-muted-foreground">
-                                        Aponte a camera para o QR Code da encomenda
+                                        Aponte a camera para o QR Code
                                     </p>
                                 </>
                             )}
@@ -522,8 +398,8 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
                     {/* File Upload Mode */}
                     {scanMode === 'file' && (
                         <div className="space-y-4">
-                            <div id="qr-file-reader-hidden" className="hidden" />
-                            <div className="border-2 border-dashed border-gray-200 rounded-lg p-8 text-center">
+                            <div id="qr-file-reader-temp" className="hidden" />
+                            <div className="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center">
                                 {isProcessingImage ? (
                                     <div className="flex flex-col items-center gap-3">
                                         <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -539,30 +415,45 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
                                 ) : (
                                     <>
                                         <Upload className="h-10 w-10 text-gray-300 mx-auto mb-3" />
-                                        <label className="cursor-pointer">
-                                            <span className="text-primary font-medium hover:underline">
-                                                Selecionar imagem
-                                            </span>
-                                            <input
-                                                ref={fileInputRef}
-                                                type="file"
-                                                accept="image/*"
-                                                capture="environment"
-                                                onChange={handleFileUpload}
-                                                className="hidden"
-                                            />
-                                        </label>
-                                        <p className="text-xs text-muted-foreground mt-2">
-                                            Tire uma foto do QR Code ou selecione da galeria
-                                        </p>
-                                        <div className="mt-4 pt-4 border-t">
-                                            <p className="text-xs text-muted-foreground">
-                                                <strong>Dicas para melhor leitura:</strong>
+                                        <div className="space-y-3">
+                                            <label className="cursor-pointer">
+                                                <span className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90">
+                                                    <Camera className="h-4 w-4" />
+                                                    Tirar Foto
+                                                </span>
+                                                <input
+                                                    ref={fileInputRef}
+                                                    type="file"
+                                                    accept="image/*"
+                                                    capture="environment"
+                                                    onChange={handleFileUpload}
+                                                    className="hidden"
+                                                />
+                                            </label>
+
+                                            <p className="text-xs text-muted-foreground">ou</p>
+
+                                            <label className="cursor-pointer">
+                                                <span className="text-primary font-medium hover:underline">
+                                                    Selecionar da galeria
+                                                </span>
+                                                <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    onChange={handleFileUpload}
+                                                    className="hidden"
+                                                />
+                                            </label>
+                                        </div>
+
+                                        <div className="mt-4 pt-4 border-t text-left">
+                                            <p className="text-xs font-medium text-muted-foreground mb-1">
+                                                Dicas para melhor leitura:
                                             </p>
-                                            <ul className="text-xs text-muted-foreground mt-1 text-left list-disc list-inside">
+                                            <ul className="text-xs text-muted-foreground list-disc list-inside space-y-0.5">
                                                 <li>Boa iluminacao (sem reflexos)</li>
                                                 <li>QR Code nitido e focado</li>
-                                                <li>Enquadramento reto</li>
+                                                <li>Foto de perto, enquadramento reto</li>
                                             </ul>
                                         </div>
                                     </>
@@ -578,19 +469,30 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
                                 <label className="text-sm font-medium mb-2 block">
                                     Cole ou digite o codigo do QR Code:
                                 </label>
-                                <Input
-                                    value={manualCode}
-                                    onChange={(e) => setManualCode(e.target.value)}
-                                    placeholder="Ex: a1b2c3d4e5f6..."
-                                    className="font-mono text-sm"
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter' && manualCode.trim()) {
-                                            handleManualSubmit();
-                                        }
-                                    }}
-                                />
+                                <div className="flex gap-2">
+                                    <Input
+                                        value={manualCode}
+                                        onChange={(e) => setManualCode(e.target.value)}
+                                        placeholder="Ex: CT-abc123..."
+                                        className="font-mono text-sm flex-1"
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' && manualCode.trim()) {
+                                                handleManualSubmit();
+                                            }
+                                        }}
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="icon"
+                                        onClick={handlePaste}
+                                        title="Colar da area de transferencia"
+                                    >
+                                        <Copy className="h-4 w-4" />
+                                    </Button>
+                                </div>
                                 <p className="text-xs text-muted-foreground mt-2">
-                                    O codigo aparece abaixo do QR Code na etiqueta da encomenda
+                                    O codigo aparece abaixo do QR Code na etiqueta (comeca com CT-)
                                 </p>
                             </div>
                             <Button
@@ -607,8 +509,19 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
                     {/* Help Text */}
                     <div className="pt-2 border-t">
                         <p className="text-xs text-center text-muted-foreground">
-                            Dica: Se a camera nao funcionar, use a camera nativa do seu celular
-                            para escanear e copie o codigo
+                            {isMobile ? (
+                                <>
+                                    Dica: Se a camera do app nao funcionar, use a
+                                    <br />
+                                    <strong>camera nativa do celular</strong> para ler o QR e copie o codigo
+                                </>
+                            ) : (
+                                <>
+                                    Dica: Se a camera nao funcionar, tire uma foto do QR
+                                    <br />
+                                    com seu celular e use o upload de imagem
+                                </>
+                            )}
                         </p>
                     </div>
                 </CardContent>

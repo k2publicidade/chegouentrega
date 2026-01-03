@@ -7,8 +7,33 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { QRScanner } from '@/components/resident/QRScanner';
 import { extractQRCode } from '@/lib/qrcode';
-import { Package, LogOut, Loader2, ScanLine, Keyboard, CheckCircle, AlertCircle } from 'lucide-react';
+import {
+    Package, LogOut, Loader2, ScanLine, Keyboard, CheckCircle, AlertCircle,
+    X, MapPin, Clock, Truck, Building, Copy
+} from 'lucide-react';
 import Link from 'next/link';
+
+interface DeliveryPreview {
+    id: string;
+    trackingNumber: string;
+    notes: string | null;
+    sizeType: 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE';
+    status: string;
+    arrivalDate: string | null;
+    arrivalTime: string | null;
+    apartment: {
+        number: string;
+        block: string | null;
+    };
+    qrCodeUnique: string;
+}
+
+const sizeTypeLabels: Record<string, string> = {
+    SMALL: 'Pequeno',
+    MEDIUM: 'Medio',
+    LARGE: 'Grande',
+    EXTRA_LARGE: 'Extra Grande',
+};
 
 export default function ResidentScanPage() {
     const router = useRouter();
@@ -17,8 +42,13 @@ export default function ResidentScanPage() {
     const [showScanner, setShowScanner] = useState(false);
     const [manualCode, setManualCode] = useState('');
     const [isProcessing, setIsProcessing] = useState(false);
+    const [isConfirming, setIsConfirming] = useState(false);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    // Confirmation dialog state
+    const [showConfirmation, setShowConfirmation] = useState(false);
+    const [deliveryPreview, setDeliveryPreview] = useState<DeliveryPreview | null>(null);
 
     useEffect(() => {
         // Fetch resident data from session
@@ -45,21 +75,22 @@ export default function ResidentScanPage() {
         }
     };
 
-    const validateQRCode = async (scannedText: string) => {
+    // Step 1: Preview the delivery (without confirming pickup)
+    const previewQRCode = async (scannedText: string) => {
         setIsProcessing(true);
         setSuccessMessage(null);
         setErrorMessage(null);
         setShowScanner(false);
 
         try {
-            // Extract the actual code from the scanned text (handles JSON format)
             const qrCode = extractQRCode(scannedText);
 
             if (!qrCode) {
-                throw new Error('Código QR inválido');
+                throw new Error('Codigo QR invalido');
             }
 
-            const response = await fetch('/api/resident/scan', {
+            // Call preview API to get delivery info
+            const response = await fetch('/api/resident/scan/preview', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ qrCode }),
@@ -71,7 +102,9 @@ export default function ResidentScanPage() {
                 throw new Error(data.error || 'Erro ao validar QR Code');
             }
 
-            setSuccessMessage(`✅ Entrega ${data.data?.trackingNumber || ''} validada com sucesso! Retire seu pacote na portaria.`);
+            // Show confirmation dialog with delivery data
+            setDeliveryPreview(data.data);
+            setShowConfirmation(true);
             setManualCode('');
         } catch (error: any) {
             setErrorMessage(error.message || 'Erro ao processar QR Code');
@@ -80,15 +113,78 @@ export default function ResidentScanPage() {
         }
     };
 
+    // Step 2: Confirm pickup
+    const confirmPickup = async () => {
+        if (!deliveryPreview) return;
+
+        setIsConfirming(true);
+        try {
+            const response = await fetch('/api/resident/scan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ qrCode: deliveryPreview.qrCodeUnique }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Erro ao confirmar retirada');
+            }
+
+            // Success!
+            setShowConfirmation(false);
+            setDeliveryPreview(null);
+            setSuccessMessage(
+                `Entrega ${data.data?.trackingNumber || ''} validada com sucesso! Retire seu pacote na portaria.`
+            );
+
+            // Vibrate on success
+            if (navigator.vibrate) {
+                navigator.vibrate([100, 50, 100, 50, 100]);
+            }
+        } catch (error: any) {
+            setErrorMessage(error.message || 'Erro ao confirmar retirada');
+            setShowConfirmation(false);
+            setDeliveryPreview(null);
+        } finally {
+            setIsConfirming(false);
+        }
+    };
+
+    const cancelConfirmation = () => {
+        setShowConfirmation(false);
+        setDeliveryPreview(null);
+    };
+
     const handleScanSuccess = (decodedText: string) => {
-        validateQRCode(decodedText);
+        previewQRCode(decodedText);
     };
 
     const handleManualSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         const code = manualCode.trim();
         if (code) {
-            validateQRCode(code);
+            previewQRCode(code);
+        }
+    };
+
+    const handlePaste = async () => {
+        try {
+            const text = await navigator.clipboard.readText();
+            if (text) {
+                setManualCode(text.trim());
+            }
+        } catch (err) {
+            // Fallback: just focus the input
+        }
+    };
+
+    const formatDate = (dateStr: string | null) => {
+        if (!dateStr) return '-';
+        try {
+            return new Date(dateStr).toLocaleDateString('pt-BR');
+        } catch {
+            return dateStr;
         }
     };
 
@@ -108,6 +204,113 @@ export default function ResidentScanPage() {
                     onScanSuccess={handleScanSuccess}
                     onClose={() => setShowScanner(false)}
                 />
+            )}
+
+            {/* Confirmation Dialog */}
+            {showConfirmation && deliveryPreview && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+                    <Card className="w-full max-w-md bg-white max-h-[90vh] overflow-y-auto">
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <CardTitle className="text-lg font-bold">Confirmar Retirada</CardTitle>
+                            <Button variant="ghost" size="icon" onClick={cancelConfirmation} disabled={isConfirming}>
+                                <X className="h-5 w-5" />
+                            </Button>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            {/* Delivery Info */}
+                            <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+                                <div className="flex items-start gap-3">
+                                    <Truck className="h-5 w-5 text-primary mt-0.5" />
+                                    <div className="flex-1">
+                                        <p className="text-sm font-medium">Rastreio</p>
+                                        <p className="text-sm text-muted-foreground font-mono">
+                                            {deliveryPreview.trackingNumber}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-start gap-3">
+                                    <Package className="h-5 w-5 text-primary mt-0.5" />
+                                    <div className="flex-1">
+                                        <p className="text-sm font-medium">Tamanho</p>
+                                        <p className="text-sm text-muted-foreground">
+                                            {sizeTypeLabels[deliveryPreview.sizeType] || deliveryPreview.sizeType}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-start gap-3">
+                                    <Clock className="h-5 w-5 text-primary mt-0.5" />
+                                    <div className="flex-1">
+                                        <p className="text-sm font-medium">Chegou em</p>
+                                        <p className="text-sm text-muted-foreground">
+                                            {formatDate(deliveryPreview.arrivalDate)}
+                                            {deliveryPreview.arrivalTime && ` as ${deliveryPreview.arrivalTime}`}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-start gap-3">
+                                    <MapPin className="h-5 w-5 text-primary mt-0.5" />
+                                    <div className="flex-1">
+                                        <p className="text-sm font-medium">Destino</p>
+                                        <p className="text-sm text-muted-foreground">
+                                            Apto {deliveryPreview.apartment.number}
+                                            {deliveryPreview.apartment.block && ` - Bloco ${deliveryPreview.apartment.block}`}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {deliveryPreview.notes && (
+                                    <div className="flex items-start gap-3">
+                                        <Building className="h-5 w-5 text-primary mt-0.5" />
+                                        <div className="flex-1">
+                                            <p className="text-sm font-medium">Observacoes</p>
+                                            <p className="text-sm text-muted-foreground">
+                                                {deliveryPreview.notes}
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Warning */}
+                            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
+                                <strong>Atencao:</strong> Ao confirmar, a entrega sera marcada como retirada.
+                                Esta acao nao pode ser desfeita.
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className="flex gap-3">
+                                <Button
+                                    variant="outline"
+                                    onClick={cancelConfirmation}
+                                    disabled={isConfirming}
+                                    className="flex-1"
+                                >
+                                    Cancelar
+                                </Button>
+                                <Button
+                                    onClick={confirmPickup}
+                                    disabled={isConfirming}
+                                    className="flex-1 gap-2"
+                                >
+                                    {isConfirming ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            Confirmando...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <CheckCircle className="h-4 w-4" />
+                                            Confirmar Retirada
+                                        </>
+                                    )}
+                                </Button>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
             )}
 
             {/* Header */}
@@ -134,9 +337,9 @@ export default function ResidentScanPage() {
                             {residentData.apartmentNumber}
                         </div>
                         <div>
-                            <p className="font-medium text-sm">Olá, {residentData.residentName}</p>
+                            <p className="font-medium text-sm">Ola, {residentData.residentName}</p>
                             <p className="text-xs text-muted-foreground">
-                                Apto {residentData.apartmentNumber} • {residentData.apartmentBlock ? `Bloco ${residentData.apartmentBlock}` : ''}
+                                Apto {residentData.apartmentNumber} {residentData.apartmentBlock ? `- Bloco ${residentData.apartmentBlock}` : ''}
                             </p>
                         </div>
                     </CardContent>
@@ -156,7 +359,7 @@ export default function ResidentScanPage() {
                                 onClick={() => setSuccessMessage(null)}
                                 className="h-6 w-6 p-0"
                             >
-                                ✕
+                                <X className="h-4 w-4" />
                             </Button>
                         </CardContent>
                     </Card>
@@ -176,7 +379,7 @@ export default function ResidentScanPage() {
                                 onClick={() => setErrorMessage(null)}
                                 className="h-6 w-6 p-0"
                             >
-                                ✕
+                                <X className="h-4 w-4" />
                             </Button>
                         </CardContent>
                     </Card>
@@ -187,7 +390,7 @@ export default function ResidentScanPage() {
                     <CardHeader className="pb-2 text-center">
                         <CardTitle>Validar Entrega</CardTitle>
                         <CardDescription>
-                            Escaneie o QR Code ou digite o código para confirmar retirada
+                            Escaneie o QR Code ou digite o codigo para confirmar retirada
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex-1 flex flex-col gap-4 p-4">
@@ -222,17 +425,29 @@ export default function ResidentScanPage() {
                             <div>
                                 <label className="text-sm font-medium mb-1 block flex items-center gap-1">
                                     <Keyboard className="h-4 w-4" />
-                                    Digite o código manualmente
+                                    Digite o codigo manualmente
                                 </label>
-                                <Input
-                                    value={manualCode}
-                                    onChange={(e) => setManualCode(e.target.value)}
-                                    placeholder="Cole o código aqui..."
-                                    className="font-mono text-sm"
-                                    disabled={isProcessing}
-                                />
+                                <div className="flex gap-2">
+                                    <Input
+                                        value={manualCode}
+                                        onChange={(e) => setManualCode(e.target.value)}
+                                        placeholder="Ex: CT-abc123..."
+                                        className="font-mono text-sm flex-1"
+                                        disabled={isProcessing}
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="icon"
+                                        onClick={handlePaste}
+                                        disabled={isProcessing}
+                                        title="Colar"
+                                    >
+                                        <Copy className="h-4 w-4" />
+                                    </Button>
+                                </div>
                                 <p className="text-xs text-muted-foreground mt-1">
-                                    O código aparece abaixo do QR Code na etiqueta
+                                    O codigo aparece abaixo do QR Code na etiqueta (comeca com CT-)
                                 </p>
                             </div>
                             <Button
@@ -241,7 +456,7 @@ export default function ResidentScanPage() {
                                 className="w-full"
                                 disabled={!manualCode.trim() || isProcessing}
                             >
-                                Validar Código
+                                Validar Codigo
                             </Button>
                         </form>
                     </CardContent>
@@ -257,8 +472,8 @@ export default function ResidentScanPage() {
                 </Card>
 
                 <p className="text-center text-xs text-muted-foreground mt-auto pb-4">
-                    💡 Dica: Se a câmera não funcionar, use a câmera nativa do celular
-                    <br />para escanear e copie o código.
+                    Dica: Se a camera nao funcionar, use a camera nativa do celular
+                    <br />para escanear e copie o codigo.
                 </p>
             </main>
         </div>
