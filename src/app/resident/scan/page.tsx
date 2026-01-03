@@ -98,21 +98,6 @@ export default function ResidentScanPage() {
                     <CardHeader className="pb-2 text-center">
                         <CardTitle>Escanear QR Code</CardTitle>
                         <CardDescription>
-                            Aponte a câmera para o código na portaria para confirmar retirada
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-1 p-0 flex flex-col relative bg-black">
-                        <div className="flex-1 min-h-[300px] relative">
-                            <QRScanner
-                                onResult={handleScanSuccess}
-                                className="absolute inset-0 h-full w-full object-cover"
-                            />
-
-                            {/* Overlay Guide */}
-                            <div className="absolute inset-0 border-[40px] border-black/50 z-10 pointer-events-none">
-                                <div className="w-full h-full border-2 border-white/50 relative">
-                                    <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-primary"></div>
-                                    <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-primary"></div>
                                     <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-primary"></div>
                                     <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-primary"></div>
                                 </div>
@@ -134,7 +119,7 @@ export default function ResidentScanPage() {
                     Problemas com a câmera? <br />
                     Peça ao porteiro para liberar manualmente.
                 </p>
-            </main>
-        </div>
+            </main >
+        </div >
     );
 }
