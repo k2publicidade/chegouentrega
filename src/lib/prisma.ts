@@ -7,11 +7,17 @@ declare global {
 }
 
 const prismaClientSingleton = () => {
+  // Fix for "prepared statement already exists" with Supabase Transaction Pooler
+  let url = process.env.DATABASE_URL;
+  if (url && !url.includes('pgbouncer=true')) {
+    url += url.includes('?') ? '&pgbouncer=true' : '?pgbouncer=true';
+  }
+
   return new PrismaClient({
     log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
     datasources: {
       db: {
-        url: process.env.DATABASE_URL,
+        url,
       },
     },
   });
