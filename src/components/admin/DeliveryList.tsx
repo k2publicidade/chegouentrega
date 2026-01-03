@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/select';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { formatDateBR, formatApartment, getSizeTypeLabel } from '@/lib/utils';
+import { Mail, CheckCircle, Loader2 } from 'lucide-react';
 import type { Delivery, Apartment, DeliveryStatus } from '@prisma/client';
 
 interface DeliveryWithApartment extends Delivery {
@@ -35,6 +36,35 @@ export function DeliveryList({ deliveries: initialDeliveries }: DeliveryListProp
   const [deliveries, setDeliveries] = useState(initialDeliveries);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<DeliveryStatus | 'ALL'>('ALL');
+  const [sendingEmail, setSendingEmail] = useState<string | null>(null);
+  const [emailSuccess, setEmailSuccess] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+
+  const handleSendNotification = async (deliveryId: string) => {
+    setSendingEmail(deliveryId);
+    setEmailError(null);
+    setEmailSuccess(null);
+
+    try {
+      const response = await fetch(`/admin/api/deliveries/${deliveryId}/notify`, {
+        method: 'POST',
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        setEmailError(result.error || 'Erro ao enviar email');
+        return;
+      }
+
+      setEmailSuccess(deliveryId);
+      setTimeout(() => setEmailSuccess(null), 3000);
+    } catch (error) {
+      setEmailError('Erro ao enviar notificação');
+    } finally {
+      setSendingEmail(null);
+    }
+  };
 
   // Filter deliveries
   const filteredDeliveries = deliveries.filter((delivery) => {
@@ -50,6 +80,22 @@ export function DeliveryList({ deliveries: initialDeliveries }: DeliveryListProp
 
   return (
     <div className="space-y-4">
+      {/* Email Error Message */}
+      {emailError && (
+        <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg text-sm flex items-center gap-2">
+          <span>⚠️</span>
+          {emailError}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setEmailError(null)}
+            className="ml-auto h-6 px-2"
+          >
+            ✕
+          </Button>
+        </div>
+      )}
+
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-4">
         <Input
@@ -121,11 +167,33 @@ export function DeliveryList({ deliveries: initialDeliveries }: DeliveryListProp
                     <StatusBadge status={delivery.status} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <Link href={`/admin/deliveries/${delivery.id}`}>
-                      <Button variant="outline" size="sm">
-                        Ver Detalhes
-                      </Button>
-                    </Link>
+                    <div className="flex items-center justify-end gap-2">
+                      {/* Email Notification Button */}
+                      {delivery.status !== 'PICKED_UP' && delivery.apartment.residentEmail && (
+                        <Button
+                          variant={emailSuccess === delivery.id ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => handleSendNotification(delivery.id)}
+                          disabled={sendingEmail === delivery.id}
+                          className={`gap-1 ${emailSuccess === delivery.id ? 'bg-green-600 hover:bg-green-600' : ''}`}
+                          title="Enviar lembrete por email"
+                        >
+                          {sendingEmail === delivery.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : emailSuccess === delivery.id ? (
+                            <CheckCircle className="h-4 w-4" />
+                          ) : (
+                            <Mail className="h-4 w-4" />
+                          )}
+                          {emailSuccess === delivery.id ? 'Enviado!' : ''}
+                        </Button>
+                      )}
+                      <Link href={`/admin/deliveries/${delivery.id}`}>
+                        <Button variant="outline" size="sm">
+                          Ver Detalhes
+                        </Button>
+                      </Link>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

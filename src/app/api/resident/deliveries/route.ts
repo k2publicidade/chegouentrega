@@ -1,6 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createTenantPrisma } from '@/lib/prisma';
-import { getResidentApiContext } from '@/lib/auth-api-context';
+import { cookies } from 'next/headers';
+import { prisma } from '@/lib/prisma';
+
+interface ResidentSession {
+  apartmentId: string;
+  condominiumId: string;
+  apartmentNumber: string;
+  apartmentBlock: string | null;
+  residentName: string | null;
+  residentEmail: string | null;
+  condominiumName: string;
+  isResident: boolean;
+  loginAt: string;
+}
+
+async function getResidentSession(): Promise<ResidentSession | null> {
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get('resident_session');
+
+  if (!sessionCookie) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(
+      Buffer.from(sessionCookie.value, 'base64').toString('utf-8')
+    );
+  } catch (e) {
+    return null;
+  }
+}
 
 /**
  * GET /api/resident/deliveries
@@ -8,20 +37,19 @@ import { getResidentApiContext } from '@/lib/auth-api-context';
  */
 export async function GET(request: NextRequest) {
   try {
-    const context = await getResidentApiContext(request);
+    const session = await getResidentSession();
 
-    if (!context) {
+    if (!session) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    const db = createTenantPrisma(context.condominiumId);
-
-    const deliveries = await db.delivery.findMany({
+    const deliveries = await prisma.delivery.findMany({
       where: {
-        apartmentId: context.apartmentId,
+        apartmentId: session.apartmentId,
+        condominiumId: session.condominiumId,
       },
       orderBy: {
         arrivalDate: 'desc',
@@ -36,10 +64,12 @@ export async function GET(request: NextRequest) {
         deliveryDate: true,
         deliveryTime: true,
         notes: true,
+        qrCodeUnique: true,
       },
     });
 
     return NextResponse.json({
+      success: true,
       deliveries,
       total: deliveries.length,
     });

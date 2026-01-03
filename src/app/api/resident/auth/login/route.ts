@@ -1,0 +1,77 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { cookies } from 'next/headers';
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { accessCode } = body;
+
+    if (!accessCode || accessCode.length !== 6) {
+      return NextResponse.json(
+        { success: false, error: 'Código de acesso deve ter 6 dígitos' },
+        { status: 400 }
+      );
+    }
+
+    // Find apartment by access code
+    const apartment = await prisma.apartment.findFirst({
+      where: {
+        accessCode: accessCode,
+        active: true,
+      },
+      include: {
+        condominium: true,
+      },
+    });
+
+    if (!apartment) {
+      return NextResponse.json(
+        { success: false, error: 'Código de acesso inválido' },
+        { status: 401 }
+      );
+    }
+
+    // Create session data
+    const sessionData = {
+      apartmentId: apartment.id,
+      condominiumId: apartment.condominiumId,
+      apartmentNumber: apartment.number,
+      apartmentBlock: apartment.block,
+      residentName: apartment.residentName,
+      residentEmail: apartment.residentEmail,
+      condominiumName: apartment.condominium.name,
+      isResident: true,
+      loginAt: new Date().toISOString(),
+    };
+
+    // Encode session as base64 (simple approach, in production use JWT)
+    const sessionToken = Buffer.from(JSON.stringify(sessionData)).toString('base64');
+
+    // Set cookie
+    const cookieStore = await cookies();
+    cookieStore.set('resident_session', sessionToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+      path: '/',
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        apartmentNumber: apartment.number,
+        apartmentBlock: apartment.block,
+        residentName: apartment.residentName,
+        condominiumName: apartment.condominium.name,
+      },
+    });
+  } catch (error) {
+    console.error('Resident login error:', error);
+    return NextResponse.json(
+      { success: false, error: 'Erro ao processar login' },
+      { status: 500 }
+    );
+  }
+}
