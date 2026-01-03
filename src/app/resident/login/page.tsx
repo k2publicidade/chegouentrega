@@ -20,24 +20,41 @@ export default function ResidentLoginPage() {
   }, []);
 
   const handleInputChange = (index: number, value: string) => {
-    // Only allow numbers
-    if (value && !/^\d$/.test(value)) return;
+    // Sanitize input: only keep numbers
+    const sanitizedValue = value.replace(/\D/g, '').slice(0, 1);
+
+    // If value was cleared
+    if (!value) {
+      const newCode = [...code];
+      newCode[index] = '';
+      setCode(newCode);
+      return;
+    }
+
+    // Only process if we have a number
+    if (!sanitizedValue) return;
 
     const newCode = [...code];
-    newCode[index] = value;
+    newCode[index] = sanitizedValue;
     setCode(newCode);
 
-    // Move to next input
-    if (value && index < 5) {
+    // Auto-advance
+    if (index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
 
-    // Auto-submit when all digits are entered
-    if (value && index === 5) {
-      const fullCode = newCode.join('');
-      if (fullCode.length === 6) {
-        handleSubmit(fullCode);
-      }
+    // If filling the last digit, check if complete to potentially auto-submit
+    // (Optional: we can leave it manual only for safety, but auto-submit is nice UX)
+    if (index === 5) {
+      // Small timeout to allow state update before potential submit
+      setTimeout(() => {
+        const fullCode = newCode.join('');
+        if (fullCode.length === 6) {
+          // Optional: Auto-submit or just focus button
+          // handleSubmit(fullCode); 
+          // For now, let's keep it manual to avoid "ghost submits" user complained about
+        }
+      }, 50);
     }
   };
 
@@ -62,38 +79,40 @@ export default function ResidentLoginPage() {
     setError(null);
 
     try {
+      console.log('Attempting login with code:', accessCode); // Debug log
       const response = await fetch('/api/resident/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ accessCode }),
       });
 
-      const result = await response.json();
+      // Safely parse JSON
+      let result;
+      try {
+        result = await response.json();
+      } catch (parseError) {
+        console.error('Failed to parse response:', parseError);
+        throw new Error('Resposta inválida do servidor. Tente novamente.');
+      }
 
       if (!result.success) {
-        setError(result.error || 'Código inválido');
-        setCode(['', '', '', '', '', '']);
-        inputRefs.current[0]?.focus();
+        console.error('Login failed:', result);
+        // Show detailed error if available, or fallback
+        setError(result.error || result.details || 'Código inválido');
+        // Do NOT clear code immediately to let user see what they typed
+        // Do NOT auto-focus to prevent mobile keyboard from hiding the error
         return;
       }
 
       // Success - redirect to dashboard
+      console.log('Login successful, redirecting...');
       router.push('/resident');
       router.refresh();
-    } catch (err) {
-      setError('Erro de conexão. Tente novamente.');
-      setCode(['', '', '', '', '', '']);
-      inputRefs.current[0]?.focus();
+    } catch (err: any) {
+      console.error('Login exception:', err);
+      setError(err.message || 'Erro de conexão. Verifique sua internet.');
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const fullCode = code.join('');
-    if (fullCode.length === 6) {
-      handleSubmit(fullCode);
     }
   };
 
@@ -130,11 +149,11 @@ export default function ResidentLoginPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleFormSubmit} className="space-y-6">
+            <div className="space-y-6">
               {error && (
-                <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg border border-destructive/20 animate-slide-down flex items-center justify-center gap-2">
-                  <span className="text-base">⚠️</span>
-                  <span>{error}</span>
+                <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg border border-destructive/20 animate-slide-down flex items-start justify-center gap-2 text-left">
+                  <span className="text-base mt-0.5">⚠️</span>
+                  <span className="font-medium">{error}</span>
                 </div>
               )}
 
@@ -146,6 +165,7 @@ export default function ResidentLoginPage() {
                     ref={(el) => { inputRefs.current[index] = el; }}
                     type="text"
                     inputMode="numeric"
+                    pattern="[0-9]*"
                     maxLength={1}
                     value={digit}
                     onChange={(e) => handleInputChange(index, e.target.value)}
@@ -157,6 +177,7 @@ export default function ResidentLoginPage() {
                       focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary
                       ${digit ? 'border-primary bg-primary/5' : 'border-gray-300 bg-white'}
                       ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}
+                      ${error ? 'border-destructive/50' : ''}
                     `}
                   />
                 ))}
@@ -167,7 +188,8 @@ export default function ResidentLoginPage() {
               </p>
 
               <Button
-                type="submit"
+                type="button"
+                onClick={() => handleSubmit(code.join(''))}
                 className="w-full gap-2 h-12 text-base"
                 disabled={isLoading || code.join('').length !== 6}
               >
@@ -184,7 +206,7 @@ export default function ResidentLoginPage() {
                   </>
                 )}
               </Button>
-            </form>
+            </div>
 
             {/* Divider */}
             <div className="relative my-6">
