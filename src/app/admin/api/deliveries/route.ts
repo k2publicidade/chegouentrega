@@ -3,28 +3,25 @@ import { createTenantPrisma } from '@/lib/prisma';
 import { deliverySchema } from '@/lib/validators';
 import { generateUniqueQRCode, generateQRCodeImage } from '@/lib/qrcode';
 import { z } from 'zod';
+import { getAdminApiContext } from '@/lib/auth-api-context';
 
 export async function GET(request: NextRequest) {
   try {
-    // Extract condominium ID from middleware-injected headers
-    const condominiumId = request.headers.get('x-condominium-id');
+    const context = await getAdminApiContext(request);
 
-    if (!condominiumId) {
+    if (!context) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    // Create tenant-scoped Prisma client
-    const db = createTenantPrisma(condominiumId);
+    const db = createTenantPrisma(context.condominiumId);
 
-    // Get query parameters
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
     const search = searchParams.get('search');
 
-    // Build where clause
     const where: any = {};
 
     if (status && status !== 'ALL') {
@@ -45,7 +42,6 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    // Fetch deliveries with apartment data
     const deliveries = await db.delivery.findMany({
       where,
       include: {
@@ -69,31 +65,25 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    // Extract condominium ID and user ID from middleware-injected headers
-    const condominiumId = request.headers.get('x-condominium-id');
-    const userId = request.headers.get('x-user-id');
+    const context = await getAdminApiContext(request);
 
-    if (!condominiumId || !userId) {
+    if (!context) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    // Parse and validate request body
     const body = await request.json();
     const validated = deliverySchema.parse(body);
 
-    // Create tenant-scoped Prisma client
-    const db = createTenantPrisma(condominiumId);
+    const db = createTenantPrisma(context.condominiumId);
 
-    // Generate unique QR code
     const qrCodeUnique = await generateUniqueQRCode();
 
-    // Create delivery with status PENDING
     const delivery = await db.delivery.create({
       data: {
-        condominiumId, // Explicitly set even though it's auto-injected by tenant-scoped Prisma
+        condominiumId: context.condominiumId,
         apartmentId: validated.apartmentId,
         trackingNumber: validated.trackingNumber,
         qrCodeUnique,
@@ -108,19 +98,17 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Create delivery history record
     await db.deliveryHistory.create({
       data: {
         deliveryId: delivery.id,
         previousStatus: 'PENDING',
         newStatus: 'PENDING',
         userType: 'ADMIN',
-        userId,
+        userId: context.userId,
         notes: 'Entrega registrada no sistema',
       },
     });
 
-    // Generate QR code image
     const qrCodeImage = await generateQRCodeImage(qrCodeUnique);
 
     return NextResponse.json(

@@ -1,10 +1,10 @@
-import { headers } from 'next/headers';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { createTenantPrisma } from '@/lib/prisma';
 import { DeliveryDetailsCard } from '@/components/admin/DeliveryDetailsCard';
 import { QRCodeDisplay } from '@/components/admin/QRCodeDisplay';
 import { generateQRCodeImage } from '@/lib/qrcode';
 import { formatApartment } from '@/lib/utils';
+import { getAdminContext } from '@/lib/auth-context';
 
 interface DeliveryDetailsPageProps {
   params: {
@@ -13,14 +13,13 @@ interface DeliveryDetailsPageProps {
 }
 
 export default async function DeliveryDetailsPage({ params }: DeliveryDetailsPageProps) {
-  const headersList = headers();
-  const condominiumId = headersList.get('x-condominium-id');
+  const context = await getAdminContext();
 
-  if (!condominiumId) {
-    return <div>Unauthorized</div>;
+  if (!context) {
+    redirect('/admin/login');
   }
 
-  const db = createTenantPrisma(condominiumId);
+  const db = createTenantPrisma(context.condominiumId);
 
   // Fetch delivery with apartment and history
   const delivery = await db.delivery.findUnique({

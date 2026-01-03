@@ -1,18 +1,18 @@
-import { headers } from 'next/headers';
 import Link from 'next/link';
 import { createTenantPrisma } from '@/lib/prisma';
 import { ApartmentList } from '@/components/admin/ApartmentList';
 import { Button } from '@/components/ui/button';
+import { getAdminContext } from '@/lib/auth-context';
+import { redirect } from 'next/navigation';
 
 export default async function ApartmentsPage() {
-  const headersList = headers();
-  const condominiumId = headersList.get('x-condominium-id');
+  const context = await getAdminContext();
 
-  if (!condominiumId) {
-    return <div>Unauthorized</div>;
+  if (!context) {
+    redirect('/admin/login');
   }
 
-  const db = createTenantPrisma(condominiumId);
+  const db = createTenantPrisma(context.condominiumId);
 
   // Fetch apartments with delivery count
   const apartments = await db.apartment.findMany({

@@ -3,6 +3,7 @@ import { createTenantPrisma } from '@/lib/prisma';
 import { generateQRCodeImage } from '@/lib/qrcode';
 import { z } from 'zod';
 import type { DeliveryStatus } from '@prisma/client';
+import { getAdminApiContext } from '@/lib/auth-api-context';
 
 interface RouteContext {
   params: {
@@ -10,27 +11,23 @@ interface RouteContext {
   };
 }
 
-// Schema for status update
 const statusUpdateSchema = z.object({
   status: z.enum(['PENDING', 'DELIVERED', 'PICKED_UP']),
 });
 
 export async function GET(request: NextRequest, { params }: RouteContext) {
   try {
-    // Extract condominium ID from middleware-injected headers
-    const condominiumId = request.headers.get('x-condominium-id');
+    const context = await getAdminApiContext(request);
 
-    if (!condominiumId) {
+    if (!context) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    // Create tenant-scoped Prisma client
-    const db = createTenantPrisma(condominiumId);
+    const db = createTenantPrisma(context.condominiumId);
 
-    // Fetch delivery with apartment and history
     const delivery = await db.delivery.findUnique({
       where: { id: params.id },
       include: {
@@ -48,7 +45,6 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
       );
     }
 
-    // Generate QR code image
     const qrCodeImage = await generateQRCodeImage(delivery.qrCodeUnique);
 
     return NextResponse.json({
@@ -69,25 +65,20 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
 export async function PUT(request: NextRequest, { params }: RouteContext) {
   try {
-    // Extract condominium ID and user ID from middleware-injected headers
-    const condominiumId = request.headers.get('x-condominium-id');
-    const userId = request.headers.get('x-user-id');
+    const context = await getAdminApiContext(request);
 
-    if (!condominiumId || !userId) {
+    if (!context) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    // Parse and validate request body
     const body = await request.json();
     const validated = statusUpdateSchema.parse(body);
 
-    // Create tenant-scoped Prisma client
-    const db = createTenantPrisma(condominiumId);
+    const db = createTenantPrisma(context.condominiumId);
 
-    // Fetch current delivery to get current status
     const currentDelivery = await db.delivery.findUnique({
       where: { id: params.id },
     });
@@ -99,7 +90,6 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       );
     }
 
-    // Validate status transition
     const validTransitions: Record<DeliveryStatus, DeliveryStatus[]> = {
       PENDING: ['DELIVERED'],
       DELIVERED: ['PICKED_UP'],
@@ -117,19 +107,16 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       );
     }
 
-    // Prepare update data
     const updateData: any = {
       status: validated.status,
     };
 
-    // Set delivery date/time when transitioning to DELIVERED or PICKED_UP
     if (validated.status === 'DELIVERED' || validated.status === 'PICKED_UP') {
       const now = new Date();
       updateData.deliveryDate = now;
-      updateData.deliveryTime = now.toTimeString().slice(0, 5); // HH:mm
+      updateData.deliveryTime = now.toTimeString().slice(0, 5);
     }
 
-    // Update delivery
     const delivery = await db.delivery.update({
       where: { id: params.id },
       data: updateData,
@@ -138,14 +125,13 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       },
     });
 
-    // Create delivery history record
     await db.deliveryHistory.create({
       data: {
         deliveryId: delivery.id,
         previousStatus: currentDelivery.status,
         newStatus: validated.status,
         userType: 'ADMIN',
-        userId,
+        userId: context.userId,
         notes: `Status alterado de ${currentDelivery.status} para ${validated.status}`,
       },
     });
@@ -172,20 +158,17 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
 
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
   try {
-    // Extract condominium ID from middleware-injected headers
-    const condominiumId = request.headers.get('x-condominium-id');
+    const context = await getAdminApiContext(request);
 
-    if (!condominiumId) {
+    if (!context) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    // Create tenant-scoped Prisma client
-    const db = createTenantPrisma(condominiumId);
+    const db = createTenantPrisma(context.condominiumId);
 
-    // Delete delivery (cascade deletes history)
     await db.delivery.delete({
       where: { id: params.id },
     });

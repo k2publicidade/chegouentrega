@@ -1,17 +1,30 @@
-import { headers } from 'next/headers';
 import Link from 'next/link';
-import { createTenantPrisma } from '@/lib/prisma';
+import { createTenantPrisma, prisma } from '@/lib/prisma';
 import { DeliveryList } from '@/components/admin/DeliveryList';
 import { Button } from '@/components/ui/button';
+import { createClient } from '@/lib/supabase/server';
+import { redirect } from 'next/navigation';
 
 export default async function DeliveriesPage() {
-  const headersList = headers();
-  const condominiumId = headersList.get('x-condominium-id');
+  // Get authenticated user from Supabase
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  if (!condominiumId) {
-    return <div>Unauthorized</div>;
+  if (!user) {
+    redirect('/admin/login');
   }
 
+  // Get admin data to find condominiumId
+  const administrator = await prisma.administrator.findUnique({
+    where: { authUserId: user.id },
+    select: { condominiumId: true },
+  });
+
+  if (!administrator) {
+    redirect('/admin/login?error=no_profile');
+  }
+
+  const condominiumId = administrator.condominiumId;
   const db = createTenantPrisma(condominiumId);
 
   // Fetch deliveries with apartment data

@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createTenantPrisma } from '@/lib/prisma';
 import { apartmentSchema } from '@/lib/validators';
 import { z } from 'zod';
+import { getAdminApiContext } from '@/lib/auth-api-context';
 
 export async function GET(request: NextRequest) {
   try {
-    // Extract condominium ID from middleware-injected headers
-    const condominiumId = request.headers.get('x-condominium-id');
+    // Get admin context from authenticated user
+    const context = await getAdminApiContext(request);
 
-    if (!condominiumId) {
+    if (!context) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Create tenant-scoped Prisma client
-    const db = createTenantPrisma(condominiumId);
+    const db = createTenantPrisma(context.condominiumId);
 
     // Get query parameters
     const { searchParams } = new URL(request.url);
@@ -64,10 +65,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    // Extract condominium ID from middleware-injected headers
-    const condominiumId = request.headers.get('x-condominium-id');
+    // Get admin context from authenticated user
+    const context = await getAdminApiContext(request);
 
-    if (!condominiumId) {
+    if (!context) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
@@ -79,7 +80,7 @@ export async function POST(request: NextRequest) {
     const validated = apartmentSchema.parse(body);
 
     // Create tenant-scoped Prisma client
-    const db = createTenantPrisma(condominiumId);
+    const db = createTenantPrisma(context.condominiumId);
 
     // Check uniqueness (number + block within condominium)
     const existing = await db.apartment.findFirst({
@@ -102,7 +103,7 @@ export async function POST(request: NextRequest) {
     // Create apartment (condominiumId auto-added by tenant client)
     const apartment = await db.apartment.create({
       data: {
-        condominiumId,
+        condominiumId: context.condominiumId,
         number: validated.number,
         block: validated.block ?? null,
         residentName: validated.residentName ?? null,

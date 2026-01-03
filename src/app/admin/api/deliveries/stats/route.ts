@@ -1,28 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createTenantPrisma } from '@/lib/prisma';
+import { getAdminApiContext } from '@/lib/auth-api-context';
 
 export async function GET(request: NextRequest) {
   try {
-    // Extract condominium ID from middleware-injected headers
-    const condominiumId = request.headers.get('x-condominium-id');
+    const context = await getAdminApiContext(request);
 
-    if (!condominiumId) {
+    if (!context) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    // Create tenant-scoped Prisma client
-    const db = createTenantPrisma(condominiumId);
+    const db = createTenantPrisma(context.condominiumId);
 
-    // Calculate date ranges
     const now = new Date();
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const startOfWeek = new Date(now);
     startOfWeek.setDate(now.getDate() - 7);
 
-    // Aggregate delivery counts
     const [total, pending, delivered, pickedUp, todayCount, weekCount] = await Promise.all([
       db.delivery.count(),
       db.delivery.count({ where: { status: 'PENDING' } }),

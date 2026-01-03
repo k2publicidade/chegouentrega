@@ -2,32 +2,40 @@ import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { AdminNav } from '@/components/admin/AdminNav';
 import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
 
 export default async function AdminDashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // Get user ID from middleware-injected headers
-  const headersList = headers();
-  const userId = headersList.get('x-user-id');
+  // Get authenticated user from Supabase
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  if (!userId) {
+  if (!user) {
     redirect('/admin/login');
   }
 
-  // Fetch admin user data
+  // Fetch admin user data using the auth user ID
   const administrator = await prisma.administrator.findUnique({
-    where: { id: userId },
+    where: { authUserId: user.id },
     select: {
       id: true,
       name: true,
       email: true,
+      condominiumId: true,
+      active: true,
     },
   });
 
   if (!administrator) {
-    redirect('/admin/login');
+    // User exists in auth but not as admin - redirect to login
+    redirect('/admin/login?error=no_profile');
+  }
+
+  if (!administrator.active) {
+    redirect('/admin/login?error=inactive');
   }
 
   return (

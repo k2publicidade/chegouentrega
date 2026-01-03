@@ -1,16 +1,16 @@
-import { headers } from 'next/headers';
 import { createTenantPrisma } from '@/lib/prisma';
 import { DeliveryForm } from '@/components/admin/DeliveryForm';
+import { getAdminContext } from '@/lib/auth-context';
+import { redirect } from 'next/navigation';
 
 export default async function NewDeliveryPage() {
-  const headersList = headers();
-  const condominiumId = headersList.get('x-condominium-id');
+  const context = await getAdminContext();
 
-  if (!condominiumId) {
-    return <div>Unauthorized</div>;
+  if (!context) {
+    redirect('/admin/login');
   }
 
-  const db = createTenantPrisma(condominiumId);
+  const db = createTenantPrisma(context.condominiumId);
 
   // Fetch apartments for the select dropdown
   const apartments = await db.apartment.findMany({

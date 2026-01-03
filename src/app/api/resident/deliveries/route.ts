@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createTenantPrisma } from '@/lib/prisma';
+import { getResidentApiContext } from '@/lib/auth-api-context';
 
 /**
  * GET /api/resident/deliveries
@@ -7,24 +8,20 @@ import { createTenantPrisma } from '@/lib/prisma';
  */
 export async function GET(request: NextRequest) {
   try {
-    const condominiumId = request.headers.get('x-condominium-id');
-    const apartmentId = request.headers.get('x-apartment-id');
-    const userRole = request.headers.get('x-user-role');
+    const context = await getResidentApiContext(request);
 
-    // Verify authentication and authorization
-    if (!condominiumId || !apartmentId || userRole !== 'RESIDENT') {
+    if (!context) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    const db = createTenantPrisma(condominiumId);
+    const db = createTenantPrisma(context.condominiumId);
 
-    // Fetch deliveries for the resident's apartment
     const deliveries = await db.delivery.findMany({
       where: {
-        apartmentId: apartmentId,
+        apartmentId: context.apartmentId,
       },
       orderBy: {
         arrivalDate: 'desc',

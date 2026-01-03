@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createTenantPrisma } from '@/lib/prisma';
 import { apartmentSchema } from '@/lib/validators';
 import { z } from 'zod';
+import { getAdminApiContext } from '@/lib/auth-api-context';
 
 interface RouteContext {
   params: {
@@ -11,20 +12,17 @@ interface RouteContext {
 
 export async function GET(request: NextRequest, { params }: RouteContext) {
   try {
-    // Extract condominium ID from middleware-injected headers
-    const condominiumId = request.headers.get('x-condominium-id');
+    const context = await getAdminApiContext(request);
 
-    if (!condominiumId) {
+    if (!context) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    // Create tenant-scoped Prisma client
-    const db = createTenantPrisma(condominiumId);
+    const db = createTenantPrisma(context.condominiumId);
 
-    // Fetch apartment (tenant-scoped)
     const apartment = await db.apartment.findUnique({
       where: { id: params.id },
     });
@@ -51,24 +49,20 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
 export async function PUT(request: NextRequest, { params }: RouteContext) {
   try {
-    // Extract condominium ID from middleware-injected headers
-    const condominiumId = request.headers.get('x-condominium-id');
+    const context = await getAdminApiContext(request);
 
-    if (!condominiumId) {
+    if (!context) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    // Parse and validate request body
     const body = await request.json();
     const validated = apartmentSchema.parse(body);
 
-    // Create tenant-scoped Prisma client
-    const db = createTenantPrisma(condominiumId);
+    const db = createTenantPrisma(context.condominiumId);
 
-    // Check if apartment exists
     const existing = await db.apartment.findUnique({
       where: { id: params.id },
     });
@@ -80,7 +74,6 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       );
     }
 
-    // Check uniqueness if number or block changed
     if (
       validated.number !== existing.number ||
       validated.block !== existing.block
@@ -104,7 +97,6 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       }
     }
 
-    // Update apartment
     const apartment = await db.apartment.update({
       where: { id: params.id },
       data: {
@@ -138,20 +130,17 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
 
 export async function DELETE(request: NextRequest, { params }: RouteContext) {
   try {
-    // Extract condominium ID from middleware-injected headers
-    const condominiumId = request.headers.get('x-condominium-id');
+    const context = await getAdminApiContext(request);
 
-    if (!condominiumId) {
+    if (!context) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    // Create tenant-scoped Prisma client
-    const db = createTenantPrisma(condominiumId);
+    const db = createTenantPrisma(context.condominiumId);
 
-    // Check if apartment has deliveries
     const deliveryCount = await db.delivery.count({
       where: { apartmentId: params.id },
     });
@@ -166,7 +155,6 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
       );
     }
 
-    // Delete apartment
     await db.apartment.delete({
       where: { id: params.id },
     });

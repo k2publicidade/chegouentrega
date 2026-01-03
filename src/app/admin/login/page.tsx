@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useForm } from 'react-hook-form';
@@ -17,6 +17,7 @@ export default function AdminLoginPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [checkingSession, setCheckingSession] = useState(true);
 
   const {
     register,
@@ -25,6 +26,38 @@ export default function AdminLoginPage() {
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
   });
+
+  // Check if user is already logged in and is an admin
+  useEffect(() => {
+    const checkExistingSession = async () => {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+
+        if (user) {
+          // User is authenticated, check if they are an admin via API
+          const response = await fetch('/admin/api/auth/check');
+          if (response.ok) {
+            const data = await response.json();
+            if (data.isAdmin) {
+              // User is a valid admin, redirect to dashboard
+              router.push('/admin');
+              router.refresh();
+              return;
+            }
+          }
+          // User is authenticated but not an admin - sign them out to prevent confusion
+          await supabase.auth.signOut();
+        }
+      } catch (err) {
+        console.error('Session check error:', err);
+      } finally {
+        setCheckingSession(false);
+      }
+    };
+
+    checkExistingSession();
+  }, [router]);
 
   const onSubmit = async (data: LoginInput) => {
     setIsLoading(true);
@@ -42,15 +75,38 @@ export default function AdminLoginPage() {
         return;
       }
 
-      // Force refresh to update middleware state
-      router.push('/admin');
-      router.refresh();
+      // Check if user is an admin
+      const response = await fetch('/admin/api/auth/check');
+      if (response.ok) {
+        const checkData = await response.json();
+        if (checkData.isAdmin) {
+          // User is a valid admin, redirect to dashboard
+          router.push('/admin');
+          router.refresh();
+          return;
+        }
+      }
+
+      // User authenticated but not an admin
+      await supabase.auth.signOut();
+      setError('Este email não está registrado como administrador. Entre em contato com o suporte.');
     } catch (err) {
       setError('Ocorreu um erro inesperado.');
     } finally {
       setIsLoading(false);
     }
   };
+
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-8 w-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
+          <p className="text-muted-foreground">Verificando sessão...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 animate-fade-in">

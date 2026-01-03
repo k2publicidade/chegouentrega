@@ -1,7 +1,7 @@
-import { headers } from 'next/headers';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { createTenantPrisma } from '@/lib/prisma';
 import { ApartmentForm } from '@/components/admin/ApartmentForm';
+import { getAdminContext } from '@/lib/auth-context';
 
 interface EditApartmentPageProps {
   params: {
@@ -10,14 +10,13 @@ interface EditApartmentPageProps {
 }
 
 export default async function EditApartmentPage({ params }: EditApartmentPageProps) {
-  const headersList = headers();
-  const condominiumId = headersList.get('x-condominium-id');
+  const context = await getAdminContext();
 
-  if (!condominiumId) {
-    return <div>Unauthorized</div>;
+  if (!context) {
+    redirect('/admin/login');
   }
 
-  const db = createTenantPrisma(condominiumId);
+  const db = createTenantPrisma(context.condominiumId);
 
   // Fetch apartment
   const apartment = await db.apartment.findUnique({
