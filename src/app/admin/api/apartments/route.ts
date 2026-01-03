@@ -5,17 +5,19 @@ import { z } from 'zod';
 import { getAdminApiContext } from '@/lib/auth-api-context';
 import { createClient } from '@supabase/supabase-js';
 
-// Admin client for user management
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false
-    }
-  }
-);
+// Admin client for user management (optional - only if service role key is provided)
+const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
+  ? createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false
+        }
+      }
+    )
+  : null;
 
 export async function GET(request: NextRequest) {
   try {
@@ -119,48 +121,50 @@ export async function POST(request: NextRequest) {
 
     let authUserId: string | null = null;
 
-    // Create Supabase User if email is provided
-    if (validated.residentEmail) {
-      // First check if user exists (to avoid error) - simplified via try/catch on create or list
-      // We'll try to list users by email first to be safe
-      const { data: { users }, error: listError } = await supabaseAdmin.auth.admin.listUsers();
+    // Create Supabase User if email is provided and Supabase admin is configured
+    if (validated.residentEmail && supabaseAdmin) {
+      try {
+        // First check if user exists (to avoid error) - simplified via try/catch on create or list
+        // We'll try to list users by email first to be safe
+        const { data: { users }, error: listError } = await supabaseAdmin.auth.admin.listUsers();
 
-      if (listError) {
-        console.error('Error listing users:', listError);
-        // Proceeding might be risky but let's try creating
-      }
+        if (listError) {
+          console.error('Error listing users:', listError);
+          // Proceeding might be risky but let's try creating
+        }
 
-      // Check if user with this email already exists
-      const existingUser = users?.find(u => u.email === validated.residentEmail);
+        // Check if user with this email already exists
+        const existingUser = users?.find(u => u.email === validated.residentEmail);
 
-      if (existingUser) {
-        authUserId = existingUser.id;
-        // Optionally update password to new access code? 
-        // await supabaseAdmin.auth.admin.updateUserById(authUserId, { password: accessCode });
-        console.log('User already exists, using existing ID:', authUserId);
-      } else {
-        const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
-          email: validated.residentEmail,
-          password: accessCode,
-          email_confirm: true,
-          user_metadata: {
-            name: validated.residentName,
-            phone: validated.residentPhone,
-            role: 'RESIDENT'
+        if (existingUser) {
+          authUserId = existingUser.id;
+          // Optionally update password to new access code?
+          // await supabaseAdmin.auth.admin.updateUserById(authUserId, { password: accessCode });
+          console.log('User already exists, using existing ID:', authUserId);
+        } else {
+          const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
+            email: validated.residentEmail,
+            password: accessCode,
+            email_confirm: true,
+            user_metadata: {
+              name: validated.residentName,
+              phone: validated.residentPhone,
+              role: 'RESIDENT'
+            }
+          });
+
+          if (createError) {
+            console.error('Error creating auth user:', createError);
+            // Don't fail the apartment creation, just log the error
+            console.warn('Apartment will be created without Supabase auth user');
+          } else if (newUser.user) {
+            authUserId = newUser.user.id;
           }
-        });
-
-        if (createError) {
-          console.error('Error creating auth user:', createError);
-          return NextResponse.json(
-            { success: false, error: `Erro ao criar usuário: ${createError.message}` },
-            { status: 500 }
-          );
         }
-
-        if (newUser.user) {
-          authUserId = newUser.user.id;
-        }
+      } catch (error) {
+        console.error('Supabase admin error:', error);
+        // Continue without auth user creation
+        console.warn('Continuing apartment creation without Supabase auth');
       }
     }
 
@@ -179,23 +183,20 @@ export async function POST(request: NextRequest) {
 
     // Create Resident record if we have an auth user
     if (authUserId) {
-      // Note: db.resident might not be scoped by createTenantPrisma, but we can access it via standard prisma
-      // However, `db` is the extended client. It should forward other calls.
-      // We need to use `prisma.resident` to be safe if `db` is restricted
-      // But `db` IS `prisma` extended. 
-      // Let's import standard prisma to be safe in case the extension logic interferes
-      // Actually, createTenantPrisma imports `prisma` from `@/lib/prisma`.
-      // We can just use `db.resident.create` - if it's not in the extension map, it uses default behavior.
-
-      await db.resident.create({
-        data: {
-          apartmentId: apartment.id,
-          authUserId: authUserId,
-          name: validated.residentName || 'Morador',
-          phone: validated.residentPhone,
-          active: true
-        }
-      });
+      try {
+        await db.resident.create({
+          data: {
+            apartmentId: apartment.id,
+            authUserId: authUserId,
+            name: validated.residentName || 'Morador',
+            phone: validated.residentPhone,
+            active: true
+          }
+        });
+      } catch (error) {
+        console.error('Error creating resident record:', error);
+        // Continue - apartment was created successfully
+      }
     }
 
     return NextResponse.json(
