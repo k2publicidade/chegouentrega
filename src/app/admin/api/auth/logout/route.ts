@@ -1,13 +1,19 @@
+import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
 export async function POST() {
-  const response = NextResponse.json({
-    success: true,
-  });
+  try {
+    const supabase = createClient();
+    await supabase.auth.signOut();
 
-  // Clear auth cookies
-  response.cookies.delete('accessToken');
-  response.cookies.delete('refreshToken');
-
-  return response;
+    return NextResponse.json({
+      success: true,
+    });
+  } catch (error) {
+    console.error('Logout error:', error);
+    return NextResponse.json(
+      { error: 'Erro ao fazer logout' },
+      { status: 500 }
+    );
+  }
 }

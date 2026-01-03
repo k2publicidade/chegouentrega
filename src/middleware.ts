@@ -80,6 +80,11 @@ export async function middleware(request: NextRequest) {
             return NextResponse.redirect(new URL("/admin/login?error=inactive", request.url));
           }
 
+          // REDIRECTION LOGIC: If admin is logged in and visits login or home, send to /admin
+          if (path === "/" || path === "/admin/login" || path === "/resident/login") {
+            return NextResponse.redirect(new URL("/admin", request.url));
+          }
+
           // It is an admin
           if (isResidentRoute && !path.startsWith("/resident/login")) {
             // Admin trying to access resident route?
@@ -114,6 +119,11 @@ export async function middleware(request: NextRequest) {
             return NextResponse.redirect(new URL("/resident/login?error=inactive", request.url));
           }
 
+          // REDIRECTION LOGIC: If resident is logged in and visits login or home, send to /resident
+          if (path === "/" || path === "/admin/login" || path === "/resident/login") {
+            return NextResponse.redirect(new URL("/resident", request.url));
+          }
+
           // It is a resident
           if (isAdminRoute && !path.startsWith("/admin/login")) {
             return NextResponse.redirect(new URL("/resident", request.url));
@@ -128,7 +138,7 @@ export async function middleware(request: NextRequest) {
         }
 
         // User exists in Auth but not in our tables
-        if (!path.includes("/login") && !path.includes("/register")) {
+        if (!path.includes("/login") && !path.includes("/register") && path !== "/") {
           return NextResponse.redirect(new URL("/admin/login?error=no_profile", request.url));
         }
       } catch (error) {
