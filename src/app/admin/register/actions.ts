@@ -52,18 +52,19 @@ export async function registerAdmin(formData: FormData) {
         authUser = signUpData.user;
     }
 
-    if (!authUser) {
+    if (!authUser || !authUser.id) {
         return { error: 'Erro ao criar ou recuperar usuário no Supabase' };
     }
 
     try {
-        // 2. Create Condominium and Admin in DB
-        // Using simple transaction
+        // 2. Create Condominium and Admin in DB with explicit active status
+        // ALL registrations MUST be administrators with full privileges
         const result = await prisma.$transaction(async (tx) => {
             const condominium = await tx.condominium.create({
                 data: {
                     name: condominiumName,
                     adminEmail: email,
+                    active: true, // Explicitly ensure condominium is active
                 },
             });
 
@@ -73,27 +74,48 @@ export async function registerAdmin(formData: FormData) {
                     email: email,
                     authUserId: authUser!.id,
                     condominiumId: condominium.id,
+                    active: true, // CRITICAL: All registrations are ACTIVE administrators
                 },
             });
 
             return { condominium, admin };
         });
 
+        // 3. Verify the administrator was created successfully
+        const verifyAdmin = await prisma.administrator.findUnique({
+            where: { authUserId: authUser.id },
+        });
+
+        if (!verifyAdmin || !verifyAdmin.active) {
+            throw new Error('Falha ao criar administrador. Por favor, tente novamente.');
+        }
+
         // Logout user after registration to force them to login
         await supabase.auth.signOut();
 
         revalidatePath('/admin');
-        return { success: true };
+        return { success: true, condominiumId: result.condominium.id };
     } catch (dbError: any) {
         console.error('Database Error:', dbError);
-        // Debugging: Write error to file to inspect it
+        console.error('Error Message:', dbError.message);
+        console.error('Error Code:', dbError.code);
+
+        // Try to cleanup - if condominium was created but admin failed, we need to handle this
         try {
-            const fs = require('fs');
-            fs.appendFileSync('debug_log.txt', `${new Date().toISOString()} - Database Error: ${JSON.stringify(dbError, null, 2)}\nMessage: ${dbError.message}\nStack: ${dbError.stack}\n---\n`);
-        } catch (fsError) {
-            console.error("Failed to write log", fsError);
+            const existingCond = await prisma.condominium.findFirst({
+                where: { adminEmail: email }
+            });
+
+            if (existingCond) {
+                console.error(`Condominium created but admin registration failed for email: ${email}`);
+            }
+        } catch (cleanupError) {
+            console.error('Cleanup check failed:', cleanupError);
         }
 
-        return { error: `Erro ao salvar dados no banco: ${dbError.message || 'Erro desconhecido'}` };
+        return {
+            error: `Erro ao salvar dados no banco: ${dbError.message || 'Erro desconhecido'}`,
+            details: dbError.code
+        };
     }
 }
