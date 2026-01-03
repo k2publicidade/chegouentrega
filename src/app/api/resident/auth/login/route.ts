@@ -5,9 +5,14 @@ import { cookies } from 'next/headers';
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { accessCode } = body;
+    let { accessCode } = body;
 
-    if (!accessCode || accessCode.length !== 6) {
+    // Ensure accessCode is a string
+    if (typeof accessCode === 'number') {
+      accessCode = accessCode.toString();
+    }
+
+    if (!accessCode || typeof accessCode !== 'string' || accessCode.length !== 6) {
       return NextResponse.json(
         { success: false, error: 'Código de acesso deve ter 6 dígitos' },
         { status: 400 }
@@ -29,6 +34,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { success: false, error: 'Código de acesso inválido' },
         { status: 401 }
+      );
+    }
+
+    // CRITICAL: Check if condominium exists to prevent 500 error
+    if (!apartment.condominium) {
+      console.error(`ORPHANED APARTMENT FOUND: ID ${apartment.id}, Number ${apartment.number}`);
+      return NextResponse.json(
+        { success: false, error: 'Erro de integridade: Apartamento sem condomínio vinculado. Contate o suporte.' },
+        { status: 500 }
       );
     }
 
@@ -67,10 +81,15 @@ export async function POST(request: NextRequest) {
         condominiumName: apartment.condominium.name,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Resident login error:', error);
+    // Return specific error message to help debugging
     return NextResponse.json(
-      { success: false, error: 'Erro ao processar login' },
+      {
+        success: false,
+        error: `Erro ao processar login: ${error.message || 'Erro desconhecido'}`,
+        details: process.env.NODE_ENV === 'development' ? JSON.stringify(error) : undefined
+      },
       { status: 500 }
     );
   }
