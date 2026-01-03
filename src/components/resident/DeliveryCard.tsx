@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/shared/StatusBadge';
-import { Package, Copy, Check, Clock } from 'lucide-react';
+import { Package, Copy, Check, Clock, X } from 'lucide-react';
 
 interface DeliveryCardProps {
     delivery: {
@@ -39,7 +39,7 @@ export function DeliveryCard({ delivery }: DeliveryCardProps) {
                 const dataUrl = await QRCode.toDataURL(delivery.qrCodeUnique, {
                     errorCorrectionLevel: 'H',
                     margin: 2,
-                    width: 200,
+                    width: 240,
                     color: {
                         dark: '#000000',
                         light: '#FFFFFF'
@@ -61,17 +61,9 @@ export function DeliveryCard({ delivery }: DeliveryCardProps) {
         try {
             await navigator.clipboard.writeText(delivery.qrCodeUnique);
             setCopied(true);
-
-            // Vibrate on success (mobile)
-            if (navigator.vibrate) {
-                navigator.vibrate(50);
-            }
-
-            // Reset after 2 seconds
+            if (navigator.vibrate) navigator.vibrate(50);
             setTimeout(() => setCopied(false), 2000);
         } catch (err) {
-            console.error('Failed to copy:', err);
-            // Fallback: select text for manual copy
             const textArea = document.createElement('textarea');
             textArea.value = delivery.qrCodeUnique;
             document.body.appendChild(textArea);
@@ -92,89 +84,101 @@ export function DeliveryCard({ delivery }: DeliveryCardProps) {
     };
 
     return (
-        <Card className="border-2 border-gray-200 hover:border-primary/30 transition-colors">
-            <CardContent className="p-4 space-y-4">
-                {/* Header with tracking and status */}
-                <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                        <Package className="h-5 w-5 text-primary" />
-                        <span className="font-bold text-gray-900 text-sm break-all">
-                            {delivery.trackingNumber}
-                        </span>
-                    </div>
-                    <StatusBadge status={delivery.status} />
-                </div>
+        <Card className="group relative overflow-hidden border-none bg-white/70 backdrop-blur-md shadow-lg hover:shadow-2xl transition-all duration-500 rounded-3xl animate-in fade-in slide-in-from-bottom-4 duration-700">
+            {/* Ambient Background Gradient */}
+            <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl group-hover:bg-primary/20 transition-colors duration-700" />
 
-                {/* Delivery info */}
-                <div className="space-y-1 text-sm text-gray-600">
-                    <div className="flex items-center gap-2">
-                        <span className="font-medium">Tamanho:</span>
-                        <span>{sizeLabels[delivery.sizeType] || delivery.sizeType}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Clock className="h-4 w-4" />
-                        <span>Chegou em {formatDate(delivery.arrivalDate)} as {delivery.arrivalTime}</span>
-                    </div>
-                    {delivery.notes && (
-                        <div className="text-gray-500 italic">
-                            Obs: {delivery.notes}
-                        </div>
-                    )}
-                </div>
+            <CardContent className="p-6 relative z-10">
+                <div className="flex flex-col md:flex-row gap-8 items-center">
+                    {/* QR Code Section - More prominent */}
+                    <div className="relative group/qr">
+                        <div className="absolute -inset-4 bg-gradient-to-tr from-primary/20 to-transparent rounded-[2rem] opacity-0 group-hover/qr:opacity-100 transition-opacity duration-500 blur-xl" />
 
-                {/* QR Code */}
-                <div className="flex justify-center py-2">
-                    {qrCodeImage ? (
-                        <div className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
-                            <img
-                                src={qrCodeImage}
-                                alt="QR Code para validacao"
-                                className="w-48 h-48"
-                            />
-                        </div>
-                    ) : qrError ? (
-                        <div className="w-48 h-48 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400 text-sm text-center p-4">
-                            Erro ao gerar QR Code
-                        </div>
-                    ) : (
-                        <div className="w-48 h-48 bg-gray-100 rounded-lg flex items-center justify-center">
-                            <div className="h-6 w-6 border-2 border-gray-300 border-t-primary rounded-full animate-spin" />
-                        </div>
-                    )}
-                </div>
-
-                {/* Code with copy button */}
-                <div className="space-y-2">
-                    <button
-                        onClick={handleCopy}
-                        className={`w-full flex items-center justify-between gap-2 p-3 rounded-lg border-2 transition-all ${
-                            copied
-                                ? 'bg-green-50 border-green-300 text-green-700'
-                                : 'bg-gray-50 border-gray-200 hover:border-primary/50 hover:bg-gray-100'
-                        }`}
-                    >
-                        <code className="text-xs font-mono truncate flex-1 text-left">
-                            {delivery.qrCodeUnique}
-                        </code>
-                        <div className={`flex items-center gap-1 text-sm font-medium ${
-                            copied ? 'text-green-600' : 'text-primary'
-                        }`}>
-                            {copied ? (
-                                <>
-                                    <Check className="h-4 w-4" />
-                                    Copiado!
-                                </>
+                        <div className="relative bg-white p-4 rounded-2xl shadow-xl ring-1 ring-black/5">
+                            {qrCodeImage ? (
+                                <img
+                                    src={qrCodeImage}
+                                    alt="QR Code"
+                                    className="w-40 h-40 md:w-48 md:h-48 rounded-lg"
+                                />
+                            ) : qrError ? (
+                                <div className="w-40 h-40 flex items-center justify-center text-destructive bg-destructive/5 rounded-lg">
+                                    <X className="h-8 w-8" />
+                                </div>
                             ) : (
-                                <>
-                                    <Copy className="h-4 w-4" />
-                                    Copiar
-                                </>
+                                <div className="w-40 h-40 flex items-center justify-center bg-gray-50 rounded-lg">
+                                    <div className="h-8 w-8 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />
+                                </div>
                             )}
                         </div>
-                    </button>
-                    <p className="text-xs text-center text-gray-400">
-                        Clique para copiar e cole na validacao acima
-                    </p>
+                    </div>
+
+                    {/* Content Section */}
+                    <div className="flex-1 space-y-6 w-full text-center md:text-left">
+                        <div className="space-y-2">
+                            <div className="flex items-center justify-center md:justify-between gap-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="p-2.5 bg-primary/10 rounded-xl">
+                                        <Package className="h-5 w-5 text-primary" />
+                                    </div>
+                                    <h3 className="text-xl font-bold text-gray-900 tracking-tight">
+                                        {delivery.trackingNumber}
+                                    </h3>
+                                </div>
+                                <StatusBadge status={delivery.status} />
+                            </div>
+
+                            <div className="flex flex-wrap justify-center md:justify-start gap-y-2 gap-x-6 text-sm text-gray-500 font-medium">
+                                <div className="flex items-center gap-2">
+                                    <div className="w-2 h-2 rounded-full bg-blue-500" />
+                                    <span>{sizeLabels[delivery.sizeType] || delivery.sizeType}</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Clock className="h-4 w-4 text-gray-400" />
+                                    <span>Chegou em {formatDate(delivery.arrivalDate)} às {delivery.arrivalTime}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {delivery.notes && (
+                            <div className="p-4 bg-gray-50/80 rounded-2xl text-sm text-gray-600 border border-gray-100 leading-relaxed italic">
+                                "{delivery.notes}"
+                            </div>
+                        )}
+
+                        <div className="space-y-3">
+                            <button
+                                onClick={handleCopy}
+                                className={`w-full group/btn flex items-center justify-between gap-4 p-4 rounded-[1.25rem] border transition-all duration-300 ${copied
+                                    ? 'bg-green-500 border-green-500 text-white shadow-green-200 shadow-xl'
+                                    : 'bg-white border-gray-100 hover:border-primary/30 hover:shadow-xl hover:-translate-y-0.5'
+                                    }`}
+                            >
+                                <div className="flex flex-col items-start min-w-0">
+                                    <span className={`text-[10px] uppercase font-bold tracking-widest ${copied ? 'text-white/80' : 'text-gray-400'}`}>
+                                        Código de Validação
+                                    </span>
+                                    <code className={`text-sm font-mono truncate w-full ${copied ? 'text-white' : 'text-gray-700'}`}>
+                                        {delivery.qrCodeUnique}
+                                    </code>
+                                </div>
+                                <div className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${copied
+                                    ? 'bg-white/20'
+                                    : 'bg-primary/5 text-primary group-hover/btn:bg-primary group-hover/btn:text-white'
+                                    }`}>
+                                    {copied ? (
+                                        <Check className="h-4 w-4" />
+                                    ) : (
+                                        <Copy className="h-4 w-4" />
+                                    )}
+                                    <span>{copied ? 'Copiado' : 'Copiar'}</span>
+                                </div>
+                            </button>
+                            <p className="text-[11px] text-gray-400 font-medium tracking-wide">
+                                Apresente este QR Code ou código na portaria para retirar sua encomenda
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </CardContent>
         </Card>
