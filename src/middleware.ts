@@ -55,11 +55,14 @@ export async function middleware(request: NextRequest) {
     !path.includes("/register");
 
   // 1. Redirect unauthenticated users trying to access protected routes
-  if (!user && (isProtectedAdminRoute || isProtectedResidentRoute)) {
-    const loginPath = path.startsWith("/admin")
-      ? "/admin/login"
-      : "/resident/login";
-    return NextResponse.redirect(new URL(loginPath, request.url));
+  if (isProtectedAdminRoute && !user) {
+    return NextResponse.redirect(new URL("/admin/login", request.url));
+  }
+
+  // Residents use a custom cookie session properly, verify it exists
+  const hasResidentSession = request.cookies.has('resident_session');
+  if (isProtectedResidentRoute && !hasResidentSession) { // Residents don't use Supabase Auth for this flow currently
+    return NextResponse.redirect(new URL("/resident/login", request.url));
   }
 
   // 2. If user is authenticated, pass the auth user ID in headers
