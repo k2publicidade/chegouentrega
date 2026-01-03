@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
+import { extractQRCode } from '@/lib/qrcode';
 import { z } from 'zod';
 
 interface ResidentSession {
@@ -50,10 +51,20 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const validated = scanSchema.parse(body);
 
+    // Extract the actual code (handles both JSON-encoded and raw codes)
+    const qrCodeUnique = extractQRCode(validated.qrCode);
+
+    if (!qrCodeUnique) {
+      return NextResponse.json(
+        { error: 'Código QR inválido' },
+        { status: 400 }
+      );
+    }
+
     // Find delivery with this QR code
     const delivery = await prisma.delivery.findFirst({
       where: {
-        qrCodeUnique: validated.qrCode,
+        qrCodeUnique: qrCodeUnique,
       },
       include: {
         apartment: true,

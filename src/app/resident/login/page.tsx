@@ -104,9 +104,9 @@ export default function ResidentLoginPage() {
         return;
       }
 
-      // Success - redirect to dashboard
-      console.log('Login successful, redirecting...');
-      router.push('/resident');
+      // Success - redirect to scanner
+      console.log('Login successful, redirecting to scanner...');
+      router.push('/resident/scan');
       router.refresh();
     } catch (err: any) {
       console.error('Login exception:', err);

@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { formatDateBR, formatDateTimeBR, formatApartment, getSizeTypeLabel } from '@/lib/utils';
+import { RefreshCw, Bell } from 'lucide-react';
 import type { Delivery, Apartment, DeliveryHistory, DeliveryStatus } from '@prisma/client';
 
 interface DeliveryDetailsCardProps {
@@ -15,10 +16,68 @@ interface DeliveryDetailsCardProps {
   };
 }
 
+// Polling interval in milliseconds (5 seconds)
+const POLLING_INTERVAL = 5000;
+
 export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetailsCardProps) {
   const router = useRouter();
   const [delivery, setDelivery] = useState(initialDelivery);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isPolling, setIsPolling] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const [statusChanged, setStatusChanged] = useState(false);
+  const previousStatusRef = useRef(initialDelivery.status);
+
+  // Fetch latest delivery data
+  const fetchDelivery = useCallback(async () => {
+    try {
+      const response = await fetch(`/admin/api/deliveries/${delivery.id}`);
+      const result = await response.json();
+
+      if (result.success && result.data) {
+        const newDelivery = result.data;
+
+        // Check if status changed
+        if (newDelivery.status !== previousStatusRef.current) {
+          setStatusChanged(true);
+          previousStatusRef.current = newDelivery.status;
+
+          // Play notification sound (optional - browser may block)
+          try {
+            const audio = new Audio('/notification.mp3');
+            audio.volume = 0.3;
+            audio.play().catch(() => { });
+          } catch { }
+
+          // Auto-dismiss status change indicator after 5 seconds
+          setTimeout(() => setStatusChanged(false), 5000);
+        }
+
+        setDelivery({
+          ...newDelivery,
+          apartment: newDelivery.apartment || delivery.apartment,
+          history: newDelivery.history || delivery.history,
+        });
+        setLastUpdated(new Date());
+      }
+    } catch (error) {
+      console.error('Error polling delivery:', error);
+    }
+  }, [delivery.id, delivery.apartment, delivery.history]);
+
+  // Polling effect
+  useEffect(() => {
+    if (!isPolling) return;
+
+    const intervalId = setInterval(fetchDelivery, POLLING_INTERVAL);
+
+    return () => clearInterval(intervalId);
+  }, [isPolling, fetchDelivery]);
+
+  // Update ref when delivery changes
+  useEffect(() => {
+    previousStatusRef.current = delivery.status;
+  }, [delivery.status]);
 
   const getNextStatus = (): DeliveryStatus | null => {
     switch (delivery.status) {
@@ -63,8 +122,8 @@ export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetai
         return;
       }
 
-      // Refresh the page to get updated data
-      router.refresh();
+      // Fetch updated data immediately
+      await fetchDelivery();
     } catch (error) {
       alert('Erro ao atualizar status');
     } finally {
@@ -72,19 +131,67 @@ export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetai
     }
   };
 
+  const handleManualRefresh = async () => {
+    setIsUpdating(true);
+    await fetchDelivery();
+    setIsUpdating(false);
+  };
+
   const nextStatus = getNextStatus();
 
   return (
-    <Card>
+    <Card className={statusChanged ? 'ring-2 ring-green-500 ring-offset-2 transition-all' : 'transition-all'}>
       <CardHeader>
         <div className="flex items-start justify-between">
           <div>
-            <CardTitle>Detalhes da Entrega</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              Detalhes da Entrega
+              {statusChanged && (
+                <span className="inline-flex items-center gap-1 text-xs font-normal bg-green-100 text-green-800 px-2 py-1 rounded-full animate-pulse">
+                  <Bell className="h-3 w-3" />
+                  Status atualizado!
+                </span>
+              )}
+            </CardTitle>
             <CardDescription>
               Código: {delivery.trackingNumber}
             </CardDescription>
           </div>
-          <StatusBadge status={delivery.status} />
+          <div className="flex items-center gap-2">
+            <StatusBadge status={delivery.status} />
+          </div>
+        </div>
+
+        {/* Real-time indicator */}
+        <div className="flex items-center justify-between mt-2 pt-2 border-t">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className={`h-2 w-2 rounded-full ${isPolling ? 'bg-green-500 animate-pulse' : 'bg-gray-300'}`} />
+            <span>
+              {isPolling ? 'Atualização em tempo real ativa' : 'Atualização pausada'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">
+              Atualizado: {lastUpdated.toLocaleTimeString('pt-BR')}
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6"
+              onClick={handleManualRefresh}
+              disabled={isUpdating}
+            >
+              <RefreshCw className={`h-3 w-3 ${isUpdating ? 'animate-spin' : ''}`} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 text-xs"
+              onClick={() => setIsPolling(!isPolling)}
+            >
+              {isPolling ? 'Pausar' : 'Retomar'}
+            </Button>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -152,7 +259,7 @@ export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetai
         </div>
 
         {/* History Timeline */}
-        {delivery.history.length > 0 && (
+        {delivery.history && delivery.history.length > 0 && (
           <div>
             <h3 className="text-sm font-medium text-muted-foreground mb-2">Histórico</h3>
             <div className="space-y-2">

@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { QRScanner } from '@/components/resident/QRScanner';
+import { extractQRCode } from '@/lib/qrcode';
 import { ScanLine, Package, LogOut, Home, RefreshCw, CheckCircle } from 'lucide-react';
 
 type Delivery = {
@@ -104,10 +105,17 @@ export default function ResidentDashboardPage() {
     setSuccessMessage(null);
 
     try {
+      // Extract the actual code from the scanned text (handles JSON format)
+      const qrCode = extractQRCode(decodedText);
+
+      if (!qrCode) {
+        throw new Error('Código QR inválido');
+      }
+
       const response = await fetch('/api/resident/scan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ qrCode: decodedText })
+        body: JSON.stringify({ qrCode })
       });
 
       const data = await response.json();
