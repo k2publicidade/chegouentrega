@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "CondomTrack - Sistema de Gerenciamento de Entregas",
+  title: "Chegou Entrega - Sistema de Gerenciamento de Entregas",
   description: "Sistema completo de gerenciamento de entregas em condomínios",
 };
 

@@ -63,7 +63,7 @@ export default function ResidentLoginPage() {
             </div>
           </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            CondomTrack
+            Chegou Entrega
           </h1>
           <p className="text-sm text-muted-foreground">
             Sistema de Gerenciamento de Entregas
@@ -172,7 +172,7 @@ export default function ResidentLoginPage() {
 
         {/* Footer */}
         <p className="text-center text-xs text-muted-foreground">
-          © 2026 CondomTrack. Todos os direitos reservados.
+          © 2026 Chegou Entrega. Todos os direitos reservados.
         </p>
       </div>
     </div>

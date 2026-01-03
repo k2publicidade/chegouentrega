@@ -71,7 +71,7 @@ export function AdminNav({ user }: AdminNavProps) {
             <Building2 className="h-5 w-5 text-primary-foreground" />
           </div>
           <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            CondomTrack
+            Chegou Entrega
           </h1>
         </div>
       </div>

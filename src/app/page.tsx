@@ -5,7 +5,7 @@ export default function HomePage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="max-w-4xl mx-auto px-4 py-16 text-center">
         <h1 className="text-5xl font-bold text-gray-900 mb-6">
-          CondomTrack
+          Chegou Entrega
         </h1>
         <p className="text-xl text-gray-600 mb-12">
           Sistema completo de gerenciamento de entregas em condomínios

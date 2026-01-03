@@ -1,4 +1,4 @@
-# CondomTrack
+# Chegou Entrega
 
 Sistema web completo de gerenciamento de entregas em condomínios com autenticação segura, QR codes, scanner para moradores, notificações por email e relatórios gráficos.
 

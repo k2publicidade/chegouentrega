@@ -1,4 +1,4 @@
-// Prisma Schema for CondomTrack
+// Prisma Schema for Chegou Entrega
 
 generator client {
   provider = "prisma-client-js"
