@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
-import { AdminNav } from '@/components/admin/AdminNav';
+import AdminNav from '@/components/admin/AdminNav';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 

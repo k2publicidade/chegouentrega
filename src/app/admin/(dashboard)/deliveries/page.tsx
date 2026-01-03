@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { createTenantPrisma, prisma } from '@/lib/prisma';
 import { DeliveryList } from '@/components/admin/DeliveryList';
 import { Button } from '@/components/ui/button';
+import { Plus } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 
@@ -36,20 +37,30 @@ export default async function DeliveriesPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Entregas</h1>
-          <p className="text-muted-foreground mt-1">
-            Gerencie as entregas do condomínio
+    <div className="space-y-8 md:space-y-10 pb-20 pt-16 lg:pt-0 animate-fade-in">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-1">
+        <div className="space-y-1.5">
+          <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
+            Entregas
+          </h1>
+          <p className="text-slate-500 font-bold text-sm md:text-base uppercase tracking-widest">
+            Gestão de Volumes e Logística
           </p>
         </div>
         <Link href="/admin/deliveries/new">
-          <Button>Nova Entrega</Button>
+          <Button className="bg-blue-600 hover:bg-blue-700 text-white rounded-[1.2rem] px-8 py-6 font-black uppercase tracking-widest text-[10px] shadow-uplift shadow-blue-100 tap-feedback">
+            <Plus className="h-4 w-4 mr-2" />
+            Nova Entrega
+          </Button>
         </Link>
       </div>
 
-      <DeliveryList deliveries={deliveries} />
+      <div className="bg-white border border-slate-100 shadow-premium rounded-[2.5rem] overflow-hidden">
+        <div className="p-4 md:p-8">
+          <DeliveryList deliveries={deliveries} />
+        </div>
+      </div>
     </div>
   );
 }

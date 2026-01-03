@@ -1,22 +1,24 @@
 import { createTenantPrisma, prisma } from '@/lib/prisma';
 import { StatsCard } from '@/components/admin/StatsCard';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Chart } from '@/components/shared/Chart';
-import { formatDateBR, formatApartment } from '@/lib/utils';
-import { StatusBadge } from '@/components/shared/StatusBadge';
+import { Card, CardContent } from '@/components/ui/card';
+import { formatDateBR } from '@/lib/utils';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import {
   Package,
   Clock,
-  CheckCircle2,
   TrendingUp,
-  Calendar,
-  Plus
+  Users,
+  Plus,
+  LayoutDashboard,
+  Building2,
+  ChevronRight,
+  ArrowRight
 } from 'lucide-react';
 import { AdminDashboardRealTime } from '@/components/admin/AdminDashboardRealTime';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
+import { DashboardEntrance, DashboardEntranceItem } from '@/components/shared/DashboardEntrance';
 
 export default async function AdminDashboardPage() {
   // Get authenticated user from Supabase
@@ -40,18 +42,11 @@ export default async function AdminDashboardPage() {
   const condominiumId = administrator.condominiumId;
   const db = createTenantPrisma(condominiumId);
 
-  // Fetch stats
+  // Fetch stats essentials
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-  // Get last 7 days for charts
-  const last7Days = Array.from({ length: 7 }, (_, i) => {
-    const date = new Date(now);
-    date.setDate(date.getDate() - (6 - i));
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  });
-
-  // Fetch all deliveries for stats calculation (avoid parallel count queries)
+  // Fetch all deliveries for stats calculation
   const allDeliveries = await db.delivery.findMany({
     select: {
       id: true,
@@ -60,119 +55,135 @@ export default async function AdminDashboardPage() {
       apartment: true,
       trackingNumber: true,
     },
+    orderBy: {
+      arrivalDate: 'desc'
+    }
   });
 
-  // Calculate stats from fetched data
+  // Calculate stats
   const total = allDeliveries.length;
   const pending = allDeliveries.filter(d => d.status === 'PENDING').length;
   const delivered = allDeliveries.filter(d => d.status === 'DELIVERED').length;
-  const pickedUp = allDeliveries.filter(d => d.status === 'PICKED_UP').length;
   const todayCount = allDeliveries.filter(d => d.arrivalDate >= startOfToday).length;
 
   // Get recent deliveries for display
-  const recentDeliveries = allDeliveries
-    .sort((a, b) => b.arrivalDate.getTime() - a.arrivalDate.getTime())
-    .slice(0, 10);
-
-  // Calculate deliveries by day
-  const deliveriesByDay = last7Days.map(day => {
-    const nextDay = new Date(day);
-    nextDay.setDate(nextDay.getDate() + 1);
-    const count = allDeliveries.filter(d =>
-      d.arrivalDate >= day && d.arrivalDate < nextDay
-    ).length;
-    return {
-      name: day.toLocaleDateString('pt-BR', { weekday: 'short' }),
-      value: count,
-    };
-  });
-
-  // Generate chart data for each stat card
-  const generateMockTrend = (baseValue: number) => {
-    return Array.from({ length: 7 }, (_, i) => ({
-      name: `D${i + 1}`,
-      value: Math.max(0, baseValue + Math.floor(Math.random() * 20 - 10)),
-    }));
-  };
+  const recentDeliveries = allDeliveries.slice(0, 10);
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground mt-1">
-            Visão geral do gerenciamento de entregas
+    <DashboardEntrance className="space-y-8 md:space-y-10 pb-20 pt-16 lg:pt-0">
+      {/* Welcome Header */}
+      <DashboardEntranceItem className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-1">
+        <div className="space-y-1.5">
+          <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
+            Olá, <span className="text-gradient">Admin</span>
+          </h1>
+          <p className="text-slate-500 font-bold text-sm md:text-base uppercase tracking-widest">
+            Visão Geral do Condomínio
           </p>
         </div>
-        <Link href="/admin/deliveries/new">
-          <Button className="gap-2">
-            <Plus className="h-4 w-4" />
-            Nova Entrega
-          </Button>
-        </Link>
-      </div>
-
-      <AdminDashboardRealTime
-        initialStats={{
-          total,
-          pending,
-          delivered,
-          pickedUp,
-          todayCount,
-          deliveriesByDay
-        }}
-        initialRecentDeliveries={recentDeliveries}
-      />
-
-      {/* Quick Actions Grid */}
-      <div className="grid gap-6 lg:grid-cols-3 mt-6">
-        {/* Quick Actions - 1/3 width */}
-        <div className="space-y-4">
-          <Card className="transition-smooth hover:shadow-md hover-lift">
-            <CardHeader>
-              <CardTitle className="text-base">Ações Rápidas</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Link href="/admin/deliveries/new">
-                <Button className="w-full gap-2">
-                  <Plus className="h-4 w-4" />
-                  Nova Entrega
-                </Button>
-              </Link>
-              <Link href="/admin/apartments">
-                <Button variant="outline" className="w-full">
-                  Gerenciar Apartamentos
-                </Button>
-              </Link>
-              <Link href="/admin/deliveries">
-                <Button variant="outline" className="w-full">
-                  Ver Todas Entregas
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-
-          <Card className="transition-smooth hover:shadow-md bg-primary/5 border-primary/20">
-            <CardContent className="pt-6">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-primary">
-                  <TrendingUp className="h-5 w-5" />
-                  <span className="text-sm font-semibold">Status do Sistema</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Sistema operando normalmente
-                </p>
-                <div className="pt-2">
-                  <div className="text-2xl font-bold">{total}</div>
-                  <p className="text-xs text-muted-foreground">
-                    entregas no total
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="flex items-center gap-3">
+          <div className="h-10 px-4 bg-white border border-slate-100 rounded-xl flex items-center gap-2 shadow-soft">
+            <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+            <span className="text-xs font-black text-slate-600 uppercase tracking-wider">Sistema Online</span>
+          </div>
         </div>
+      </DashboardEntranceItem>
+
+      {/* Stats Grid - Responsive */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
+        <StatsCard
+          title="Total de Entregas"
+          value={total}
+          icon={<Package className="h-6 w-6" />}
+          description="Volume total processado"
+        />
+        <StatsCard
+          title="Pendentes"
+          value={pending}
+          icon={<Clock className="h-6 w-6" />}
+          description="Aguardando retirada"
+          variant="warning"
+        />
+        <StatsCard
+          title="Entregues Hoje"
+          value={todayCount}
+          icon={<TrendingUp className="h-6 w-6" />}
+          description="Processadas nas últimas 24h"
+          trend={{ value: 8, isUp: true }}
+        />
+        <StatsCard
+          title="Moradores"
+          value={42} // Placeholder for now
+          icon={<Users className="h-6 w-6" />}
+          description="Cadastrados no sistema"
+        />
       </div>
-    </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10">
+        {/* Main Content Area */}
+        <DashboardEntranceItem className="lg:col-span-8 space-y-8 md:space-y-10">
+          {/* Real-time Dashboard Component */}
+          <div className="bg-white border border-slate-100 shadow-premium rounded-[2.5rem] overflow-hidden">
+            <div className="p-6 md:p-8 border-b border-slate-50 flex items-center justify-between bg-slate-50/30">
+              <h2 className="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-3">
+                <LayoutDashboard className="h-6 w-6 text-blue-600" />
+                Atividade Recente
+              </h2>
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                <div className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                Sincronizado
+              </div>
+            </div>
+            <div className="p-4 md:p-8">
+              <AdminDashboardRealTime initialDeliveries={recentDeliveries} />
+            </div>
+          </div>
+        </DashboardEntranceItem>
+
+        {/* Sidebar / Secondary Content */}
+        <DashboardEntranceItem className="lg:col-span-4 space-y-8">
+          {/* Quick Actions */}
+          <section className="space-y-6">
+            <h3 className="text-lg font-black text-slate-900 px-1 uppercase tracking-widest text-xs">Ações Rápidas</h3>
+            <div className="grid grid-cols-1 gap-4">
+              <Link href="/admin/deliveries/new" className="group">
+                <div className="p-6 bg-blue-600 rounded-[2rem] shadow-uplift shadow-blue-200 hover:bg-blue-700 transition-all flex items-center gap-4 tap-feedback">
+                  <div className="h-12 w-12 bg-white/20 rounded-2xl flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                    <Plus className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="font-black text-white text-lg">Nova Entrega</p>
+                    <p className="text-blue-100 text-xs font-bold uppercase tracking-widest">Registrar Volume</p>
+                  </div>
+                </div>
+              </Link>
+
+              <div className="grid grid-cols-2 gap-4">
+                <Link href="/admin/apartments" className="p-5 bg-white border border-slate-100 rounded-[2rem] shadow-soft hover:shadow-premium transition-all text-center tap-feedback">
+                  <Building2 className="h-6 w-6 text-slate-400 mx-auto mb-2" />
+                  <p className="font-bold text-slate-700 text-xs">Apartamentos</p>
+                </Link>
+                <Link href="/admin/deliveries" className="p-5 bg-white border border-slate-100 rounded-[2rem] shadow-soft hover:shadow-premium transition-all text-center tap-feedback">
+                  <Package className="h-6 w-6 text-slate-400 mx-auto mb-2" />
+                  <p className="font-bold text-slate-700 text-xs">Histórico</p>
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          {/* System Info Card */}
+          <div className="p-8 bg-slate-900 rounded-[2.5rem] shadow-2xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 -mr-20 -mt-20 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl group-hover:bg-blue-500/20 transition-colors" />
+            <h4 className="text-white font-black text-xl mb-4 relative z-10">Premium Support</h4>
+            <p className="text-slate-400 font-bold text-xs uppercase tracking-widest leading-relaxed mb-6 relative z-10">
+              Precisa de ajuda com o sistema ou integração?
+            </p>
+            <Button className="w-full bg-white/10 hover:bg-white/20 text-white border-white/10 rounded-xl font-bold py-6 relative z-10 tap-feedback">
+              Falar com Suporte
+            </Button>
+          </div>
+        </DashboardEntranceItem>
+      </div>
+    </DashboardEntrance>
   );
 }

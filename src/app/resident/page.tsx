@@ -13,6 +13,8 @@ import {
     ScanLine, Package, LogOut, Home, RefreshCw, CheckCircle,
     ClipboardPaste, Loader2, X, Clock, MapPin, Truck, AlertCircle
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { DashboardEntrance, DashboardEntranceItem } from '@/components/shared/DashboardEntrance';
 
 type Delivery = {
     id: string;
@@ -260,168 +262,184 @@ export default function ResidentDashboardPage() {
     }
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC]">
-            {/* Header - Glassmorphism */}
-            <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100">
-                <div className="max-w-5xl mx-auto px-6 py-5">
+        <DashboardEntrance className="min-h-screen bg-[#F8FAFC] selection:bg-primary/10">
+            {/* Header - Refined Glassmorphism */}
+            <DashboardEntranceItem className="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-gray-100/50">
+                <div className="max-w-5xl mx-auto px-4 md:px-6 py-4 md:py-5">
                     <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-5">
-                            <div className="relative">
-                                <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg transform -rotate-3 hover:rotate-0 transition-transform duration-300">
-                                    <Home className="h-7 w-7 text-white" />
+                        <div className="flex items-center gap-4">
+                            <motion.div
+                                whileHover={{ scale: 1.05, rotate: 2 }}
+                                className="relative"
+                            >
+                                <div className="h-12 w-12 md:h-14 md:w-14 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center shadow-lg transform -rotate-2 group-hover:rotate-0 transition-transform duration-500">
+                                    <Home className="h-6 w-6 md:h-7 md:w-7 text-white" />
                                 </div>
-                                <div className="absolute -bottom-1 -right-1 h-5 w-5 bg-green-500 border-2 border-white rounded-full" />
-                            </div>
-                            <div>
-                                <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-                                    {session?.residentName || 'Morador'}
+                                <div className="absolute -bottom-0.5 -right-0.5 h-4 w-4 bg-green-500 border-2 border-white rounded-full shadow-sm" />
+                            </motion.div>
+                            <div className="min-w-0">
+                                <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight truncate">
+                                    {session?.residentName?.split(' ')[0] || 'Morador'}
                                 </h1>
-                                <div className="flex items-center gap-2 text-slate-500 font-medium text-sm">
-                                    <MapPin className="h-3.5 w-3.5" />
-                                    <span>
+                                <div className="flex items-center gap-1.5 text-slate-500 font-bold text-[10px] md:text-xs uppercase tracking-wider">
+                                    <MapPin className="h-3 w-3" />
+                                    <span className="truncate">
                                         {session?.apartmentBlock ? `Bloco ${session.apartmentBlock} • ` : ''}
-                                        Apartamento {session?.apartmentNumber}
+                                        Apt {session?.apartmentNumber}
                                     </span>
                                 </div>
                             </div>
                         </div>
-                        <Button
-                            onClick={handleLogout}
-                            variant="ghost"
-                            className="bg-slate-50 hover:bg-red-50 hover:text-red-600 rounded-xl px-4 font-bold transition-all"
-                        >
-                            <LogOut className="h-4 w-4 mr-2" />
-                            Sair
-                        </Button>
+
+                        <div className="flex items-center gap-2">
+                            <Button
+                                onClick={fetchDeliveries}
+                                variant="ghost"
+                                size="icon"
+                                className="md:hidden bg-slate-50 hover:bg-slate-100 rounded-xl tap-feedback"
+                            >
+                                <RefreshCw className={`h-5 w-5 text-slate-600 ${processingScan ? 'animate-spin' : ''}`} />
+                            </Button>
+                            <Button
+                                onClick={handleLogout}
+                                variant="ghost"
+                                className="hidden md:flex bg-slate-50 hover:bg-red-50 hover:text-red-600 rounded-xl px-4 font-bold transition-all tap-feedback"
+                            >
+                                <LogOut className="h-4 w-4 mr-2" />
+                                Sair
+                            </Button>
+                        </div>
                     </div>
                 </div>
-            </header>
+            </DashboardEntranceItem>
 
-            <main className="max-w-5xl mx-auto px-6 py-10 space-y-12 pb-32">
-                {/* Status Notifications */}
-                <div className="space-y-4">
-                    {successMessage && (
-                        <div className="bg-emerald-500 text-white p-5 rounded-[2rem] flex items-center gap-4 shadow-xl shadow-emerald-100 animate-in fade-in slide-in-from-top-4">
-                            <div className="h-10 w-10 bg-white/20 rounded-full flex items-center justify-center">
-                                <CheckCircle className="h-6 w-6" />
-                            </div>
-                            <p className="font-bold flex-1">{successMessage}</p>
-                            <Button variant="ghost" size="sm" onClick={() => setSuccessMessage(null)} className="hover:bg-white/20 text-white rounded-full">
-                                <X className="h-5 w-5" />
-                            </Button>
-                        </div>
+            <main className="max-w-5xl mx-auto px-4 md:px-6 py-6 md:py-10 space-y-8 pb-32">
+                {/* Status Notifications - Stacked for mobile */}
+                <AnimatePresence>
+                    {(successMessage || error) && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -20, height: 0 }}
+                            animate={{ opacity: 1, y: 0, height: 'auto' }}
+                            exit={{ opacity: 0, y: -20, height: 0 }}
+                            className="space-y-3 overflow-hidden"
+                        >
+                            {successMessage && (
+                                <div className="bg-emerald-500 text-white p-4 md:p-5 rounded-3xl flex items-center gap-4 shadow-xl shadow-emerald-100">
+                                    <div className="h-10 w-10 bg-white/20 rounded-full flex items-center justify-center shrink-0">
+                                        <CheckCircle className="h-6 w-6" />
+                                    </div>
+                                    <p className="font-bold flex-1 text-sm md:text-base">{successMessage}</p>
+                                    <button onClick={() => setSuccessMessage(null)} className="p-2 hover:bg-white/20 rounded-full transition-colors">
+                                        <X className="h-5 w-5" />
+                                    </button>
+                                </div>
+                            )}
+
+                            {error && (
+                                <div className="bg-rose-500 text-white p-4 md:p-5 rounded-3xl flex items-center gap-4 shadow-xl shadow-rose-100">
+                                    <div className="h-10 w-10 bg-white/20 rounded-full flex items-center justify-center shrink-0">
+                                        <AlertCircle className="h-6 w-6" />
+                                    </div>
+                                    <p className="font-bold flex-1 text-sm md:text-base">{error}</p>
+                                    <button onClick={() => setError(null)} className="p-2 hover:bg-white/20 rounded-full transition-colors">
+                                        <X className="h-5 w-5" />
+                                    </button>
+                                </div>
+                            )}
+                        </motion.div>
                     )}
+                </AnimatePresence>
 
-                    {error && (
-                        <div className="bg-rose-500 text-white p-5 rounded-[2rem] flex items-center gap-4 shadow-xl shadow-rose-100 animate-in fade-in slide-in-from-top-4">
-                            <div className="h-10 w-10 bg-white/20 rounded-full flex items-center justify-center">
-                                <AlertCircle className="h-6 w-6" />
-                            </div>
-                            <p className="font-bold flex-1">{error}</p>
-                            <Button variant="ghost" size="sm" onClick={() => setError(null)} className="hover:bg-white/20 text-white rounded-full">
-                                <X className="h-5 w-5" />
-                            </Button>
-                        </div>
-                    )}
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-                    <div className="lg:col-span-8 space-y-10">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10">
+                    <DashboardEntranceItem className="lg:col-span-8 space-y-8 md:space-y-10">
                         {/* New Deliveries Section */}
                         <section className="space-y-6">
-                            <div className="flex items-center justify-between px-2">
-                                <div className="space-y-1">
-                                    <h2 className="text-2xl font-black text-slate-900 flex items-center gap-3">
-                                        <Package className="h-7 w-7 text-primary" />
-                                        Novas Encomendas
+                            <div className="flex items-center justify-between px-1">
+                                <div className="space-y-0.5">
+                                    <h2 className="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-2.5">
+                                        <Package className="h-6 w-6 md:h-7 md:w-7 text-primary" />
+                                        Encomendas
                                     </h2>
-                                    <p className="text-slate-500 font-medium">Você tem {pendingDeliveries.length} volumes para retirar</p>
+                                    <p className="text-slate-400 font-bold text-xs md:text-sm uppercase tracking-widest">
+                                        {pendingDeliveries.length} volumes pendentes
+                                    </p>
                                 </div>
                                 <Button
                                     variant="outline"
                                     onClick={fetchDeliveries}
-                                    className="bg-white border-slate-200 hover:border-primary hover:text-primary rounded-xl font-bold transition-all"
+                                    className="hidden md:flex bg-white border-slate-200 hover:border-primary hover:text-primary rounded-xl font-bold transition-all tap-feedback"
                                 >
                                     <RefreshCw className="h-4 w-4 mr-2" />
                                     Atualizar
                                 </Button>
                             </div>
 
-                            {/* Real-time Indicator for Resident */}
-                            <div className="flex items-center gap-3 px-4 py-3 bg-white/50 backdrop-blur-md rounded-2xl border border-slate-100 shadow-sm">
+                            {/* Real-time Indicator - Mobile optimized */}
+                            <div className="flex items-center gap-3 px-4 py-3 bg-white border border-slate-100 shadow-soft rounded-2xl">
                                 <div className={`h-2 w-2 rounded-full ${isPolling ? 'bg-green-500 animate-pulse' : 'bg-slate-300'}`} />
                                 <div className="flex-1">
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 leading-none">Status</p>
-                                    <p className="text-xs font-bold text-slate-700 mt-1">
-                                        {isPolling ? 'Monitoramento em tempo real ativo' : 'Atualização automática pausada'}
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 leading-none mb-1">Status</p>
+                                    <p className="text-xs font-bold text-slate-600">
+                                        {isPolling ? 'Tempo real' : 'Atualização desat.'}
                                     </p>
                                 </div>
-                                <div className="text-right">
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 leading-none">Sincronizado</p>
-                                    <p className="text-xs font-mono font-bold text-slate-500 mt-1">
-                                        {lastUpdated.toLocaleTimeString('pt-BR')}
+                                <div className="text-right mr-2">
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 leading-none mb-1">Última</p>
+                                    <p className="text-xs font-mono font-bold text-slate-500 italic">
+                                        {lastUpdated.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                                     </p>
                                 </div>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
+                                <button
                                     onClick={() => setIsPolling(!isPolling)}
-                                    className="h-8 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-100"
+                                    className={`p-2 rounded-lg transition-colors ${isPolling ? 'bg-green-50 text-green-600' : 'bg-slate-50 text-slate-400'}`}
                                 >
-                                    {isPolling ? 'Pausar' : 'Ativar'}
-                                </Button>
+                                    <RefreshCw className="h-4 w-4" />
+                                </button>
                             </div>
 
                             {pendingDeliveries.length === 0 ? (
-                                <Card className="border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-[3rem]">
-                                    <CardContent className="p-16 text-center space-y-4">
-                                        <div className="h-24 w-24 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm">
-                                            <Package className="h-12 w-12 text-slate-300" />
+                                <Card className="border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-[2.5rem] animate-fade-in">
+                                    <CardContent className="p-12 md:p-20 text-center space-y-4">
+                                        <div className="h-20 w-20 bg-white rounded-3xl flex items-center justify-center mx-auto shadow-soft mb-2 rotate-3">
+                                            <Package className="h-10 w-10 text-slate-200" />
                                         </div>
                                         <div>
-                                            <p className="text-xl font-bold text-slate-900">Tudo em dia por aqui!</p>
-                                            <p className="text-slate-500 font-medium">Avisaremos assim que chegar algo novo.</p>
+                                            <p className="text-lg font-black text-slate-900 tracking-tight">Tudo pronto!</p>
+                                            <p className="text-slate-400 font-bold text-sm tracking-wide">Sem novas encomendas no momento.</p>
                                         </div>
                                     </CardContent>
                                 </Card>
                             ) : (
-                                <div className="grid grid-cols-1 gap-6">
-                                    {pendingDeliveries.slice(0, 3).map((delivery) => (
+                                <div className="grid grid-cols-1 gap-4 md:gap-6">
+                                    {pendingDeliveries.map((delivery) => (
                                         <DeliveryCard key={delivery.id} delivery={delivery} />
                                     ))}
-                                    {pendingDeliveries.length > 3 && (
-                                        <div className="p-6 bg-slate-50 rounded-[2rem] text-center border-2 border-slate-100 hover:border-primary/20 transition-all group">
-                                            <p className="font-bold text-slate-600">
-                                                Existem mais <span className="text-primary">{pendingDeliveries.length - 3}</span> encomendas na sua lista
-                                            </p>
-                                        </div>
-                                    )}
                                 </div>
                             )}
                         </section>
 
-                        {/* Recent History */}
+                        {/* Recent History - Mobile Scrollable */}
                         {completedDeliveries.length > 0 && (
                             <section className="space-y-6">
-                                <h3 className="text-xl font-bold text-slate-900 px-2 flex items-center gap-3">
+                                <h3 className="text-lg md:text-xl font-black text-slate-900 px-1 flex items-center gap-3">
                                     <div className="h-2 w-2 rounded-full bg-slate-300" />
-                                    Histórico Recente
+                                    Histórico
                                 </h3>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="flex overflow-x-auto pb-4 gap-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-2">
                                     {completedDeliveries.slice(0, 4).map((delivery) => (
-                                        <Card key={delivery.id} className="border-none bg-slate-100/50 hover:bg-white hover:shadow-lg transition-all duration-300 rounded-3xl">
-                                            <CardContent className="p-5">
-                                                <div className="flex justify-between items-start mb-3">
-                                                    <div className="font-bold text-slate-700 font-mono text-sm leading-none pt-1">
+                                        <Card key={delivery.id} className="min-w-[280px] md:min-w-0 border-none bg-white shadow-soft hover:shadow-premium transition-all duration-300 rounded-[2rem] flex-shrink-0">
+                                            <CardContent className="p-5 flex flex-col justify-between h-full">
+                                                <div className="flex justify-between items-start mb-4">
+                                                    <div className="font-black text-slate-800 font-mono text-xs md:text-sm tracking-tighter">
                                                         {delivery.trackingNumber}
                                                     </div>
-                                                    <div className="px-3 py-1 bg-white rounded-full text-[10px] font-black uppercase tracking-widest text-slate-400 border border-slate-200">
+                                                    <div className="px-3 py-1 bg-slate-50 rounded-full text-[9px] font-black uppercase tracking-[0.15em] text-slate-400 border border-slate-100">
                                                         Retirada
                                                     </div>
                                                 </div>
-                                                <div className="flex items-center gap-2 text-xs text-slate-500 font-bold">
-                                                    <Clock className="h-3.5 w-3.5" />
-                                                    {delivery.deliveryDate ? new Date(delivery.deliveryDate).toLocaleDateString('pt-BR') : '-'} um {delivery.deliveryTime || '-'}
+                                                <div className="flex items-center gap-2 text-[10px] md:text-xs text-slate-500 font-bold uppercase tracking-wide">
+                                                    <Clock className="h-3.5 w-3.5 text-slate-300" />
+                                                    {delivery.deliveryDate ? new Date(delivery.deliveryDate).toLocaleDateString('pt-BR') : '-'} • {delivery.deliveryTime || '-'}
                                                 </div>
                                             </CardContent>
                                         </Card>
@@ -429,44 +447,45 @@ export default function ResidentDashboardPage() {
                                 </div>
                             </section>
                         )}
-                    </div>
+                    </DashboardEntranceItem>
 
-                    <div className="lg:col-span-4 space-y-8">
-                        {/* Quick Validation Action */}
-                        <section className="sticky top-28 space-y-6">
-                            <Card className="border-none bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-[3rem] shadow-2xl p-2">
-                                <CardContent className="p-8 space-y-8">
-                                    <div className="space-y-2">
-                                        <h2 className="text-2xl font-black tracking-tight">
+                    <DashboardEntranceItem className="lg:col-span-4 space-y-8">
+                        {/* Quick Validation Action - App Card Style */}
+                        <section className="md:sticky md:top-28 space-y-6">
+                            <Card className="border-none bg-slate-900 shadow-uplift rounded-[2.5rem] overflow-hidden">
+                                <CardContent className="p-8 space-y-8 relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 -mr-20 -mt-20 w-48 h-48 bg-primary/20 rounded-full blur-3xl" />
+
+                                    <div className="space-y-2 relative z-10">
+                                        <h2 className="text-2xl font-black text-white tracking-tight leading-tight">
                                             Está na portaria?
                                         </h2>
-                                        <p className="text-slate-400 font-medium">
-                                            Valide agora para retirar seu pacote com segurança.
+                                        <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">
+                                            Libere sua encomenda agora
                                         </p>
                                     </div>
 
-                                    <form onSubmit={handleValidationSubmit} className="space-y-4">
+                                    <form onSubmit={handleValidationSubmit} className="space-y-4 relative z-10">
                                         <div className="relative group">
                                             <Input
                                                 value={validationCode}
                                                 onChange={(e) => setValidationCode(e.target.value)}
                                                 placeholder="Código CT-..."
-                                                className="h-14 bg-white/10 border-white/10 text-white placeholder:text-slate-500 rounded-2xl font-mono text-center text-lg focus:ring-primary focus:border-primary transition-all pr-12"
+                                                className="h-14 bg-white/5 border-white/10 text-white placeholder:text-slate-600 rounded-2xl font-mono text-center text-lg focus:ring-primary focus:border-primary/50 transition-all pr-12"
                                                 disabled={isValidating}
                                             />
                                             <button
                                                 type="button"
                                                 onClick={handlePaste}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-white/10 rounded-xl transition-colors"
-                                                title="Colar"
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-white/10 rounded-xl transition-colors text-slate-500"
                                             >
-                                                <ClipboardPaste className="h-5 w-5 text-slate-400" />
+                                                <ClipboardPaste className="h-5 w-5" />
                                             </button>
                                         </div>
                                         <Button
                                             type="submit"
                                             disabled={!validationCode.trim() || isValidating}
-                                            className="w-full h-14 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black text-lg shadow-xl shadow-primary/20 transition-all active:scale-[0.98]"
+                                            className="w-full h-14 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-black text-lg shadow-xl shadow-blue-900/40 transition-all tap-feedback"
                                         >
                                             {isValidating ? (
                                                 <Loader2 className="h-6 w-6 animate-spin text-white" />
@@ -479,16 +498,16 @@ export default function ResidentDashboardPage() {
                                         </Button>
                                     </form>
 
-                                    <div className="flex items-center gap-4">
+                                    <div className="flex items-center gap-4 relative z-10">
                                         <div className="flex-1 h-px bg-white/10" />
-                                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">ou use a câmera</span>
+                                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-600">ou</span>
                                         <div className="flex-1 h-px bg-white/10" />
                                     </div>
 
                                     <Button
                                         onClick={() => setShowScanner(true)}
                                         variant="outline"
-                                        className="w-full h-14 bg-transparent border-white/20 hover:bg-white/5 text-white rounded-2xl font-bold transition-all"
+                                        className="w-full h-14 bg-white/5 border-white/10 hover:bg-white/10 text-white rounded-2xl font-bold transition-all tap-feedback relative z-10"
                                     >
                                         <ScanLine className="h-5 w-5 mr-3" />
                                         Escanear QR Code
@@ -496,106 +515,204 @@ export default function ResidentDashboardPage() {
                                 </CardContent>
                             </Card>
 
-                            <div className="p-8 bg-blue-50/50 border border-blue-100 rounded-[2.5rem] space-y-4">
-                                <div className="h-10 w-10 bg-blue-100 rounded-xl flex items-center justify-center">
-                                    <AlertCircle className="h-6 w-6 text-blue-600" />
+                            <div className="p-6 bg-blue-50/50 border border-blue-100/50 rounded-3xl space-y-3">
+                                <div className="h-9 w-9 bg-blue-100 rounded-xl flex items-center justify-center">
+                                    <AlertCircle className="h-5 w-5 text-blue-600" />
                                 </div>
-                                <div className="space-y-1">
-                                    <p className="font-black text-blue-900 text-sm">Avisos Importantes</p>
-                                    <p className="text-blue-700/70 text-xs font-medium leading-relaxed">
-                                        Mantenha seus dados atualizados para receber notificações em tempo real por email.
+                                <div>
+                                    <p className="font-black text-blue-900 text-[10px] uppercase tracking-widest mb-1">Dica Pro</p>
+                                    <p className="text-blue-700/70 text-xs font-bold leading-relaxed">
+                                        Mantenha seu app aberto na portaria para uma retirada ultra-rápida.
                                     </p>
                                 </div>
                             </div>
                         </section>
-                    </div>
+                    </DashboardEntranceItem>
                 </div>
 
-                {/* Confirm Pickup Modal (Overlaid on dashboard) */}
-                {showConfirmation && deliveryPreview && (
-                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 sm:p-10">
-                        <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={() => !isConfirming && setShowConfirmation(false)} />
+                <AnimatePresence>
+                    {showConfirmation && deliveryPreview && (
+                        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-6 md:p-10">
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm"
+                                onClick={() => !isConfirming && setShowConfirmation(false)}
+                            />
 
-                        <Card className="relative w-full max-w-lg bg-white border-none rounded-[3rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                            <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-primary via-blue-400 to-indigo-500" />
+                            <motion.div
+                                initial={{ y: '100%', opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                exit={{ y: '100%', opacity: 0 }}
+                                transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                                className="relative w-full max-w-lg bg-white border-none rounded-t-[3rem] sm:rounded-[3rem] shadow-2xl overflow-hidden"
+                            >
+                                <Card className="border-none shadow-none bg-transparent">
+                                    <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-400" />
 
-                            <CardContent className="p-8 sm:p-10 space-y-8">
-                                <div className="flex items-center justify-between">
-                                    <div className="space-y-1">
-                                        <h2 className="text-3xl font-black text-slate-900 tracking-tight">Confirmar Retirada</h2>
-                                        <p className="text-slate-500 font-medium">Verifique os detalhes abaixo</p>
-                                    </div>
-                                    <Button variant="ghost" size="icon" onClick={() => setShowConfirmation(false)} disabled={isConfirming} className="rounded-full bg-slate-50">
-                                        <X className="h-6 w-6" />
-                                    </Button>
-                                </div>
-
-                                <div className="bg-slate-50 rounded-[2.5rem] p-8 space-y-6">
-                                    <div className="grid grid-cols-2 gap-8">
-                                        <div className="space-y-1">
-                                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Rastreio</p>
-                                            <p className="font-bold text-slate-900 font-mono">{deliveryPreview.trackingNumber}</p>
+                                    <CardContent className="p-8 sm:p-10 space-y-8">
+                                        <div className="flex items-center justify-between">
+                                            <div className="space-y-0.5">
+                                                <h2 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Confirmação</h2>
+                                                <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">Verifique os dados abaixo</p>
+                                            </div>
+                                            <button onClick={() => setShowConfirmation(false)} disabled={isConfirming} className="p-3 bg-slate-50 text-slate-400 hover:text-slate-600 rounded-2xl transition-colors tap-feedback">
+                                                <X className="h-6 w-6" />
+                                            </button>
                                         </div>
-                                        <div className="space-y-1 text-right">
-                                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Tamanho</p>
-                                            <p className="font-bold text-slate-900">{sizeLabels[deliveryPreview.sizeType] || deliveryPreview.sizeType}</p>
-                                        </div>
-                                        <div className="space-y-1">
-                                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Chegada</p>
-                                            <p className="font-bold text-slate-900">{formatDate(deliveryPreview.arrivalDate)}</p>
-                                        </div>
-                                        <div className="space-y-1 text-right">
-                                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Apartamento</p>
-                                            <p className="font-bold text-slate-900">{deliveryPreview.apartment.number} {deliveryPreview.apartment.block ? `(${deliveryPreview.apartment.block})` : ''}</p>
-                                        </div>
-                                    </div>
 
-                                    {deliveryPreview.notes && (
-                                        <div className="pt-4 border-t border-slate-200">
-                                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Notas da Portaria</p>
-                                            <p className="text-slate-600 font-medium italic">"{deliveryPreview.notes}"</p>
+                                        <div className="bg-slate-50/80 rounded-[2rem] p-6 md:p-8 space-y-6 border border-slate-100">
+                                            <div className="grid grid-cols-2 gap-y-6 gap-x-8">
+                                                <div className="space-y-0.5">
+                                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">Rastreio</p>
+                                                    <p className="font-bold text-slate-800 font-mono text-sm tracking-tight">{deliveryPreview.trackingNumber}</p>
+                                                </div>
+                                                <div className="space-y-0.5 text-right">
+                                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">Tamanho</p>
+                                                    <p className="font-bold text-slate-800 text-sm tracking-tight">{sizeLabels[deliveryPreview.sizeType] || deliveryPreview.sizeType}</p>
+                                                </div>
+                                                <div className="space-y-0.5">
+                                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">Chegada</p>
+                                                    <p className="font-bold text-slate-800 text-sm tracking-tight">{formatDate(deliveryPreview.arrivalDate)}</p>
+                                                </div>
+                                                <div className="space-y-0.5 text-right">
+                                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">Local</p>
+                                                    <p className="font-bold text-slate-800 text-sm tracking-tight">Apt {deliveryPreview.apartment.number}</p>
+                                                </div>
+                                            </div>
+
+                                            {deliveryPreview.notes && (
+                                                <div className="pt-5 border-t border-slate-200">
+                                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 mb-1">Anotação</p>
+                                                    <p className="text-slate-500 font-medium italic text-sm leading-relaxed">"{deliveryPreview.notes}"</p>
+                                                </div>
+                                            )}
                                         </div>
-                                    )}
-                                </div>
 
-                                <div className="bg-amber-50 border-2 border-amber-100 rounded-2xl p-5 flex gap-4">
-                                    <div className="h-10 w-10 bg-amber-100 rounded-xl flex items-center justify-center shrink-0">
-                                        <AlertCircle className="h-6 w-6 text-amber-600" />
-                                    </div>
-                                    <p className="text-amber-900/80 text-sm font-bold leading-tight">
-                                        Atenção: Esta ação confirmará que você recebeu o pacote físico. Prossiga apenas se estiver retirando agora.
-                                    </p>
-                                </div>
+                                        <div className="bg-amber-50 border border-amber-100 rounded-2xl p-5 flex gap-4">
+                                            <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+                                            <p className="text-amber-900/80 text-[11px] md:text-xs font-bold leading-snug">
+                                                Atenção: Ao confirmar, você declara que está com o pacote em mãos. Esta ação não pode ser desfeita.
+                                            </p>
+                                        </div>
 
-                                <div className="flex gap-4">
-                                    <Button
-                                        variant="outline"
-                                        onClick={() => setShowConfirmation(false)}
-                                        disabled={isConfirming}
-                                        className="flex-1 h-14 rounded-2xl font-bold border-slate-200"
+                                        <div className="flex gap-4 pt-2">
+                                            <Button
+                                                variant="ghost"
+                                                onClick={() => setShowConfirmation(false)}
+                                                disabled={isConfirming}
+                                                className="flex-1 h-14 rounded-2xl font-bold bg-slate-50 text-slate-600 hover:bg-slate-100 tap-feedback"
+                                            >
+                                                Cancelar
+                                            </Button>
+                                            <Button
+                                                onClick={confirmPickup}
+                                                disabled={isConfirming}
+                                                className="flex-2 h-14 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-black text-lg shadow-xl shadow-blue-100 transition-all tap-feedback"
+                                            >
+                                                {isConfirming ? (
+                                                    <Loader2 className="h-6 w-6 animate-spin" />
+                                                ) : (
+                                                    'Confirmar'
+                                                )}
+                                            </Button>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </motion.div>
+                        </div>
+                    )}
+                </AnimatePresence>
+
+                <AnimatePresence>
+                    {showScanner && (
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="fixed inset-0 z-[110] bg-black flex flex-col"
+                        >
+                            <div className="p-6 flex justify-between items-center bg-black/40 backdrop-blur-md relative z-10">
+                                <h3 className="text-white font-black uppercase tracking-[0.2em] text-sm">Escaneando...</h3>
+                                <button onClick={() => setShowScanner(false)} className="p-3 bg-white/10 text-white rounded-2xl tap-feedback">
+                                    <X className="h-6 w-6" />
+                                </button>
+                            </div>
+
+                            <div className="flex-1 relative flex items-center justify-center">
+                                <QRScanner
+                                    onScanSuccess={handleScanSuccess}
+                                    onScanError={(err: any) => console.error(err)}
+                                    onClose={() => setShowScanner(false)}
+                                />
+                                {/* Overlay scan Frame */}
+                                <div className="absolute inset-0 pointer-events-none flex items-center justify-center p-12">
+                                    <motion.div
+                                        initial={{ scale: 0.8, opacity: 0 }}
+                                        animate={{ scale: 1, opacity: 1 }}
+                                        transition={{ delay: 0.5 }}
+                                        className="w-full aspect-square border-2 border-primary/50 relative"
                                     >
-                                        Voltar
-                                    </Button>
-                                    <Button
-                                        onClick={confirmPickup}
-                                        disabled={isConfirming}
-                                        className="flex-1 h-14 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black text-lg shadow-xl shadow-primary/20 transition-all"
-                                    >
-                                        {isConfirming ? (
-                                            <Loader2 className="h-6 w-6 animate-spin" />
-                                        ) : (
-                                            'Confirmar Recebimento'
-                                        )}
-                                    </Button>
+                                        <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-primary -mt-1 -ml-1" />
+                                        <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-primary -mt-1 -mr-1" />
+                                        <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-primary -mb-1 -ml-1" />
+                                        <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-primary -mb-1 -mr-1" />
+
+                                        {/* Scan laser animation */}
+                                        <motion.div
+                                            animate={{ top: ['0%', '100%', '0%'] }}
+                                            transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
+                                            className="absolute left-0 right-0 h-0.5 bg-primary/50 shadow-[0_0_15px_rgba(59,130,246,0.5)] z-20"
+                                        />
+                                    </motion.div>
                                 </div>
-                            </CardContent>
-                        </Card>
-                    </div>
-                )}
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </main>
 
-            {/* Bottom Credit */}
-            <footer className="py-12 text-center space-y-4">
+            {/* Premium Bottom Navigation Mobile */}
+            <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden pb-safe-bottom">
+                {/* Visual Blur background */}
+                <div className="absolute inset-0 bg-white/80 backdrop-blur-2xl border-t border-slate-100 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]" />
+
+                <div className="relative flex items-center justify-around h-20 px-4">
+                    <button
+                        onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); fetchDeliveries(); }}
+                        className="flex flex-col items-center gap-1.5 px-6 tap-feedback group"
+                    >
+                        <div className="p-1 rounded-xl group-active:bg-slate-100 transition-colors">
+                            <Home className="h-6 w-6 text-primary" />
+                        </div>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-primary">Início</span>
+                    </button>
+
+                    {/* Scan Center Button */}
+                    <div className="relative -mt-10">
+                        <button
+                            onClick={() => setShowScanner(true)}
+                            className="bg-primary text-white p-4 rounded-3xl shadow-uplift shadow-primary/30 active:scale-90 transition-all tap-feedback"
+                        >
+                            <ScanLine className="h-8 w-8" />
+                        </button>
+                    </div>
+
+                    <button
+                        onClick={() => { document.getElementById('histórico')?.scrollIntoView({ behavior: 'smooth' }) }}
+                        className="flex flex-col items-center gap-1.5 px-6 tap-feedback group"
+                    >
+                        <div className="p-1 rounded-xl group-active:bg-slate-100 transition-colors">
+                            <Clock className="h-6 w-6 text-slate-400" />
+                        </div>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Histórico</span>
+                    </button>
+                </div>
+            </div>
+
+            {/* Bottom Credit - Hide on mobile to avoid overlap */}
+            <footer className="hidden md:block py-12 text-center space-y-4">
                 <div className="flex justify-center">
                     <img
                         src="https://i.imgur.com/TO8zwZd.png"
@@ -604,9 +721,9 @@ export default function ResidentDashboardPage() {
                     />
                 </div>
                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
-                    © 2026 Chegou Entrega • Sistema Inteligente de Logística
+                    © 2026 Chegou Entrega • Sistema de Logística Premium
                 </p>
             </footer>
-        </div>
+        </DashboardEntrance>
     );
 }

@@ -9,12 +9,13 @@ import { X, Camera, Upload, Keyboard, Loader2, AlertCircle, RefreshCw, CheckCirc
 
 interface QRScannerProps {
     onScanSuccess: (decodedText: string) => void;
+    onScanError?: (error: any) => void;
     onClose: () => void;
 }
 
 type ScanMode = 'camera' | 'file' | 'manual';
 
-export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
+export function QRScanner({ onScanSuccess, onScanError, onClose }: QRScannerProps) {
     const [scanMode, setScanMode] = useState<ScanMode>('camera');
     const [manualCode, setManualCode] = useState('');
     const [error, setError] = useState<string | null>(null);
@@ -144,7 +145,9 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
                         { facingMode: "environment" },
                         config,
                         successCallback,
-                        () => { } // Ignore failed scans
+                        (errorMessage: string) => {
+                            if (onScanError) onScanError(new Error(errorMessage));
+                        }
                     );
 
                     if (isMountedRef.current) {
@@ -284,12 +287,12 @@ export function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-            <Card className="w-full max-w-md bg-white max-h-[90vh] overflow-y-auto">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-lg font-bold">Validar Entrega</CardTitle>
-                    <Button variant="ghost" size="icon" onClick={onClose}>
-                        <X className="h-5 w-5" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 animate-fade-in">
+            <Card className="w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl max-h-[90vh] overflow-y-auto border-none">
+                <CardHeader className="flex flex-row items-center justify-between pb-4 pt-8 px-8">
+                    <CardTitle className="text-xl font-black text-slate-900">Validar Entrega</CardTitle>
+                    <Button variant="ghost" size="icon" onClick={onClose} className="rounded-2xl hover:bg-slate-100 tap-feedback">
+                        <X className="h-6 w-6 text-slate-400" />
                     </Button>
                 </CardHeader>
                 <CardContent className="space-y-4">
