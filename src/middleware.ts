@@ -80,8 +80,9 @@ export async function middleware(request: NextRequest) {
             return NextResponse.redirect(new URL("/admin/login?error=inactive", request.url));
           }
 
-          // REDIRECTION LOGIC: If admin is logged in and visits login or home, send to /admin
-          if (path === "/" || path === "/admin/login" || path === "/resident/login") {
+          // REDIRECTION LOGIC: If admin is logged in and visits home or any login page, send to /admin
+          const isAtWrongEntry = path === "/" || path === "/admin/login" || path === "/resident/login";
+          if (isAtWrongEntry) {
             return NextResponse.redirect(new URL("/admin", request.url));
           }
 
@@ -119,8 +120,9 @@ export async function middleware(request: NextRequest) {
             return NextResponse.redirect(new URL("/resident/login?error=inactive", request.url));
           }
 
-          // REDIRECTION LOGIC: If resident is logged in and visits login or home, send to /resident
-          if (path === "/" || path === "/admin/login" || path === "/resident/login") {
+          // REDIRECTION LOGIC: If resident is logged in and visits home or any login page, send to /resident
+          const isAtWrongEntry = path === "/" || path === "/admin/login" || path === "/resident/login";
+          if (isAtWrongEntry) {
             return NextResponse.redirect(new URL("/resident", request.url));
           }
 
@@ -138,7 +140,7 @@ export async function middleware(request: NextRequest) {
         }
 
         // User exists in Auth but not in our tables
-        if (!path.includes("/login") && !path.includes("/register") && path !== "/") {
+        if (!path.includes("/login") && !path.includes("/register") && path !== "/" && !path.startsWith("/admin") && !path.startsWith("/resident")) {
           return NextResponse.redirect(new URL("/admin/login?error=no_profile", request.url));
         }
       } catch (error) {
