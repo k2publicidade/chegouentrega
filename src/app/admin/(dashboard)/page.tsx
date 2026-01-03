@@ -57,6 +57,7 @@ export default async function AdminDashboardPage() {
       status: true,
       arrivalDate: true,
       apartment: true,
+      trackingNumber: true,
     },
   });
 
