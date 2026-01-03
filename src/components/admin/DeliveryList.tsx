@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
   Table,
@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { formatDateBR, formatApartment, getSizeTypeLabel } from '@/lib/utils';
-import { Mail, CheckCircle, Loader2 } from 'lucide-react';
+import { Mail, CheckCircle, Loader2, RefreshCw, Clock } from 'lucide-react';
 import type { Delivery, Apartment, DeliveryStatus } from '@prisma/client';
 
 interface DeliveryWithApartment extends Delivery {
@@ -39,6 +39,38 @@ export function DeliveryList({ deliveries: initialDeliveries }: DeliveryListProp
   const [sendingEmail, setSendingEmail] = useState<string | null>(null);
   const [emailSuccess, setEmailSuccess] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [isPolling, setIsPolling] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  const fetchDeliveries = useCallback(async () => {
+    try {
+      const response = await fetch('/admin/api/deliveries');
+      const result = await response.json();
+
+      if (result.success && result.data) {
+        setDeliveries(result.data);
+        setLastUpdated(new Date());
+      }
+    } catch (error) {
+      console.error('Error polling deliveries:', error);
+    }
+  }, []);
+
+  // Polling effect
+  useEffect(() => {
+    if (!isPolling) return;
+
+    const intervalId = setInterval(fetchDeliveries, 5000); // 5 seconds
+
+    return () => clearInterval(intervalId);
+  }, [isPolling, fetchDeliveries]);
+
+  const handleManualRefresh = async () => {
+    setIsUpdating(true);
+    await fetchDeliveries();
+    setIsUpdating(false);
+  };
 
   const handleSendNotification = async (deliveryId: string) => {
     setSendingEmail(deliveryId);
@@ -118,6 +150,40 @@ export function DeliveryList({ deliveries: initialDeliveries }: DeliveryListProp
             <SelectItem value="PICKED_UP">Retirado</SelectItem>
           </SelectContent>
         </Select>
+
+        {/* Real-time indicator */}
+        <div className="flex items-center gap-4 ml-auto self-end">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground bg-white border border-border px-3 py-1.5 rounded-full shadow-sm">
+            <div className={`h-2 w-2 rounded-full ${isPolling ? 'bg-green-500 animate-pulse' : 'bg-slate-300'}`} />
+            <span className="font-medium">
+              {isPolling ? 'Tempo Real Ativo' : 'Auto-atualização Pausada'}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 text-xs font-semibold bg-white border-slate-200"
+              onClick={() => setIsPolling(!isPolling)}
+            >
+              {isPolling ? 'Pausar' : 'Ativar'}
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 bg-white border-slate-200"
+              onClick={handleManualRefresh}
+              disabled={isUpdating}
+              title="Atualizar agora"
+            >
+              <RefreshCw className={`h-3 w-3 ${isUpdating ? 'animate-spin' : ''}`} />
+            </Button>
+            <div className="hidden md:flex flex-col items-end text-[10px] text-muted-foreground mr-1">
+              <span className="font-black uppercase tracking-tighter opacity-50">Última atualização</span>
+              <span className="font-mono font-bold">{lastUpdated.toLocaleTimeString('pt-BR')}</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Table */}

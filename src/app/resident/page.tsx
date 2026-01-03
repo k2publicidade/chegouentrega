@@ -66,6 +66,8 @@ export default function ResidentDashboardPage() {
     const [showScanner, setShowScanner] = useState(false);
     const [processingScan, setProcessingScan] = useState(false);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
+    const [isPolling, setIsPolling] = useState(true);
+    const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
     // Validation input state
     const [validationCode, setValidationCode] = useState('');
@@ -79,6 +81,15 @@ export default function ResidentDashboardPage() {
     useEffect(() => {
         checkSession();
     }, []);
+
+    // Polling for deliveries
+    useEffect(() => {
+        if (!isPolling || !session) return;
+
+        const intervalId = setInterval(fetchDeliveries, 10000); // 10 seconds for residents is enough
+
+        return () => clearInterval(intervalId);
+    }, [isPolling, session]);
 
     const checkSession = async () => {
         try {
@@ -111,6 +122,7 @@ export default function ResidentDashboardPage() {
 
             const data = await response.json();
             setDeliveries(data.deliveries || []);
+            setLastUpdated(new Date());
         } catch (err) {
             setError('Erro ao carregar entregas');
             console.error(err);
@@ -332,6 +344,31 @@ export default function ResidentDashboardPage() {
                                 >
                                     <RefreshCw className="h-4 w-4 mr-2" />
                                     Atualizar
+                                </Button>
+                            </div>
+
+                            {/* Real-time Indicator for Resident */}
+                            <div className="flex items-center gap-3 px-4 py-3 bg-white/50 backdrop-blur-md rounded-2xl border border-slate-100 shadow-sm">
+                                <div className={`h-2 w-2 rounded-full ${isPolling ? 'bg-green-500 animate-pulse' : 'bg-slate-300'}`} />
+                                <div className="flex-1">
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 leading-none">Status</p>
+                                    <p className="text-xs font-bold text-slate-700 mt-1">
+                                        {isPolling ? 'Monitoramento em tempo real ativo' : 'Atualização automática pausada'}
+                                    </p>
+                                </div>
+                                <div className="text-right">
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 leading-none">Sincronizado</p>
+                                    <p className="text-xs font-mono font-bold text-slate-500 mt-1">
+                                        {lastUpdated.toLocaleTimeString('pt-BR')}
+                                    </p>
+                                </div>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setIsPolling(!isPolling)}
+                                    className="h-8 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-100"
+                                >
+                                    {isPolling ? 'Pausar' : 'Ativar'}
                                 </Button>
                             </div>
 

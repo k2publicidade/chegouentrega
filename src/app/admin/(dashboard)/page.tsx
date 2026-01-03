@@ -14,6 +14,7 @@ import {
   Calendar,
   Plus
 } from 'lucide-react';
+import { AdminDashboardRealTime } from '@/components/admin/AdminDashboardRealTime';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 
@@ -111,148 +112,20 @@ export default async function AdminDashboardPage() {
         </Link>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <StatsCard
-          title="Total de Entregas"
-          value={total}
-          icon={<Package className="h-4 w-4" />}
-          trend={{
-            value: 12,
-            label: '+12% vs mês anterior',
-            isPositive: true,
-          }}
-          chartData={generateMockTrend(total)}
-          className="animate-slide-up"
-        />
-        <StatsCard
-          title="Pendentes"
-          value={pending}
-          icon={<Clock className="h-4 w-4" />}
-          trend={{
-            value: 8,
-            label: '+8% vs semana anterior',
-            isPositive: true,
-          }}
-          chartData={generateMockTrend(pending)}
-          chartColor="hsl(var(--chart-2))"
-          className="animate-slide-up [animation-delay:100ms]"
-        />
-        <StatsCard
-          title="Entregues Hoje"
-          value={todayCount}
-          icon={<TrendingUp className="h-4 w-4" />}
-          trend={{
-            value: 5,
-            label: '+5% vs ontem',
-            isPositive: true,
-          }}
-          chartData={generateMockTrend(todayCount)}
-          chartColor="hsl(var(--chart-3))"
-          className="animate-slide-up [animation-delay:200ms]"
-        />
-        <StatsCard
-          title="Retiradas"
-          value={pickedUp}
-          icon={<CheckCircle2 className="h-4 w-4" />}
-          trend={{
-            value: 15,
-            label: '+15% vs mês anterior',
-            isPositive: true,
-          }}
-          chartData={generateMockTrend(pickedUp)}
-          chartColor="hsl(var(--chart-4))"
-          className="animate-slide-up [animation-delay:300ms]"
-        />
-      </div>
+      <AdminDashboardRealTime
+        initialStats={{
+          total,
+          pending,
+          delivered,
+          pickedUp,
+          todayCount,
+          deliveriesByDay
+        }}
+        initialRecentDeliveries={recentDeliveries}
+      />
 
-      {/* Deliveries Chart */}
-      <Card className="transition-smooth hover:shadow-md">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>Entregas dos Últimos 7 Dias</CardTitle>
-              <CardDescription>
-                Tendência de entregas recebidas
-              </CardDescription>
-            </div>
-            <Calendar className="h-5 w-5 text-muted-foreground" />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <Chart
-            data={deliveriesByDay}
-            type="area"
-            height={250}
-            color="hsl(var(--primary))"
-            gradient={true}
-            showGrid={true}
-          />
-        </CardContent>
-      </Card>
-
-      {/* Recent Deliveries and Quick Actions Grid */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Recent Deliveries - 2/3 width */}
-        <Card className="lg:col-span-2 transition-smooth hover:shadow-md">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle>Entregas Recentes</CardTitle>
-                <CardDescription>
-                  Últimas 10 entregas registradas no sistema
-                </CardDescription>
-              </div>
-              <Link href="/admin/deliveries">
-                <Button variant="outline" size="sm">
-                  Ver todas
-                </Button>
-              </Link>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {recentDeliveries.length === 0 ? (
-              <div className="text-center py-12">
-                <Package className="h-12 w-12 mx-auto text-muted-foreground/40 mb-4" />
-                <p className="text-sm text-muted-foreground">
-                  Nenhuma entrega registrada ainda.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {recentDeliveries.map((delivery, index) => (
-                  <div
-                    key={delivery.id}
-                    className="flex items-center justify-between border-b border-border/50 last:border-0 pb-3 last:pb-0 animate-slide-left"
-                    style={{ animationDelay: `${index * 50}ms` }}
-                  >
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium">
-                        {delivery.trackingNumber}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {formatApartment(
-                          delivery.apartment.number,
-                          delivery.apartment.block
-                        )}
-                        {delivery.apartment.residentName && (
-                          <> • {delivery.apartment.residentName}</>
-                        )}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-muted-foreground">
-                        {formatDateBR(delivery.arrivalDate)}
-                      </span>
-                      <StatusBadge status={delivery.status} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
+      {/* Quick Actions Grid */}
+      <div className="grid gap-6 lg:grid-cols-3 mt-6">
         {/* Quick Actions - 1/3 width */}
         <div className="space-y-4">
           <Card className="transition-smooth hover:shadow-md hover-lift">
