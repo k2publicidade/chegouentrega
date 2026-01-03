@@ -35,6 +35,7 @@ async function main() {
                     data: {
                         name: 'Condomínio Teste',
                         address: 'Rua Teste, 123',
+                        adminEmail: email, // Using the email defined at the start of main()
                     }
                 });
             }
