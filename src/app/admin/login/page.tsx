@@ -218,17 +218,18 @@ function AdminLoginContent() {
                   </>
                 )}
               </Button>
-
-              {/* Link para recuperacao de senha */}
-              <div className="text-center mt-4">
-                <Link
-                  href="/admin/forgot-password"
-                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
-                >
-                  Esqueceu sua senha?
-                </Link>
-              </div>
             </form>
+
+            {/* Link para recuperacao de senha - movido para fora do form */}
+            <div className="text-center mt-4">
+              <Link
+                href="/admin/forgot-password"
+                className="inline-block py-1 px-4 text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer relative z-10"
+              >
+                Esqueceu sua senha?
+              </Link>
+            </div>
+
 
             {/* Divider */}
             <div className="relative my-6">
