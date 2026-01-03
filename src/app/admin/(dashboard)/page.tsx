@@ -50,36 +50,40 @@ export default async function AdminDashboardPage() {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
   });
 
-  const [total, pending, delivered, pickedUp, todayCount, recentDeliveries, deliveriesByDay] = await Promise.all([
-    db.delivery.count(),
-    db.delivery.count({ where: { status: 'PENDING' } }),
-    db.delivery.count({ where: { status: 'DELIVERED' } }),
-    db.delivery.count({ where: { status: 'PICKED_UP' } }),
-    db.delivery.count({ where: { arrivalDate: { gte: startOfToday } } }),
-    db.delivery.findMany({
-      take: 10,
-      orderBy: { arrivalDate: 'desc' },
-      include: { apartment: true },
-    }),
-    Promise.all(
-      last7Days.map(async (day) => {
-        const nextDay = new Date(day);
-        nextDay.setDate(nextDay.getDate() + 1);
-        const count = await db.delivery.count({
-          where: {
-            arrivalDate: {
-              gte: day,
-              lt: nextDay,
-            },
-          },
-        });
-        return {
-          name: day.toLocaleDateString('pt-BR', { weekday: 'short' }),
-          value: count,
-        };
-      })
-    ),
-  ]);
+  // Fetch all deliveries for stats calculation (avoid parallel count queries)
+  const allDeliveries = await db.delivery.findMany({
+    select: {
+      id: true,
+      status: true,
+      arrivalDate: true,
+      apartment: true,
+    },
+  });
+
+  // Calculate stats from fetched data
+  const total = allDeliveries.length;
+  const pending = allDeliveries.filter(d => d.status === 'PENDING').length;
+  const delivered = allDeliveries.filter(d => d.status === 'DELIVERED').length;
+  const pickedUp = allDeliveries.filter(d => d.status === 'PICKED_UP').length;
+  const todayCount = allDeliveries.filter(d => d.arrivalDate >= startOfToday).length;
+
+  // Get recent deliveries for display
+  const recentDeliveries = allDeliveries
+    .sort((a, b) => b.arrivalDate.getTime() - a.arrivalDate.getTime())
+    .slice(0, 10);
+
+  // Calculate deliveries by day
+  const deliveriesByDay = last7Days.map(day => {
+    const nextDay = new Date(day);
+    nextDay.setDate(nextDay.getDate() + 1);
+    const count = allDeliveries.filter(d =>
+      d.arrivalDate >= day && d.arrivalDate < nextDay
+    ).length;
+    return {
+      name: day.toLocaleDateString('pt-BR', { weekday: 'short' }),
+      value: count,
+    };
+  });
 
   // Generate chart data for each stat card
   const generateMockTrend = (baseValue: number) => {
