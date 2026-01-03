@@ -11,6 +11,7 @@ const prismaClientSingleton = () => {
   let url = process.env.DATABASE_URL;
   if (url && !url.includes('pgbouncer=true')) {
     url += url.includes('?') ? '&pgbouncer=true' : '?pgbouncer=true';
+    url += '&statement_cache_size=0';
   }
 
   return new PrismaClient({

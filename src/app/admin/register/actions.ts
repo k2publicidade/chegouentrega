@@ -1,20 +1,8 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
-
-// Create a fresh Prisma instance for registration to avoid prepared statement conflicts
-function createFreshPrisma() {
-    return new PrismaClient({
-        log: ['error'],
-        datasources: {
-            db: {
-                url: process.env.DIRECT_URL || process.env.DATABASE_URL,
-            },
-        },
-    });
-}
 
 export async function registerAdmin(formData: FormData) {
     const condominiumName = formData.get('condominiumName') as string;
@@ -68,8 +56,6 @@ export async function registerAdmin(formData: FormData) {
         return { error: 'Erro ao criar ou recuperar usuário no Supabase' };
     }
 
-    // Create fresh Prisma instance using DIRECT_URL to avoid prepared statement conflicts
-    const prisma = createFreshPrisma();
 
     try {
         // 2. Create Condominium and Admin in DB with explicit active status
