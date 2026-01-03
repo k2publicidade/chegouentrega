@@ -1,8 +1,20 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { prisma } from '@/lib/prisma';
+import { PrismaClient } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
+
+// Create a fresh Prisma instance for registration to avoid prepared statement conflicts
+function createFreshPrisma() {
+    return new PrismaClient({
+        log: ['error'],
+        datasources: {
+            db: {
+                url: process.env.DIRECT_URL || process.env.DATABASE_URL,
+            },
+        },
+    });
+}
 
 export async function registerAdmin(formData: FormData) {
     const condominiumName = formData.get('condominiumName') as string;
@@ -56,6 +68,9 @@ export async function registerAdmin(formData: FormData) {
         return { error: 'Erro ao criar ou recuperar usuário no Supabase' };
     }
 
+    // Create fresh Prisma instance using DIRECT_URL to avoid prepared statement conflicts
+    const prisma = createFreshPrisma();
+
     try {
         // 2. Create Condominium and Admin in DB with explicit active status
         // ALL registrations MUST be administrators with full privileges
@@ -100,22 +115,12 @@ export async function registerAdmin(formData: FormData) {
         console.error('Error Message:', dbError.message);
         console.error('Error Code:', dbError.code);
 
-        // Try to cleanup - if condominium was created but admin failed, we need to handle this
-        try {
-            const existingCond = await prisma.condominium.findFirst({
-                where: { adminEmail: email }
-            });
-
-            if (existingCond) {
-                console.error(`Condominium created but admin registration failed for email: ${email}`);
-            }
-        } catch (cleanupError) {
-            console.error('Cleanup check failed:', cleanupError);
-        }
-
         return {
             error: `Erro ao salvar dados no banco: ${dbError.message || 'Erro desconhecido'}`,
             details: dbError.code
         };
+    } finally {
+        // Always disconnect to release connection back to pool
+        await prisma.$disconnect();
     }
 }
