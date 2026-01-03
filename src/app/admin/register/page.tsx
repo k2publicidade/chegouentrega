@@ -10,13 +10,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/shared/FormField';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, ArrowRight, UserPlus } from 'lucide-react';
+import { Building2, ArrowRight, UserPlus, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 
 export default function RegisterPage() {
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [incompleteRegistrationMessage, setIncompleteRegistrationMessage] = useState<string | null>(null);
+    const [showRecoveryOption, setShowRecoveryOption] = useState(false);
 
     const {
         register,
@@ -29,6 +31,8 @@ export default function RegisterPage() {
     const onSubmit = async (data: AdminRegisterInput) => {
         setIsLoading(true);
         setError(null);
+        setIncompleteRegistrationMessage(null);
+        setShowRecoveryOption(false);
 
         const formData = new FormData();
         formData.append('condominiumName', data.condominiumName);
@@ -39,9 +43,17 @@ export default function RegisterPage() {
         try {
             const result = await registerAdmin(formData);
 
-            if (result.error) {
+            if ('error' in result) {
                 setError(result.error);
-            } else {
+
+                // Se for erro de banco de dados, mostrar opcao de recuperacao
+                if (result.errorType === 'DATABASE') {
+                    setShowRecoveryOption(true);
+                }
+            } else if ('incompleteRegistration' in result) {
+                // Cadastro incompleto detectado
+                setIncompleteRegistrationMessage(result.message);
+            } else if ('success' in result) {
                 // Redirect to login with success message
                 router.push('/admin/login?registered=true');
             }
@@ -85,11 +97,45 @@ export default function RegisterPage() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
+                        {/* Mensagem de cadastro incompleto */}
+                        {incompleteRegistrationMessage && (
+                            <div className="bg-amber-50 text-amber-800 p-4 rounded-lg border border-amber-200 mb-4 space-y-3">
+                                <div className="flex items-start gap-2">
+                                    <AlertTriangle className="h-5 w-5 mt-0.5 flex-shrink-0" />
+                                    <div>
+                                        <p className="font-medium">Cadastro Incompleto Detectado</p>
+                                        <p className="text-sm mt-1">{incompleteRegistrationMessage}</p>
+                                    </div>
+                                </div>
+                                <div className="flex gap-2">
+                                    <Link href="/admin/forgot-password">
+                                        <Button variant="outline" size="sm">
+                                            Recuperar Acesso
+                                        </Button>
+                                    </Link>
+                                </div>
+                            </div>
+                        )}
+
                         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                             {error && (
                                 <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg border border-destructive/20 animate-slide-down flex items-start gap-2">
-                                    <span className="text-base">⚠️</span>
+                                    <span className="text-base">&#9888;&#65039;</span>
                                     <span>{error}</span>
+                                </div>
+                            )}
+
+                            {/* Opcao de recuperacao para erros de banco */}
+                            {showRecoveryOption && (
+                                <div className="text-center py-2">
+                                    <p className="text-sm text-muted-foreground mb-2">
+                                        Problemas no cadastro?
+                                    </p>
+                                    <Link href="/admin/forgot-password">
+                                        <Button variant="link" size="sm" className="text-primary">
+                                            Use a recuperacao de senha para completar
+                                        </Button>
+                                    </Link>
                                 </div>
                             )}
 

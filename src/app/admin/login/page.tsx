@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,14 +10,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/shared/FormField';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, ShieldCheck, ArrowRight } from 'lucide-react';
+import { ShieldCheck, ArrowRight, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 
-export default function AdminLoginPage() {
+function AdminLoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
+
+  // Verificar parametros de sucesso da URL
+  const registered = searchParams.get('registered');
+  const passwordReset = searchParams.get('passwordReset');
 
   const {
     register,
@@ -139,10 +144,25 @@ export default function AdminLoginPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {/* Mensagens de sucesso */}
+            {registered === 'true' && (
+              <div className="bg-green-50 text-green-800 text-sm p-3 rounded-lg border border-green-200 mb-4 flex items-start gap-2">
+                <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                <span>Cadastro realizado com sucesso! Faca login para continuar.</span>
+              </div>
+            )}
+
+            {passwordReset === 'true' && (
+              <div className="bg-green-50 text-green-800 text-sm p-3 rounded-lg border border-green-200 mb-4 flex items-start gap-2">
+                <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                <span>Senha alterada com sucesso! Faca login com sua nova senha.</span>
+              </div>
+            )}
+
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               {error && (
                 <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg border border-destructive/20 animate-slide-down flex items-start gap-2">
-                  <span className="text-base">⚠️</span>
+                  <span className="text-base">&#9888;&#65039;</span>
                   <span>{error}</span>
                 </div>
               )}
@@ -198,6 +218,16 @@ export default function AdminLoginPage() {
                   </>
                 )}
               </Button>
+
+              {/* Link para recuperacao de senha */}
+              <div className="text-center mt-4">
+                <Link
+                  href="/admin/forgot-password"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
+                  Esqueceu sua senha?
+                </Link>
+              </div>
             </form>
 
             {/* Divider */}
@@ -227,9 +257,24 @@ export default function AdminLoginPage() {
 
         {/* Footer */}
         <p className="text-center text-xs text-muted-foreground">
-          © 2026 Chegou Entrega. Todos os direitos reservados.
+          2026 Chegou Entrega. Todos os direitos reservados.
         </p>
       </div>
     </div>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-8 w-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
+          <p className="text-muted-foreground">Carregando...</p>
+        </div>
+      </div>
+    }>
+      <AdminLoginContent />
+    </Suspense>
   );
 }
