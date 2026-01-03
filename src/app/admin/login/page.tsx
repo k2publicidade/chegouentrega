@@ -114,13 +114,12 @@ export default function AdminLoginPage() {
         {/* Logo Header */}
         <div className="text-center space-y-2 animate-slide-down">
           <div className="flex justify-center">
-            <div className="h-16 w-16 rounded-2xl bg-primary flex items-center justify-center shadow-lg">
-              <Building2 className="h-9 w-9 text-primary-foreground" />
-            </div>
+            <img
+              src="https://i.imgur.com/TO8zwZd.png"
+              alt="Chegou Entrega"
+              className="max-w-[160px] h-auto object-contain"
+            />
           </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            Chegou Entrega
-          </h1>
           <p className="text-sm text-muted-foreground">
             Sistema de Gerenciamento de Entregas
           </p>

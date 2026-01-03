@@ -66,13 +66,12 @@ export function AdminNav({ user }: AdminNavProps) {
     <div className="flex h-screen w-64 flex-col border-r border-border/50 bg-card shadow-sm">
       {/* Logo */}
       <div className="flex h-16 items-center border-b border-border/50 px-6">
-        <div className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-            <Building2 className="h-5 w-5 text-primary-foreground" />
-          </div>
-          <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            Chegou Entrega
-          </h1>
+        <div className="flex items-center justify-center w-full">
+          <img
+            src="https://i.imgur.com/TO8zwZd.png"
+            alt="Chegou Entrega"
+            className="max-w-[160px] h-auto object-contain"
+          />
         </div>
       </div>
 

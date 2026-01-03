@@ -13,13 +13,12 @@ export default function RegisterPage() {
                 {/* Header */}
                 <div className="text-center space-y-4 animate-slide-down">
                     <div className="flex justify-center mb-6">
-                        <div className="h-20 w-20 rounded-2xl bg-primary flex items-center justify-center shadow-xl transform hover:scale-105 transition-transform duration-300">
-                            <Building2 className="h-10 w-10 text-primary-foreground" />
-                        </div>
+                        <img
+                            src="https://i.imgur.com/TO8zwZd.png"
+                            alt="Chegou Entrega"
+                            className="max-w-[160px] h-auto object-contain"
+                        />
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                        Chegou Entrega
-                    </h1>
                     <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
                         Escolha como você deseja utilizar nossa plataforma
                     </p>

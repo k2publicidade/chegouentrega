@@ -9,14 +9,11 @@ export default function LandingPage() {
       <nav className="fixed w-full z-50 glass border-b border-white/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-20">
-            <div className="flex items-center gap-2">
-              <div className="bg-blue-600 text-white p-2 rounded-lg">
-                <Shield className="w-6 h-6" />
-              </div>
-              <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-700 to-indigo-700">
-                Chegou Entrega
-              </span>
-            </div>
+            <img
+              src="https://i.imgur.com/TO8zwZd.png"
+              alt="Chegou Entrega"
+              className="max-w-[160px] h-auto object-contain"
+            />
 
             <div className="hidden md:flex items-center space-x-8">
               <Link href="#features" className="text-slate-600 hover:text-blue-600 font-medium transition-colors">Funcionalidades</Link>
