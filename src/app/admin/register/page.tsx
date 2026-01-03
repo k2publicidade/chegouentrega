@@ -1,115 +1,193 @@
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { adminRegisterSchema, type AdminRegisterInput } from '@/lib/validators';
 import { registerAdmin } from './actions';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { FormField } from '@/components/shared/FormField';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Building2, ArrowRight, UserPlus } from 'lucide-react';
+import Link from 'next/link';
 
 export default function RegisterPage() {
     const router = useRouter();
-    const [loading, setLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    async function onSubmit(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-        console.log("Iniciando submissão do formulário...");
-        setLoading(true);
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+    } = useForm<AdminRegisterInput>({
+        resolver: zodResolver(adminRegisterSchema),
+    });
+
+    const onSubmit = async (data: AdminRegisterInput) => {
+        setIsLoading(true);
         setError(null);
 
+        const formData = new FormData();
+        formData.append('condominiumName', data.condominiumName);
+        formData.append('adminName', data.adminName);
+        formData.append('email', data.email);
+        formData.append('password', data.password);
+
         try {
-            const formData = new FormData(e.currentTarget);
             const result = await registerAdmin(formData);
-            console.log("Resultado da ação:", result);
 
             if (result.error) {
                 setError(result.error);
             } else {
-                alert('Cadastro realizado com sucesso! Você será redirecionado para a página de login.');
-                // Force refresh and redirect to login
-                window.location.href = '/admin/login';
+                // Redirect to login with success message
+                router.push('/admin/login?registered=true');
             }
         } catch (e) {
-            console.error("Erro na submissão:", e);
+            console.error(e);
             setError('Ocorreu um erro inesperado.');
         } finally {
-            setLoading(false);
+            setIsLoading(false);
         }
-    }
+    };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-md w-full space-y-8">
-                <div>
-                    <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                        Setup Inicial - Admin
-                    </h2>
-                    <p className="mt-2 text-center text-sm text-gray-600">
-                        Crie o primeiro condomínio e administrador
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 animate-fade-in">
+            <div className="w-full max-w-md space-y-6">
+                {/* Logo Header */}
+                <div className="text-center space-y-2 animate-slide-down">
+                    <div className="flex justify-center">
+                        <div className="h-16 w-16 rounded-2xl bg-primary flex items-center justify-center shadow-lg">
+                            <Building2 className="h-9 w-9 text-primary-foreground" />
+                        </div>
+                    </div>
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+                        Chegou Entrega
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Configuração Inicial do Condomínio
                     </p>
                 </div>
-                <form className="mt-8 space-y-6" onSubmit={onSubmit}>
-                    <div className="rounded-md shadow-sm -space-y-px">
-                        <div>
-                            <label htmlFor="condominiumName" className="sr-only">Nome do Condomínio</label>
-                            <input
-                                id="condominiumName"
-                                name="condominiumName"
-                                type="text"
-                                required
-                                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                                placeholder="Nome do Condomínio"
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="adminName" className="sr-only">Nome do Administrador</label>
-                            <input
-                                id="adminName"
-                                name="adminName"
-                                type="text"
-                                required
-                                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                                placeholder="Nome do Administrador"
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="email" className="sr-only">Email</label>
-                            <input
-                                id="email"
-                                name="email"
-                                type="email"
-                                required
-                                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                                placeholder="Email address"
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="password" className="sr-only">Senha</label>
-                            <input
-                                id="password"
-                                name="password"
-                                type="password"
-                                required
-                                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                                placeholder="Password"
-                            />
-                        </div>
-                    </div>
 
-                    {error && (
-                        <div className="text-red-500 text-sm text-center">
-                            {error}
+                {/* Register Card */}
+                <Card className="border-border/50 shadow-xl animate-slide-up">
+                    <CardHeader className="space-y-1 text-center pb-4">
+                        <div className="flex items-center justify-center gap-2 mb-2">
+                            <UserPlus className="h-5 w-5 text-primary" />
+                            <CardTitle className="text-xl font-bold">
+                                Cadastrar Condomínio
+                            </CardTitle>
                         </div>
-                    )}
+                        <CardDescription>
+                            Crie sua conta de administrador e registre seu condomínio
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                            {error && (
+                                <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg border border-destructive/20 animate-slide-down flex items-start gap-2">
+                                    <span className="text-base">⚠️</span>
+                                    <span>{error}</span>
+                                </div>
+                            )}
 
-                    <div>
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
-                        >
-                            {loading ? 'Cadastrando...' : 'Cadastrar'}
-                        </button>
-                    </div>
-                </form>
+                            <FormField
+                                label="Nome do Condomínio"
+                                error={errors.condominiumName?.message}
+                                required
+                                htmlFor="condominiumName"
+                            >
+                                <Input
+                                    id="condominiumName"
+                                    placeholder="Ex: Condomínio Jardins"
+                                    {...register('condominiumName')}
+                                    error={!!errors.condominiumName}
+                                    disabled={isLoading}
+                                    className="transition-smooth"
+                                />
+                            </FormField>
+
+                            <FormField
+                                label="Nome do Administrador"
+                                error={errors.adminName?.message}
+                                required
+                                htmlFor="adminName"
+                            >
+                                <Input
+                                    id="adminName"
+                                    placeholder="Seu nome completo"
+                                    {...register('adminName')}
+                                    error={!!errors.adminName}
+                                    disabled={isLoading}
+                                    className="transition-smooth"
+                                />
+                            </FormField>
+
+                            <FormField
+                                label="Email"
+                                error={errors.email?.message}
+                                required
+                                htmlFor="email"
+                            >
+                                <Input
+                                    id="email"
+                                    type="email"
+                                    placeholder="admin@condominio.com"
+                                    {...register('email')}
+                                    error={!!errors.email}
+                                    disabled={isLoading}
+                                    className="transition-smooth"
+                                />
+                            </FormField>
+
+                            <FormField
+                                label="Senha"
+                                error={errors.password?.message}
+                                required
+                                htmlFor="password"
+                            >
+                                <Input
+                                    id="password"
+                                    type="password"
+                                    placeholder="Mínimo 6 caracteres"
+                                    {...register('password')}
+                                    error={!!errors.password}
+                                    disabled={isLoading}
+                                    className="transition-smooth"
+                                />
+                            </FormField>
+
+                            <Button
+                                type="submit"
+                                className="w-full gap-2 transition-smooth hover:gap-3"
+                                disabled={isLoading}
+                            >
+                                {isLoading ? (
+                                    <>
+                                        <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                        Criando conta...
+                                    </>
+                                ) : (
+                                    <>
+                                        Criar Conta
+                                        <ArrowRight className="h-4 w-4" />
+                                    </>
+                                )}
+                            </Button>
+                        </form>
+
+                        <div className="mt-6 text-center text-sm">
+                            <Link
+                                href="/register"
+                                className="text-muted-foreground hover:text-primary transition-colors flex items-center justify-center gap-1"
+                            >
+                                ← Voltar para seleção
+                            </Link>
+                        </div>
+                    </CardContent>
+                </Card>
             </div>
         </div>
     );

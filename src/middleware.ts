@@ -48,9 +48,11 @@ export async function middleware(request: NextRequest) {
     !path.includes("/login") &&
     !path.includes("/register");
 
-  // Protected resident routes (excluding login)
+  // Protected resident routes (excluding login and register)
   const isProtectedResidentRoute =
-    path.startsWith("/resident") && !path.includes("/login");
+    path.startsWith("/resident") &&
+    !path.includes("/login") &&
+    !path.includes("/register");
 
   // 1. Redirect unauthenticated users trying to access protected routes
   if (!user && (isProtectedAdminRoute || isProtectedResidentRoute)) {

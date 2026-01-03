@@ -99,6 +99,32 @@ export const condominiumSchema = z.object({
 export type CondominiumInput = z.infer<typeof condominiumSchema>;
 
 // ============================================================================
+// Registration Validation (Admin & Resident specific)
+// ============================================================================
+
+export const adminRegisterSchema = z.object({
+  condominiumName: z.string().min(3, 'Nome do condomínio deve ter no mínimo 3 caracteres'),
+  adminName: z.string().min(3, 'Nome do administrador deve ter no mínimo 3 caracteres'),
+  email: z.string().email('Email inválido'),
+  password: z.string().min(6, 'Senha deve ter no mínimo 6 caracteres'),
+});
+
+export type AdminRegisterInput = z.infer<typeof adminRegisterSchema>;
+
+export const residentRegisterSchema = z.object({
+  name: z.string().min(3, 'Nome deve ter no mínimo 3 caracteres'),
+  email: z.string().email('Email inválido'),
+  password: z.string().min(6, 'Senha deve ter no mínimo 6 caracteres'),
+  phone: z.string().min(10, 'Telefone inválido'),
+  // For MVP: manual entry or future implementation of condo selection
+  condominiumId: z.string().optional(),
+  apartmentBlock: z.string().optional(),
+  apartmentNumber: z.string().optional(),
+});
+
+export type ResidentRegisterInput = z.infer<typeof residentRegisterSchema>;
+
+// ============================================================================
 // QR Code Validation
 // ============================================================================
 

@@ -41,10 +41,10 @@ export default function HomePage() {
 
         <div className="mt-8 text-center">
           <Link
-            href="/admin/register"
-            className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 transition-colors"
+            href="/register"
+            className="inline-flex items-center justify-center px-8 py-4 border border-transparent text-lg font-medium rounded-full text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1"
           >
-            🏢 Registrar Novo Condomínio
+            ✨ Começar Agora
           </Link>
         </div>
 
