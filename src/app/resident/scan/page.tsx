@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { QRScanner } from '@/components/resident/QRScanner';
-import { Package, LogOut, Loader2, ArrowLeft } from 'lucide-react';
+import { Package, LogOut, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function ResidentScanPage() {
@@ -39,16 +39,8 @@ export default function ResidentScanPage() {
     };
 
     const handleScanSuccess = (decodedText: string) => {
-        // When QR is scanned, redirect to the delivery details
-        // The QR code content depends on implementation, assuming it's a URL or ID
-        // If it's a URL like "https://chegou.com/delivery/123", we extract ID
-
-        // For now, let's assume the QR code contains the Delivery ID directly or a unique code
         console.log('Scanned:', decodedText);
-
-        // You might want to validate this against an API or just redirect
-        // router.push(`/resident/delivery/${decodedText}`);
-        // Or call an API to confirm pickup
+        // Logic for successful scan would go here
     };
 
     if (!residentData) {
@@ -134,7 +126,7 @@ export default function ResidentScanPage() {
                     Problemas com a câmera? <br />
                     Peça ao porteiro para liberar manualmente.
                 </p>
-            </main >
-        </div >
+            </main>
+        </div>
     );
 }
