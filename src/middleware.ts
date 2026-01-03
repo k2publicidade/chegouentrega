@@ -40,13 +40,18 @@ export async function middleware(request: NextRequest) {
   // Public paths that don't require authentication
   const isLoginPage = path === "/admin/login" || path === "/resident/login";
   const isRegisterPage = path.includes("/register");
-  const isPublicPage = path === "/" || isLoginPage || isRegisterPage;
+  const isPasswordRecoveryPage =
+    path === "/admin/forgot-password" ||
+    path === "/admin/reset-password" ||
+    path === "/admin/complete-registration";
+  const isPublicPage = path === "/" || isLoginPage || isRegisterPage || isPasswordRecoveryPage;
 
-  // Protected admin routes (excluding login/register)
+  // Protected admin routes (excluding login/register/password recovery)
   const isProtectedAdminRoute =
     path.startsWith("/admin") &&
     !path.includes("/login") &&
-    !path.includes("/register");
+    !path.includes("/register") &&
+    !isPasswordRecoveryPage;
 
   // Protected resident routes (excluding login and register)
   const isProtectedResidentRoute =
