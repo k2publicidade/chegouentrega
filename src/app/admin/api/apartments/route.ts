@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createTenantPrisma } from '@/lib/prisma';
+import { createTenantPrisma, prisma } from '@/lib/prisma';
 import { apartmentSchema } from '@/lib/validators';
 import { z } from 'zod';
 import { getAdminApiContext } from '@/lib/auth-api-context';
 import { createClient } from '@supabase/supabase-js';
+import { sendAccessCodeEmail } from '@/lib/email';
 
 // Admin client for user management (optional - only if service role key is provided)
 const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -196,6 +197,30 @@ export async function POST(request: NextRequest) {
       } catch (error) {
         console.error('Error creating resident record:', error);
         // Continue - apartment was created successfully
+      }
+    }
+
+    // Send access code email if resident email is provided
+    if (validated.residentEmail) {
+      try {
+        // Get condominium name
+        const condominium = await prisma.condominium.findUnique({
+          where: { id: context.condominiumId },
+          select: { name: true }
+        });
+
+        await sendAccessCodeEmail({
+          to: validated.residentEmail,
+          residentName: validated.residentName || 'Morador',
+          apartmentNumber: validated.number,
+          apartmentBlock: validated.block,
+          accessCode: accessCode,
+          condominiumName: condominium?.name || 'Condomínio'
+        });
+        console.log('Access code email sent to:', validated.residentEmail);
+      } catch (emailError) {
+        console.error('Error sending access code email:', emailError);
+        // Don't fail the apartment creation if email fails
       }
     }
 

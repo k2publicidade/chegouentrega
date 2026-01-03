@@ -103,7 +103,9 @@ export function ApartmentList({ apartments: initialApartments }: ApartmentListPr
                 <TableHead>Apartamento</TableHead>
                 <TableHead>Bloco</TableHead>
                 <TableHead>Morador</TableHead>
-                <TableHead>Contato</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Telefone</TableHead>
+                <TableHead className="text-center">Código de Acesso</TableHead>
                 <TableHead className="text-center">Entregas</TableHead>
                 <TableHead className="text-right">Ações</TableHead>
               </TableRow>
@@ -116,8 +118,20 @@ export function ApartmentList({ apartments: initialApartments }: ApartmentListPr
                   </TableCell>
                   <TableCell>{apartment.block || '-'}</TableCell>
                   <TableCell>{apartment.residentName || '-'}</TableCell>
-                  <TableCell>
-                    {apartment.residentEmail || apartment.residentPhone || '-'}
+                  <TableCell className="text-sm">
+                    {apartment.residentEmail || '-'}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {apartment.residentPhone || '-'}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {apartment.accessCode ? (
+                      <code className="bg-primary/10 text-primary px-2 py-1 rounded font-mono font-bold text-lg">
+                        {apartment.accessCode}
+                      </code>
+                    ) : (
+                      <span className="text-muted-foreground">-</span>
+                    )}
                   </TableCell>
                   <TableCell className="text-center">
                     {apartment._count.deliveries}
