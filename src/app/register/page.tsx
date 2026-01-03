@@ -24,91 +24,58 @@ export default function RegisterPage() {
                     </p>
                 </div>
 
-                {/* Selection Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mt-12 px-4 animate-slide-up">
-
-                    {/* Admin / Condominium Option */}
-                    <Link href="/admin/register" className="group">
-                        <Card className="h-full border-2 border-transparent hover:border-primary/20 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 bg-white/80 backdrop-blur-sm">
+                {/* Main Registration Card */}
+                <div className="max-w-2xl mx-auto px-4 animate-slide-up">
+                    <Link href="/admin/register" className="group block">
+                        <Card className="border-2 border-transparent hover:border-primary/20 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 bg-white/80 backdrop-blur-sm">
                             <CardHeader className="text-center pt-8 pb-4">
                                 <div className="mx-auto h-24 w-24 rounded-full bg-blue-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
                                     <Building2 className="h-12 w-12 text-blue-600" />
                                 </div>
                                 <CardTitle className="text-2xl font-bold text-gray-900 group-hover:text-primary transition-colors">
-                                    Condomínio
+                                    Cadastrar Condomínio
                                 </CardTitle>
                                 <CardDescription className="text-base mt-2">
                                     Sou síndico ou administrador
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="text-center space-y-6 pb-8">
-                                <p className="text-muted-foreground leading-relaxed">
+                                <p className="text-muted-foreground leading-relaxed max-w-lg mx-auto">
                                     Gerencie entregas, portaria e moradores com eficiência.
                                     Tenha controle total das encomendas do seu condomínio.
                                 </p>
-                                <ul className="text-sm text-left space-y-2 text-gray-600 bg-gray-50 p-4 rounded-lg mx-auto max-w-[280px]">
-                                    <li className="flex items-center gap-2">
-                                        <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-                                        Gestão de Encomendas
-                                    </li>
-                                    <li className="flex items-center gap-2">
-                                        <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-                                        Notificações Automáticas
-                                    </li>
-                                    <li className="flex items-center gap-2">
-                                        <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-                                        Controle de Portaria
-                                    </li>
-                                </ul>
-                                <Button className="w-full gap-2 group-hover:bg-primary/90" size="lg">
-                                    Cadastrar Condomínio
-                                    <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                                </Button>
-                            </CardContent>
-                        </Card>
-                    </Link>
-
-                    {/* Resident Option */}
-                    <Link href="/resident/register" className="group">
-                        <Card className="h-full border-2 border-transparent hover:border-purple-500/20 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 bg-white/80 backdrop-blur-sm">
-                            <CardHeader className="text-center pt-8 pb-4">
-                                <div className="mx-auto h-24 w-24 rounded-full bg-purple-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                                    <User className="h-12 w-12 text-purple-600" />
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-xl mx-auto">
+                                    <div className="bg-gray-50 p-4 rounded-lg">
+                                        <ul className="text-sm text-left space-y-2 text-gray-600">
+                                            <li className="flex items-center gap-2">
+                                                <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                                                Gestão de Encomendas
+                                            </li>
+                                            <li className="flex items-center gap-2">
+                                                <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                                                Notificações Automáticas
+                                            </li>
+                                            <li className="flex items-center gap-2">
+                                                <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                                                Controle de Portaria
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div className="bg-purple-50 p-4 rounded-lg border border-purple-200">
+                                        <p className="text-sm font-semibold text-purple-900 mb-2">Para Moradores:</p>
+                                        <p className="text-xs text-purple-700 leading-relaxed">
+                                            Você receberá um código de acesso por email quando seu síndico cadastrar seu apartamento.
+                                            Use-o para acessar o portal do morador!
+                                        </p>
+                                    </div>
                                 </div>
-                                <CardTitle className="text-2xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">
-                                    Morador
-                                </CardTitle>
-                                <CardDescription className="text-base mt-2">
-                                    Quero receber minhas encomendas
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="text-center space-y-6 pb-8">
-                                <p className="text-muted-foreground leading-relaxed">
-                                    Receba notificações em tempo real, gerencie retiradas
-                                    e tenha histórico completo das suas entregas.
-                                </p>
-                                <ul className="text-sm text-left space-y-2 text-gray-600 bg-gray-50 p-4 rounded-lg mx-auto max-w-[280px]">
-                                    <li className="flex items-center gap-2">
-                                        <span className="h-1.5 w-1.5 rounded-full bg-purple-500" />
-                                        Notificações via WhatsApp/Email
-                                    </li>
-                                    <li className="flex items-center gap-2">
-                                        <span className="h-1.5 w-1.5 rounded-full bg-purple-500" />
-                                        Código QR para Retirada
-                                    </li>
-                                    <li className="flex items-center gap-2">
-                                        <span className="h-1.5 w-1.5 rounded-full bg-purple-500" />
-                                        Histórico de Entregas
-                                    </li>
-                                </ul>
-                                <Button className="w-full gap-2 bg-purple-600 hover:bg-purple-700" size="lg">
-                                    Sou Morador
+                                <Button className="w-full max-w-md gap-2 group-hover:bg-primary/90" size="lg">
+                                    Começar Agora
                                     <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                                 </Button>
                             </CardContent>
                         </Card>
                     </Link>
-
                 </div>
 
                 {/* Footer */}

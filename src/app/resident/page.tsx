@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/shared/StatusBadge';
+import { QRScanner } from '@/components/resident/QRScanner';
+import { ScanLine } from 'lucide-react';
 
 type Delivery = {
   id: string;
@@ -61,8 +63,78 @@ export default function ResidentDashboardPage() {
     );
   }
 
+  const [showScanner, setShowScanner] = useState(false);
+  const [processingScan, setProcessingScan] = useState(false);
+  // Import QRScanner dynamically to avoid SSR issues if necessary, but standard import works if client-side
+  // We need to import it at the top, I will add the import in a separate tool call if needed or assume user adds it.
+  // Actually, I can use replace_file_content to add import + logic.
+  // I will assume I can update the whole file or chunks.
+
+  // Let's add the import first in a previous step? No, I'll do chunks.
+
+  const handleScanSuccess = async (decodedText: string) => {
+    setShowScanner(false);
+    setProcessingScan(true);
+
+    // The decodedText is the qrCodeUnique string.
+    // We need to find the delivery with this QR code and mark it as PICKED_UP.
+    // But verify_admin.ts says we need to call API.
+    // We don't have an endpoint to search by QR code directly? 
+    // Wait, the resident deliveries API returns ALL deliveries.
+    // We can filter locally? 
+    // OR we can create an endpoint to scan.
+
+    // Better: GET /api/admin/deliveries?search=QRCODE?
+    // But resident API?
+    // Let's create a specific action or use the ID if we can find it.
+
+    // Strategy: 
+    // 1. Find delivery in local list (if it exists).
+    // 2. Call PUT /api/admin/deliveries/[id] ? No, resident doesn't have access to ADMIN api.
+    // 3. We need a RESIDENT api to update status.
+    // The user said: "validar a entregar no painel do condominio, atualizando o status para ENTREGUE".
+    // "morador ... tem a função de leitor ... para validar o código ... e validar a entregar"
+    // Usually this means marking as PICKED_UP (Retirado).
+
+    // I need a NEW API endpoint: `POST /api/resident/scan` or `PUT /api/resident/deliveries/[id]`.
+    // Since I implemented the Admin one (`PUT /api/admin/deliveries/[id]`), I should check if Resident has one.
+    // The current Resident API seems to be only GET.
+
+    // I will IMPLEMENT `PUT` in `src/app/api/resident/deliveries/[id]/route.ts` (if it exists) or `route.ts`.
+    // Or simpler: `POST /api/resident/scan` which takes `{ qrCode }`.
+
+    try {
+      const response = await fetch('/api/resident/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ qrCode: decodedText })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Erro ao processar QR Code');
+      }
+
+      alert('Entrega validada com sucesso!');
+      fetchDeliveries(); // Refresh list
+    } catch (err: any) {
+      alert(err.message);
+    } finally {
+      setProcessingScan(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-4">
+      {/* Scanner Modal */}
+      {showScanner && (
+        <QRScanner
+          onScanSuccess={handleScanSuccess}
+          onClose={() => setShowScanner(false)}
+        />
+      )}
+
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex justify-between items-center mb-6">
@@ -70,10 +142,17 @@ export default function ResidentDashboardPage() {
             <h1 className="text-3xl font-bold text-gray-900">Portal do Morador</h1>
             <p className="text-gray-600 mt-1">Minhas Entregas</p>
           </div>
-          <Button onClick={handleLogout} variant="outline">
-            Sair
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={() => setShowScanner(true)} className="gap-2 bg-blue-600 hover:bg-blue-700">
+              <ScanLine className="h-4 w-4" />
+              Escanear Entrega
+            </Button>
+            <Button onClick={handleLogout} variant="outline">
+              Sair
+            </Button>
+          </div>
         </div>
+
 
         {/* Error Message */}
         {error && (

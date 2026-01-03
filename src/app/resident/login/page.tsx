@@ -109,7 +109,7 @@ export default function ResidentLoginPage() {
               </FormField>
 
               <FormField
-                label="Senha"
+                label="Código de Acesso"
                 error={errors.password?.message}
                 required
                 htmlFor="password"
@@ -117,7 +117,7 @@ export default function ResidentLoginPage() {
                 <Input
                   id="password"
                   type="password"
-                  placeholder="••••••••"
+                  placeholder="Seu código de acesso (6 dígitos)"
                   {...register('password')}
                   error={!!errors.password}
                   disabled={isLoading}

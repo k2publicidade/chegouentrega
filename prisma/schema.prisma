@@ -48,6 +48,7 @@ model Apartment {
   residentName  String?
   residentEmail String?
   residentPhone String?
+  accessCode    String?
   active        Boolean     @default(true)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt

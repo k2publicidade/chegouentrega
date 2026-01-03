@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createTenantPrisma } from '@/lib/prisma';
+import { createTenantPrisma, prisma } from '@/lib/prisma';
 import { deliverySchema } from '@/lib/validators';
 import { generateUniqueQRCode, generateQRCodeImage } from '@/lib/qrcode';
+import { sendDeliveryNotification } from '@/lib/email';
 import { z } from 'zod';
 import { getAdminApiContext } from '@/lib/auth-api-context';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 export async function GET(request: NextRequest) {
   try {
@@ -110,6 +113,41 @@ export async function POST(request: NextRequest) {
     });
 
     const qrCodeImage = await generateQRCodeImage(qrCodeUnique);
+
+    // Send email notification if resident has email
+    if (delivery.apartment.residentEmail && delivery.apartment.accessCode) {
+      try {
+        // Get condominium info using standard prisma client
+        const condominium = await prisma.condominium.findUnique({
+          where: { id: context.condominiumId },
+        });
+
+        const sizeLabels: Record<string, string> = {
+          SMALL: 'Pequeno',
+          MEDIUM: 'Médio',
+          LARGE: 'Grande',
+          EXTRA_LARGE: 'Extra Grande',
+        };
+
+        await sendDeliveryNotification({
+          to: delivery.apartment.residentEmail,
+          residentName: delivery.apartment.residentName || 'Morador',
+          apartmentNumber: delivery.apartment.number,
+          apartmentBlock: delivery.apartment.block || undefined,
+          trackingNumber: delivery.trackingNumber,
+          accessCode: delivery.apartment.accessCode,
+          arrivalDate: format(new Date(delivery.arrivalDate), 'dd/MM/yyyy', { locale: ptBR }),
+          arrivalTime: delivery.arrivalTime,
+          sizeType: sizeLabels[delivery.sizeType] || delivery.sizeType,
+          condominiumName: condominium?.name || 'Condomínio',
+        });
+
+        console.log(`Email sent to ${delivery.apartment.residentEmail}`);
+      } catch (emailError) {
+        // Log error but don't fail the delivery creation
+        console.error('Failed to send delivery notification email:', emailError);
+      }
+    }
 
     return NextResponse.json(
       {

@@ -91,9 +91,9 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
     }
 
     const validTransitions: Record<DeliveryStatus, DeliveryStatus[]> = {
-      PENDING: ['DELIVERED'],
-      DELIVERED: ['PICKED_UP'],
-      PICKED_UP: [],
+      PENDING: ['DELIVERED', 'PICKED_UP'],
+      DELIVERED: ['PICKED_UP', 'PENDING'],
+      PICKED_UP: ['DELIVERED'],
     };
 
     const allowedNextStatuses = validTransitions[currentDelivery.status];
