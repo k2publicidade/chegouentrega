@@ -66,9 +66,9 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
           let width = img.width;
           let height = img.height;
 
-          if (width > 600) {
-            height *= 600 / width;
-            width = 600;
+          if (width > 1000) {
+            height *= 1000 / width;
+            width = 1000;
           }
 
           canvas.width = width;
@@ -252,49 +252,43 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
                       <span>Imagem recebida</span>
                     </div>
                     <div
-                      className={`flex items-center gap-2 ${
-                        processingStep.includes('Comprimindo')
+                      className={`flex items-center gap-2 ${processingStep.includes('Comprimindo')
                           ? 'text-blue-600 font-medium'
                           : processingStep.includes('Enviando') ||
-                              processingStep.includes('Processando')
+                            processingStep.includes('Processando')
                             ? 'text-green-500'
                             : 'text-gray-400'
-                      }`}
+                        }`}
                     >
                       <div
-                        className={`w-2 h-2 rounded-full ${
-                          processingStep.includes('Comprimindo') ? 'bg-blue-500' : 'bg-gray-300'
-                        }`}
+                        className={`w-2 h-2 rounded-full ${processingStep.includes('Comprimindo') ? 'bg-blue-500' : 'bg-gray-300'
+                          }`}
                       />
                       <span>Otimizando imagem</span>
                     </div>
                     <div
-                      className={`flex items-center gap-2 ${
-                        processingStep.includes('Enviando')
+                      className={`flex items-center gap-2 ${processingStep.includes('Enviando')
                           ? 'text-blue-600 font-medium'
                           : processingStep.includes('Processando')
                             ? 'text-green-500'
                             : 'text-gray-400'
-                      }`}
+                        }`}
                     >
                       <div
-                        className={`w-2 h-2 rounded-full ${
-                          processingStep.includes('Enviando') ? 'bg-blue-500' : 'bg-gray-300'
-                        }`}
+                        className={`w-2 h-2 rounded-full ${processingStep.includes('Enviando') ? 'bg-blue-500' : 'bg-gray-300'
+                          }`}
                       />
                       <span>Analisando com IA e OCR</span>
                     </div>
                     <div
-                      className={`flex items-center gap-2 ${
-                        processingStep.includes('Processando')
+                      className={`flex items-center gap-2 ${processingStep.includes('Processando')
                           ? 'text-blue-600 font-medium'
                           : 'text-gray-400'
-                      }`}
+                        }`}
                     >
                       <div
-                        className={`w-2 h-2 rounded-full ${
-                          processingStep.includes('Processando') ? 'bg-blue-500' : 'bg-gray-300'
-                        }`}
+                        className={`w-2 h-2 rounded-full ${processingStep.includes('Processando') ? 'bg-blue-500' : 'bg-gray-300'
+                          }`}
                       />
                       <span>Finalizando...</span>
                     </div>
