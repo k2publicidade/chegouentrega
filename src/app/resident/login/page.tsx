@@ -106,8 +106,8 @@ export default function ResidentLoginPage() {
 
       // Success - redirect to dashboard
       console.log('Login successful, redirecting to dashboard...');
+      router.prefetch('/resident');
       router.push('/resident');
-      router.refresh();
     } catch (err: any) {
       console.error('Login exception:', err);
       setError(err.message || 'Erro de conexão. Verifique sua internet.');

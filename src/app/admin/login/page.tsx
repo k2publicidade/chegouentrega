@@ -34,6 +34,9 @@ function AdminLoginContent() {
 
   // Check if user is already logged in and is an admin
   useEffect(() => {
+    // Prefetch dashboard to speed up navigation
+    router.prefetch('/admin');
+
     const checkExistingSession = async () => {
       try {
         const supabase = createClient();
@@ -47,7 +50,6 @@ function AdminLoginContent() {
             if (data.isAdmin) {
               // User is a valid admin, redirect to dashboard
               router.push('/admin');
-              router.refresh();
               return;
             }
           }
@@ -87,7 +89,6 @@ function AdminLoginContent() {
         if (checkData.isAdmin) {
           // User is a valid admin, redirect to dashboard
           router.push('/admin');
-          router.refresh();
           return;
         }
       }
