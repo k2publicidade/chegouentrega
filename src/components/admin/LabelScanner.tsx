@@ -240,62 +240,35 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
             )}
 
             {isScanning && (
-              <div className="py-12 text-center space-y-6">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-2xl">
-                  <Loader2 className="h-8 w-8 text-blue-600 animate-spin" />
+              <div className="py-12 flex flex-col items-center justify-center space-y-8 animate-in fade-in duration-500">
+                {/* Magic Pulsing Animation */}
+                <div className="relative">
+                  {/* Outer glow rings */}
+                  <div className="absolute inset-0 bg-blue-500 rounded-full opacity-20 animate-ping duration-[2000ms]" />
+                  <div className="absolute inset-0 bg-indigo-500 rounded-full opacity-10 animate-ping delay-300 duration-[2500ms]" />
+
+                  {/* Core Icon */}
+                  <div className="relative w-20 h-20 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30 transform transition-transform animate-pulse">
+                    <Sparkles className="h-8 w-8 text-white" />
+                  </div>
                 </div>
-                <div className="space-y-3">
-                  <p className="font-bold text-gray-900">Processando imagem...</p>
-                  <p className="text-sm text-gray-500">
-                    {processingStep || 'Extraindo informações da etiqueta'}
-                  </p>
-                  {/* FASE 3: Progress indicators for each step */}
-                  <div className="flex flex-col gap-2 mt-4 text-xs text-gray-600">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-green-500" />
-                      <span>Imagem recebida</span>
-                    </div>
-                    <div
-                      className={`flex items-center gap-2 ${processingStep.includes('Comprimindo')
-                        ? 'text-blue-600 font-medium'
-                        : processingStep.includes('Enviando') ||
-                          processingStep.includes('Processando')
-                          ? 'text-green-500'
-                          : 'text-gray-400'
-                        }`}
-                    >
-                      <div
-                        className={`w-2 h-2 rounded-full ${processingStep.includes('Comprimindo') ? 'bg-blue-500' : 'bg-gray-300'
-                          }`}
-                      />
-                      <span>Otimizando imagem</span>
-                    </div>
-                    <div
-                      className={`flex items-center gap-2 ${processingStep.includes('Enviando')
-                        ? 'text-blue-600 font-medium'
-                        : processingStep.includes('Processando')
-                          ? 'text-green-500'
-                          : 'text-gray-400'
-                        }`}
-                    >
-                      <div
-                        className={`w-2 h-2 rounded-full ${processingStep.includes('Enviando') ? 'bg-blue-500' : 'bg-gray-300'
-                          }`}
-                      />
-                      <span>Analisando com IA e OCR</span>
-                    </div>
-                    <div
-                      className={`flex items-center gap-2 ${processingStep.includes('Processando')
-                        ? 'text-blue-600 font-medium'
-                        : 'text-gray-400'
-                        }`}
-                    >
-                      <div
-                        className={`w-2 h-2 rounded-full ${processingStep.includes('Processando') ? 'bg-blue-500' : 'bg-gray-300'
-                          }`}
-                      />
-                      <span>Finalizando...</span>
-                    </div>
+
+                <div className="space-y-3 text-center max-w-xs mx-auto">
+                  <h3 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-700 to-indigo-700">
+                    ChegouEntrega
+                  </h3>
+
+                  {/* Dynamic Branded Messages */}
+                  <div className="h-6 overflow-hidden relative">
+                    <p className="text-gray-600 animate-pulse font-medium">
+                      {processingStep.includes('Otimizando') || processingStep.includes('Comprimindo')
+                        ? 'Preparando imagem para análise...'
+                        : processingStep.includes('Enviando') || processingStep.includes('Analisando')
+                          ? 'Lendo detalhes da etiqueta...'
+                          : processingStep.includes('Processando')
+                            ? 'Identificando endereço e código...'
+                            : 'Analisando sua encomenda...'}
+                    </p>
                   </div>
                 </div>
               </div>
