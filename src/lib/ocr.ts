@@ -1,0 +1,180 @@
+import Tesseract from 'tesseract.js';
+
+export interface OCRResult {
+  text: string;
+  confidence: number;
+}
+
+/**
+ * Extract text from an image using Tesseract.js OCR
+ * @param imageData - Base64 encoded image or image URL
+ * @returns OCR result with extracted text and confidence
+ */
+export async function extractTextFromImage(imageData: string): Promise<OCRResult> {
+  try {
+    const result = await Tesseract.recognize(
+      imageData,
+      'por+eng', // Portuguese and English
+      {
+        logger: (m) => {
+          if (process.env.NODE_ENV === 'development') {
+            console.log(`OCR Progress: ${m.status} - ${Math.round(m.progress * 100)}%`);
+          }
+        },
+      }
+    );
+
+    return {
+      text: result.data.text,
+      confidence: result.data.confidence,
+    };
+  } catch (error) {
+    console.error('OCR Error:', error);
+    throw new Error('Falha ao processar imagem');
+  }
+}
+
+/**
+ * Extract tracking number from OCR text
+ * Supports common Brazilian carrier formats
+ */
+export function extractTrackingNumber(text: string): string | null {
+  // Common Brazilian tracking patterns
+  const patterns = [
+    // Correios (BR123456789BR)
+    /\b[A-Z]{2}\d{9}[A-Z]{2}\b/gi,
+    // Sedex/PAC variations
+    /\b[A-Z]{2}\s?\d{3}\s?\d{3}\s?\d{3}\s?[A-Z]{2}\b/gi,
+    // Jadlog, Total Express, etc (numbers only)
+    /\b\d{13,20}\b/g,
+    // Mercado Livre format
+    /\bME\d{9}[A-Z]{2}\b/gi,
+    // Amazon format
+    /\bTB[A-Z0-9]{10,15}\b/gi,
+  ];
+
+  for (const pattern of patterns) {
+    const matches = text.match(pattern);
+    if (matches && matches.length > 0) {
+      // Clean up the match (remove spaces)
+      return matches[0].replace(/\s/g, '').toUpperCase();
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Extract recipient name from OCR text
+ */
+export function extractRecipientName(text: string): string | null {
+  // Common patterns for recipient
+  const patterns = [
+    /(?:destinatario|para|recipient|nome)[:\s]+([A-Za-z\s]{3,50})/i,
+    /(?:^|\n)([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)/m,
+  ];
+
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match && match[1]) {
+      return match[1].trim();
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Extract apartment number from OCR text
+ */
+export function extractApartmentNumber(text: string): string | null {
+  // Common patterns for apartment
+  const patterns = [
+    /(?:apt|apto|apartamento|ap)[.\s:]*(\d{1,4}[A-Za-z]?)/i,
+    /(?:unidade|un)[.\s:]*(\d{1,4}[A-Za-z]?)/i,
+    /\bn[.\s:]*(\d{1,4})\b/i,
+  ];
+
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match && match[1]) {
+      return match[1].trim();
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Extract block/tower from OCR text
+ */
+export function extractBlock(text: string): string | null {
+  const patterns = [
+    /(?:bloco|bl|torre|tower)[.\s:]*([A-Za-z0-9]{1,5})/i,
+  ];
+
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match && match[1]) {
+      return match[1].trim().toUpperCase();
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Detect carrier from OCR text or tracking number
+ */
+export function detectCarrier(text: string, trackingNumber?: string): string | null {
+  const lowerText = text.toLowerCase();
+  const tracking = trackingNumber?.toUpperCase() || '';
+
+  // Check text for carrier names
+  if (lowerText.includes('correios') || lowerText.includes('sedex') || lowerText.includes('pac')) {
+    return 'Correios';
+  }
+  if (lowerText.includes('jadlog')) return 'Jadlog';
+  if (lowerText.includes('total express') || lowerText.includes('totalexpress')) return 'Total Express';
+  if (lowerText.includes('azul cargo')) return 'Azul Cargo';
+  if (lowerText.includes('fedex')) return 'FedEx';
+  if (lowerText.includes('dhl')) return 'DHL';
+  if (lowerText.includes('ups')) return 'UPS';
+  if (lowerText.includes('mercado livre') || lowerText.includes('mercado envios')) return 'Mercado Envios';
+  if (lowerText.includes('amazon') || lowerText.includes('amzn')) return 'Amazon';
+  if (lowerText.includes('loggi')) return 'Loggi';
+  if (lowerText.includes('kanguru')) return 'Kanguru';
+
+  // Check tracking number format
+  if (/^[A-Z]{2}\d{9}[A-Z]{2}$/.test(tracking)) return 'Correios';
+  if (/^ME\d{9}[A-Z]{2}$/.test(tracking)) return 'Mercado Envios';
+  if (/^TB[A-Z0-9]+$/.test(tracking)) return 'Amazon';
+
+  return null;
+}
+
+/**
+ * Estimate package size based on text or context
+ */
+export function estimateSize(text: string): 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE' | null {
+  const lowerText = text.toLowerCase();
+
+  // Size keywords
+  if (lowerText.includes('envelope') || lowerText.includes('carta') || lowerText.includes('documento')) {
+    return 'SMALL';
+  }
+  if (lowerText.includes('caixa pequena') || lowerText.includes('small')) {
+    return 'SMALL';
+  }
+  if (lowerText.includes('caixa media') || lowerText.includes('medium') || lowerText.includes('medio')) {
+    return 'MEDIUM';
+  }
+  if (lowerText.includes('caixa grande') || lowerText.includes('large') || lowerText.includes('grande')) {
+    return 'LARGE';
+  }
+  if (lowerText.includes('extra grande') || lowerText.includes('extra large') || lowerText.includes('xl')) {
+    return 'EXTRA_LARGE';
+  }
+
+  return null;
+}

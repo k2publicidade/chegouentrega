@@ -17,7 +17,23 @@ import {
 import { FormField } from '@/components/shared/FormField';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatApartment } from '@/lib/utils';
+import { LabelScanner } from './LabelScanner';
+import { ScanPreview } from './ScanPreview';
+import { Camera, Sparkles } from 'lucide-react';
 import type { Apartment, SizeType } from '@prisma/client';
+
+interface ScanResult {
+  trackingNumber: string | null;
+  recipientName: string | null;
+  apartmentNumber: string | null;
+  block: string | null;
+  carrier: string | null;
+  sizeEstimate: 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE' | null;
+  matchedApartmentId: string | null;
+  matchedApartmentLabel: string | null;
+  confidence: number;
+  rawText: string;
+}
 
 interface DeliveryFormProps {
   apartments: Pick<Apartment, 'id' | 'number' | 'block'>[];
@@ -27,18 +43,75 @@ export function DeliveryForm({ apartments }: DeliveryFormProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showScanner, setShowScanner] = useState(false);
+  const [scanResult, setScanResult] = useState<ScanResult | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
 
   const {
     register,
     handleSubmit,
     control,
     formState: { errors },
+    setValue,
+    getValues,
   } = useForm<DeliveryInput>({
     resolver: zodResolver(deliverySchema),
     defaultValues: {
       arrivalTime: new Date().toTimeString().slice(0, 5), // Current time HH:mm
     },
   });
+
+  const handleScanComplete = (result: ScanResult) => {
+    setScanResult(result);
+    setShowScanner(false);
+    setShowPreview(true);
+  };
+
+  const handleScanConfirm = () => {
+    if (!scanResult) return;
+
+    // Apply scan results to form
+    if (scanResult.trackingNumber) {
+      setValue('trackingNumber', scanResult.trackingNumber);
+    }
+    if (scanResult.matchedApartmentId) {
+      setValue('apartmentId', scanResult.matchedApartmentId);
+    }
+    if (scanResult.sizeEstimate) {
+      setValue('sizeType', scanResult.sizeEstimate);
+    }
+    if (scanResult.carrier) {
+      // Add carrier to notes if present
+      const currentNotes = getValues('notes') || '';
+      const carrierNote = `Transportadora: ${scanResult.carrier}`;
+      setValue('notes', currentNotes ? `${currentNotes}\n${carrierNote}` : carrierNote);
+    }
+
+    // Set today's date if not already set
+    if (!getValues('arrivalDate')) {
+      setValue('arrivalDate', new Date());
+    }
+
+    setShowPreview(false);
+    setScanResult(null);
+  };
+
+  const handleScanEdit = () => {
+    // Apply partial results and close preview for manual editing
+    if (scanResult) {
+      if (scanResult.trackingNumber) {
+        setValue('trackingNumber', scanResult.trackingNumber);
+      }
+      if (scanResult.matchedApartmentId) {
+        setValue('apartmentId', scanResult.matchedApartmentId);
+      }
+      if (scanResult.sizeEstimate) {
+        setValue('sizeType', scanResult.sizeEstimate);
+      }
+    }
+    setShowPreview(false);
+    setScanResult(null);
+  };
 
   const onSubmit = async (data: DeliveryInput) => {
     setIsLoading(true);
@@ -69,12 +142,27 @@ export function DeliveryForm({ apartments }: DeliveryFormProps) {
   };
 
   return (
+    <>
     <Card>
       <CardHeader>
-        <CardTitle>Nova Entrega</CardTitle>
-        <CardDescription>
-          Registre uma nova entrega e gere o QR code automaticamente
-        </CardDescription>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle>Nova Entrega</CardTitle>
+            <CardDescription>
+              Registre uma nova entrega e gere o QR code automaticamente
+            </CardDescription>
+          </div>
+          <Button
+            type="button"
+            onClick={() => setShowScanner(true)}
+            variant="outline"
+            className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200 hover:border-blue-400 hover:from-blue-100 hover:to-indigo-100 text-blue-700"
+          >
+            <Camera className="h-4 w-4 mr-2" />
+            <Sparkles className="h-3 w-3 mr-1" />
+            Smart Scan
+          </Button>
+        </div>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -221,5 +309,27 @@ export function DeliveryForm({ apartments }: DeliveryFormProps) {
         </form>
       </CardContent>
     </Card>
+
+    {/* Smart Scan Modal */}
+    {showScanner && (
+      <LabelScanner
+        onScanComplete={handleScanComplete}
+        onClose={() => setShowScanner(false)}
+      />
+    )}
+
+    {/* Scan Preview Modal */}
+    {showPreview && scanResult && (
+      <ScanPreview
+        result={scanResult}
+        onConfirm={handleScanConfirm}
+        onEdit={handleScanEdit}
+        onCancel={() => {
+          setShowPreview(false);
+          setScanResult(null);
+        }}
+      />
+    )}
+    </>
   );
 }
