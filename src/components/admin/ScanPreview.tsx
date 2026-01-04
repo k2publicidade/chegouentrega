@@ -14,15 +14,24 @@ import {
   Edit2,
   X,
   Sparkles,
+  ShoppingBag,
+  MapPin,
 } from 'lucide-react';
 
 interface ScanResult {
   trackingNumber: string | null;
+  orderNumber: string | null;
   recipientName: string | null;
+  recipientStreet: string | null;
+  recipientStreetNumber: string | null;
+  recipientNeighborhood: string | null;
+  recipientCep: string | null;
+  recipientComplement: string | null;
   apartmentNumber: string | null;
   block: string | null;
   carrier: string | null;
   sizeEstimate: 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE' | null;
+  senderInfo: string | null;
   matchedApartmentId: string | null;
   matchedApartmentLabel: string | null;
   confidence: number;
@@ -51,10 +60,14 @@ export function ScanPreview({ result, onConfirm, onEdit, onCancel }: ScanPreview
   // Count how many fields were extracted
   const extractedFields = [
     result.trackingNumber,
+    result.orderNumber,
     result.recipientName,
     result.apartmentNumber || result.matchedApartmentId,
     result.carrier,
     result.sizeEstimate,
+    result.recipientStreet,
+    result.recipientCep,
+    result.senderInfo,
   ].filter(Boolean).length;
 
   return (
@@ -135,6 +148,56 @@ export function ScanPreview({ result, onConfirm, onEdit, onCancel }: ScanPreview
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Destinatario</p>
                     <p className="font-bold text-gray-900 truncate">{result.recipientName}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Order Number */}
+              {result.orderNumber && (
+                <div className="flex items-center gap-4 p-4 rounded-xl bg-purple-50 border border-purple-200">
+                  <div className="p-2 rounded-lg bg-purple-100">
+                    <ShoppingBag className="h-5 w-5 text-purple-600" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Numero do Pedido</p>
+                    <p className="font-mono font-bold text-gray-900 truncate">{result.orderNumber}</p>
+                  </div>
+                  <CheckCircle2 className="h-5 w-5 text-purple-500 flex-shrink-0" />
+                </div>
+              )}
+
+              {/* Recipient Address Section */}
+              {(result.recipientStreet || result.recipientCep) && (
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="flex items-center gap-2 mb-3">
+                    <MapPin className="h-4 w-4 text-slate-600" />
+                    <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Endereco do Destinatario</p>
+                  </div>
+                  <div className="space-y-1.5 text-sm text-gray-700">
+                    {result.recipientStreet && (
+                      <p>
+                        {result.recipientStreet}
+                        {result.recipientStreetNumber && `, ${result.recipientStreetNumber}`}
+                      </p>
+                    )}
+                    {result.recipientNeighborhood && <p>{result.recipientNeighborhood}</p>}
+                    {result.recipientCep && <p className="font-mono">CEP: {result.recipientCep}</p>}
+                    {result.recipientComplement && (
+                      <p className="text-gray-500 italic">{result.recipientComplement}</p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Sender Information */}
+              {result.senderInfo && (
+                <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Package className="h-4 w-4 text-amber-600" />
+                    <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Informacoes do Remetente</p>
+                  </div>
+                  <div className="text-sm text-gray-700 whitespace-pre-line font-medium">
+                    {result.senderInfo}
                   </div>
                 </div>
               )}

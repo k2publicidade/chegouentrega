@@ -57,6 +57,7 @@ export async function GET(request: NextRequest) {
       select: {
         id: true,
         trackingNumber: true,
+        orderNumber: true,
         status: true,
         sizeType: true,
         arrivalDate: true,

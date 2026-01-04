@@ -105,6 +105,12 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
         residentName: validated.residentName || null,
         residentEmail: validated.residentEmail || null,
         residentPhone: validated.residentPhone || null,
+        // Address fields for Smart Scan
+        street: validated.street || null,
+        streetNumber: validated.streetNumber || null,
+        neighborhood: validated.neighborhood || null,
+        cep: validated.cep || null,
+        complement: validated.complement || null,
       },
     });
 

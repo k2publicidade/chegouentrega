@@ -179,6 +179,12 @@ export async function POST(request: NextRequest) {
         residentEmail: validated.residentEmail ?? null,
         residentPhone: validated.residentPhone ?? null,
         accessCode: accessCode,
+        // Address fields for Smart Scan
+        street: validated.street ?? null,
+        streetNumber: validated.streetNumber ?? null,
+        neighborhood: validated.neighborhood ?? null,
+        cep: validated.cep ?? null,
+        complement: validated.complement ?? null,
       },
     });
 

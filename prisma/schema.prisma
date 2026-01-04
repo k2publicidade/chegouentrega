@@ -51,6 +51,14 @@ model Apartment {
   residentEmail String?
   residentPhone String?
   accessCode    String?
+
+  // Address fields for improved Smart Scan matching
+  street        String?
+  streetNumber  String?
+  neighborhood  String?
+  cep           String?
+  complement    String?
+
   active        Boolean        @default(true)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
@@ -61,6 +69,7 @@ model Apartment {
 
   @@unique([condominiumId, number, block])
   @@index([condominiumId, active])
+  @@index([cep])
   @@map("apartments")
 }
 
@@ -101,6 +110,7 @@ model Delivery {
   condominiumId    String
   apartmentId      String
   trackingNumber   String
+  orderNumber      String?
   qrCodeUnique     String            @unique
   sizeType         SizeType
   arrivalDate      DateTime
@@ -119,6 +129,7 @@ model Delivery {
   @@index([condominiumId, status])
   @@index([apartmentId])
   @@index([trackingNumber])
+  @@index([orderNumber])
   @@index([qrCodeUnique])
   @@index([status])
   @@index([arrivalDate])

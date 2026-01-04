@@ -89,6 +89,7 @@ export async function POST(request: NextRequest) {
         condominiumId: context.condominiumId,
         apartmentId: validated.apartmentId,
         trackingNumber: validated.trackingNumber,
+        orderNumber: validated.orderNumber || null,
         qrCodeUnique,
         sizeType: validated.sizeType,
         arrivalDate: new Date(validated.arrivalDate),

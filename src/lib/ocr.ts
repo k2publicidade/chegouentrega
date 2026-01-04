@@ -7,11 +7,20 @@ export interface OCRResult {
 
 export interface VisionResult {
   trackingNumber: string | null;
+  orderNumber: string | null;
   recipientName: string | null;
+  recipientStreet: string | null;
+  recipientStreetNumber: string | null;
+  recipientNeighborhood: string | null;
+  recipientCep: string | null;
+  recipientComplement: string | null;
   apartmentNumber: string | null;
   block: string | null;
   carrier: string | null;
   sizeEstimate: 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE' | null;
+  senderName: string | null;
+  senderAddress: string | null;
+  senderCep: string | null;
 }
 
 /**
@@ -189,6 +198,108 @@ export function estimateSize(text: string): 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTR
 }
 
 /**
+ * Extract CEP (Brazilian postal code) from OCR text
+ * Handles formats: 12345-678 or 12345678
+ */
+export function extractCEP(text: string): string | null {
+  const patterns = [
+    /\b\d{5}-\d{3}\b/g,  // 12345-678
+    /\b\d{5}\d{3}\b/g,   // 12345678
+    /(?:CEP|cep)[:\s]*(\d{5}-?\d{3})/i,
+  ];
+
+  for (const pattern of patterns) {
+    const matches = text.match(pattern);
+    if (matches && matches.length > 0) {
+      const cep = matches[0].replace(/\D/g, '');
+      if (cep.length === 8) {
+        return `${cep.slice(0, 5)}-${cep.slice(5)}`;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Extract street address from OCR text
+ */
+export function extractStreetAddress(text: string): {
+  street: string | null;
+  number: string | null;
+  neighborhood: string | null;
+  complement: string | null;
+} {
+  // Common patterns for Brazilian addresses
+  const streetPattern = /(?:Rua|Av|Avenida|R\.|Av\.)\s+([A-Za-zÀ-ú\s]+?)(?:,|\s+n[°º]?\s*(\d+[A-Za-z]?))/i;
+  const neighborhoodPattern = /(?:Bairro|B\.|Setor)[:\s]+([A-Za-zÀ-ú\s]+?)(?:\n|,|$)/i;
+  const complementPattern = /(?:Complemento|Compl\.|Apto|Apt|Bloco|Torre|Sala)[:\s]+([A-Za-z0-9\s\-]+?)(?:\n|,|$)/i;
+
+  const streetMatch = text.match(streetPattern);
+  const neighborhoodMatch = text.match(neighborhoodPattern);
+  const complementMatch = text.match(complementPattern);
+
+  return {
+    street: streetMatch?.[1]?.trim() || null,
+    number: streetMatch?.[2]?.trim() || null,
+    neighborhood: neighborhoodMatch?.[1]?.trim() || null,
+    complement: complementMatch?.[1]?.trim() || null,
+  };
+}
+
+/**
+ * Extract order number from OCR text (marketplace order ID, different from tracking)
+ */
+export function extractOrderNumber(text: string): string | null {
+  const patterns = [
+    /(?:Pedido|Order|Nº Pedido|N° Pedido)[:\s#]*(\d{5,15})/i,
+    /(?:^|\s)#(\d{5,15})\b/,
+    /\bORDER[:\s#]*([A-Z0-9\-]{5,20})\b/i,
+    /\bPEDIDO[:\s#]*([A-Z0-9\-]{5,15})\b/i,
+  ];
+
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match && match[1]) {
+      return match[1].trim();
+    }
+  }
+  return null;
+}
+
+/**
+ * Extract sender information from OCR text
+ */
+export function extractSenderInfo(text: string): {
+  senderName: string | null;
+  senderAddress: string | null;
+  senderCep: string | null;
+} {
+  const senderNamePattern = /(?:Remetente|Sender|De|From)[:\s]+([A-Za-zÀ-ú\s]{3,50})(?:\n|,|$)/i;
+  // For sender address, look after "Remetente" section
+  const senderSectionMatch = text.match(/(?:Remetente|Sender|De|From)[:\s\n]+([\s\S]{0,200}?)(?:Destinatário|Recipient|CEP|$)/i);
+
+  const senderNameMatch = text.match(senderNamePattern);
+  const senderName = senderNameMatch?.[1]?.trim() || null;
+  const senderSection = senderSectionMatch?.[1] || '';
+
+  // Extract CEP from sender section
+  const senderCep = senderSection ? extractCEP(senderSection) : null;
+
+  // Clean up sender address (remove name and CEP)
+  let senderAddress = senderSection
+    .replace(senderName || '', '')
+    .replace(senderCep || '', '')
+    .replace(/[,:\n]+/g, ' ')
+    .trim();
+
+  return {
+    senderName,
+    senderAddress: senderAddress ? senderAddress.substring(0, 150) : null,
+    senderCep,
+  };
+}
+
+/**
  * Extract structured information from an image using OpenRouter (Gemini 2.0 Flash)
  */
 export async function extractDataWithVision(imageBase64: string): Promise<VisionResult> {
@@ -202,22 +313,49 @@ export async function extractDataWithVision(imageBase64: string): Promise<Vision
 
   const prompt = `Você é um especialista em logística brasileira. Analise a imagem da etiqueta de transporte fornecida e extraia as informações estruturadas.
 
-Procure por:
-1. Número de rastreamento (Ex: BR123456789BR, 1234567890123, etc)
-2. Nome do destinatário (Morador)
-3. Número do apartamento (Apto, Unidade, etc)
-4. Bloco ou Torre (Se houver)
-5. Transportadora (Correios, Loggi, Mercado Livre, etc)
-6. Estimativa de tamanho (SMALL, MEDIUM, LARGE, EXTRA_LARGE)
+IMPORTANTE: Diferencie entre NÚMERO DE PEDIDO e CÓDIGO DE RASTREAMENTO:
+- Número de Pedido: Código do marketplace (ex: #12345, Pedido: 987654)
+- Código de Rastreamento: Código dos Correios/transportadora (ex: BR123456789BR)
+
+DESTINATÁRIO (Recipient):
+1. Nome completo do destinatário
+2. Endereço completo:
+   - Rua/Avenida
+   - Número
+   - Bairro
+   - CEP (formato: 12345-678 ou 12345678)
+   - Complemento (apartamento, bloco, torre - se estiver no endereço)
+3. Número do apartamento específico (extrair do complemento ou campo separado)
+4. Bloco ou Torre (se houver)
+
+ENCOMENDA (Package):
+5. Número de Pedido do marketplace (diferente do rastreamento)
+6. Código de rastreamento dos Correios/transportadora
+7. Transportadora (Correios, Loggi, Mercado Livre, etc)
+8. Estimativa de tamanho (SMALL, MEDIUM, LARGE, EXTRA_LARGE)
+
+REMETENTE (Sender):
+9. Nome do remetente
+10. Endereço do remetente (rua, número, bairro, cidade, estado)
+11. CEP do remetente
 
 Retorne APENAS um objeto JSON válido no seguinte formato:
 {
   "trackingNumber": "string ou null",
+  "orderNumber": "string ou null",
   "recipientName": "string ou null",
+  "recipientStreet": "string ou null",
+  "recipientStreetNumber": "string ou null",
+  "recipientNeighborhood": "string ou null",
+  "recipientCep": "string ou null",
+  "recipientComplement": "string ou null",
   "apartmentNumber": "string ou null",
   "block": "string ou null",
   "carrier": "string ou null",
-  "sizeEstimate": "SMALL" | "MEDIUM" | "LARGE" | "EXTRA_LARGE" | null
+  "sizeEstimate": "SMALL" | "MEDIUM" | "LARGE" | "EXTRA_LARGE" | null,
+  "senderName": "string ou null",
+  "senderAddress": "string ou null",
+  "senderCep": "string ou null"
 }`;
 
   try {

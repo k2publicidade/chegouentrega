@@ -23,6 +23,7 @@ import { DashboardEntrance, DashboardEntranceItem } from '@/components/shared/Da
 type Delivery = {
     id: string;
     trackingNumber: string;
+    orderNumber: string | null;
     status: 'PENDING' | 'DELIVERED' | 'PICKED_UP';
     sizeType: string;
     arrivalDate: string;

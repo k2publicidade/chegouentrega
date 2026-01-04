@@ -11,6 +11,7 @@ interface DeliveryCardProps {
     delivery: {
         id: string;
         trackingNumber: string;
+        orderNumber: string | null;
         status: 'PENDING' | 'DELIVERED' | 'PICKED_UP';
         sizeType: string;
         arrivalDate: string;
@@ -121,9 +122,16 @@ export function DeliveryCard({ delivery }: DeliveryCardProps) {
                                     <div className="p-2.5 bg-primary/10 rounded-xl">
                                         <Package className="h-5 w-5 text-primary" />
                                     </div>
-                                    <h3 className="text-xl font-bold text-gray-900 tracking-tight">
-                                        {delivery.trackingNumber}
-                                    </h3>
+                                    <div>
+                                        <h3 className="text-xl font-bold text-gray-900 tracking-tight">
+                                            {delivery.trackingNumber}
+                                        </h3>
+                                        {delivery.orderNumber && (
+                                            <p className="text-sm text-gray-500 font-medium">
+                                                Pedido: {delivery.orderNumber}
+                                            </p>
+                                        )}
+                                    </div>
                                 </div>
                                 <StatusBadge status={delivery.status} />
                             </div>
@@ -141,8 +149,19 @@ export function DeliveryCard({ delivery }: DeliveryCardProps) {
                         </div>
 
                         {delivery.notes && (
-                            <div className="p-4 bg-gray-50/80 rounded-2xl text-sm text-gray-600 border border-gray-100 leading-relaxed italic">
-                                "{delivery.notes}"
+                            <div className="p-4 bg-gray-50/80 rounded-2xl text-sm border border-gray-100 leading-relaxed">
+                                {delivery.notes.includes('Remetente:') ? (
+                                    <>
+                                        <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+                                            Informações da Entrega
+                                        </p>
+                                        <div className="text-gray-700 whitespace-pre-line font-medium">
+                                            {delivery.notes}
+                                        </div>
+                                    </>
+                                ) : (
+                                    <p className="text-gray-600 italic">"{delivery.notes}"</p>
+                                )}
                             </div>
                         )}
 

@@ -24,11 +24,18 @@ import type { Apartment, SizeType } from '@prisma/client';
 
 interface ScanResult {
   trackingNumber: string | null;
+  orderNumber: string | null;
   recipientName: string | null;
+  recipientStreet: string | null;
+  recipientStreetNumber: string | null;
+  recipientNeighborhood: string | null;
+  recipientCep: string | null;
+  recipientComplement: string | null;
   apartmentNumber: string | null;
   block: string | null;
   carrier: string | null;
   sizeEstimate: 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE' | null;
+  senderInfo: string | null;
   matchedApartmentId: string | null;
   matchedApartmentLabel: string | null;
   confidence: number;
@@ -74,17 +81,29 @@ export function DeliveryForm({ apartments }: DeliveryFormProps) {
     if (scanResult.trackingNumber) {
       setValue('trackingNumber', scanResult.trackingNumber);
     }
+    if (scanResult.orderNumber) {
+      setValue('orderNumber', scanResult.orderNumber);
+    }
     if (scanResult.matchedApartmentId) {
       setValue('apartmentId', scanResult.matchedApartmentId);
     }
     if (scanResult.sizeEstimate) {
       setValue('sizeType', scanResult.sizeEstimate);
     }
+
+    // Add carrier and sender info to notes if present
+    const noteParts: string[] = [];
     if (scanResult.carrier) {
-      // Add carrier to notes if present
+      noteParts.push(`Transportadora: ${scanResult.carrier}`);
+    }
+    if (scanResult.senderInfo) {
+      noteParts.push(scanResult.senderInfo);
+    }
+
+    if (noteParts.length > 0) {
       const currentNotes = getValues('notes') || '';
-      const carrierNote = `Transportadora: ${scanResult.carrier}`;
-      setValue('notes', currentNotes ? `${currentNotes}\n${carrierNote}` : carrierNote);
+      const newNotes = noteParts.join('\n');
+      setValue('notes', currentNotes ? `${currentNotes}\n\n${newNotes}` : newNotes);
     }
 
     // Set today's date if not already set
@@ -215,6 +234,23 @@ export function DeliveryForm({ apartments }: DeliveryFormProps) {
                 error={!!errors.trackingNumber}
                 disabled={isLoading}
               />
+            </FormField>
+
+            <FormField
+              label="Número do Pedido"
+              error={errors.orderNumber?.message}
+              htmlFor="orderNumber"
+            >
+              <Input
+                id="orderNumber"
+                placeholder="#12345 ou 987654"
+                {...register('orderNumber')}
+                error={!!errors.orderNumber}
+                disabled={isLoading}
+              />
+              <p className="text-xs text-muted-foreground mt-1.5">
+                Diferente do código de rastreamento - ex: Pedido #12345
+              </p>
             </FormField>
 
             <FormField

@@ -196,6 +196,92 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
               />
             </FormField>
 
+            {/* Address Section */}
+            <div className="space-y-4 pt-4 border-t">
+              <div>
+                <h3 className="text-sm font-bold text-gray-700">Endereço do Apartamento</h3>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Opcional: Preencha para melhorar a precisão do Smart Scan
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField
+                  label="Rua/Avenida"
+                  error={errors.street?.message}
+                  htmlFor="street"
+                  className="md:col-span-2"
+                >
+                  <Input
+                    id="street"
+                    placeholder="Rua das Flores"
+                    {...register('street')}
+                    error={!!errors.street}
+                    disabled={isLoading}
+                  />
+                </FormField>
+
+                <FormField
+                  label="Número"
+                  error={errors.streetNumber?.message}
+                  htmlFor="streetNumber"
+                >
+                  <Input
+                    id="streetNumber"
+                    placeholder="123"
+                    {...register('streetNumber')}
+                    error={!!errors.streetNumber}
+                    disabled={isLoading}
+                  />
+                </FormField>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  label="Bairro"
+                  error={errors.neighborhood?.message}
+                  htmlFor="neighborhood"
+                >
+                  <Input
+                    id="neighborhood"
+                    placeholder="Centro"
+                    {...register('neighborhood')}
+                    error={!!errors.neighborhood}
+                    disabled={isLoading}
+                  />
+                </FormField>
+
+                <FormField
+                  label="CEP"
+                  error={errors.cep?.message}
+                  htmlFor="cep"
+                >
+                  <Input
+                    id="cep"
+                    placeholder="12345-678"
+                    {...register('cep')}
+                    error={!!errors.cep}
+                    disabled={isLoading}
+                    maxLength={9}
+                  />
+                </FormField>
+              </div>
+
+              <FormField
+                label="Complemento"
+                error={errors.complement?.message}
+                htmlFor="complement"
+              >
+                <Input
+                  id="complement"
+                  placeholder="Próximo ao mercado"
+                  {...register('complement')}
+                  error={!!errors.complement}
+                  disabled={isLoading}
+                />
+              </FormField>
+            </div>
+
             <div className="flex gap-4">
               <Button type="submit" disabled={isLoading}>
                 {isLoading ? 'Salvando...' : apartmentId ? 'Atualizar' : 'Cadastrar'}

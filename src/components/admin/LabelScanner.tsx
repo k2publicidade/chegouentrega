@@ -16,11 +16,18 @@ import {
 
 interface ScanResult {
   trackingNumber: string | null;
+  orderNumber: string | null;
   recipientName: string | null;
+  recipientStreet: string | null;
+  recipientStreetNumber: string | null;
+  recipientNeighborhood: string | null;
+  recipientCep: string | null;
+  recipientComplement: string | null;
   apartmentNumber: string | null;
   block: string | null;
   carrier: string | null;
   sizeEstimate: 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE' | null;
+  senderInfo: string | null;
   matchedApartmentId: string | null;
   matchedApartmentLabel: string | null;
   confidence: number;

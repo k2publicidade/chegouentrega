@@ -7,6 +7,7 @@ import { z } from 'zod';
 export const deliverySchema = z.object({
   apartmentId: z.string().min(1, 'Apartment is required'),
   trackingNumber: z.string().min(3, 'Tracking number must be at least 3 characters'),
+  orderNumber: z.string().optional(),
   sizeType: z.enum(['SMALL', 'MEDIUM', 'LARGE', 'EXTRA_LARGE'], {
     errorMap: () => ({ message: 'Invalid size type' })
   }),
@@ -21,12 +22,28 @@ export type DeliveryInput = z.infer<typeof deliverySchema>;
 // Apartment Validation
 // ============================================================================
 
+const CEP_REGEX = /^\d{5}-?\d{3}$/;
+
 export const apartmentSchema = z.object({
   number: z.string().min(1, 'Apartment number is required'),
   block: z.string().optional(),
   residentName: z.string().min(2, 'Resident name must be at least 2 characters').optional(),
   residentEmail: z.string().email('Invalid email address').optional().or(z.literal('')),
   residentPhone: z.string().regex(/^[\d\s\-\(\)\+]+$/, 'Invalid phone number').optional().or(z.literal('')),
+
+  // Address fields for Smart Scan
+  street: z.string().optional(),
+  streetNumber: z.string().optional(),
+  neighborhood: z.string().optional(),
+  cep: z.string()
+    .regex(CEP_REGEX, 'CEP inválido. Formato: 12345-678 ou 12345678')
+    .transform((val) => {
+      const digits = val.replace(/\D/g, '');
+      return `${digits.slice(0, 5)}-${digits.slice(5)}`;
+    })
+    .optional()
+    .or(z.literal('')),
+  complement: z.string().optional(),
 });
 
 export type ApartmentInput = z.infer<typeof apartmentSchema>;
