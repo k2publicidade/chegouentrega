@@ -12,7 +12,8 @@ import {
   ChevronRight,
   Menu,
   X,
-  Bell
+  Bell,
+  Settings
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ const navItems = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { name: "Entregas", href: "/admin/deliveries", icon: Package },
   { name: "Apartamentos", href: "/admin/apartments", icon: Building2 },
+  { name: "Configurações", href: "/admin/settings", icon: Settings },
 ];
 
 interface AdminNavProps {

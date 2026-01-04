@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import AdminNav from '@/components/admin/AdminNav';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { Toaster } from '@/components/ui/toaster';
 
 export default async function AdminDashboardLayout({
   children,
@@ -46,6 +47,7 @@ export default async function AdminDashboardLayout({
           {children}
         </div>
       </main>
+      <Toaster />
     </div>
   );
 }
