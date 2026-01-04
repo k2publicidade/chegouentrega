@@ -224,40 +224,53 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-4">
-            {/* Access Code Display */}
-            <div className="grid gap-3">
-              <div className="flex items-center justify-center p-8 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border-2 border-blue-200 shadow-inner">
-                <span className="text-5xl font-mono font-bold tracking-[0.5em] text-primary">
+          <div className="space-y-6 py-4">
+            {/* Access Code Display - Premium Ticket Style */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-blue-500/20 blur-xl rounded-full opacity-50 group-hover:opacity-75 transition-opacity" />
+              <div className="relative flex flex-col items-center justify-center p-6 md:p-8 bg-white border border-blue-100 rounded-2xl shadow-uplift overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 via-indigo-500 to-blue-400" />
+
+                <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Código de Acesso</p>
+                <span className="text-4xl md:text-6xl font-black font-mono tracking-[0.2em] md:tracking-[0.3em] text-slate-900 leading-tight text-center w-full break-all">
                   {accessCode}
                 </span>
-              </div>
-              <p className="text-sm text-muted-foreground text-center font-medium">
-                Código de Acesso (6 dígitos)
-              </p>
-            </div>
 
-            {/* Info Box */}
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-2">
-              <div className="flex items-start gap-2">
-                <span className="text-lg">📧</span>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-green-900">Email Enviado Automaticamente</p>
-                  <p className="text-xs text-green-700 mt-1">
-                    O morador receberá um email com o código de acesso e instruções para fazer login no portal.
-                  </p>
+                <div className="mt-4 flex items-center gap-2 text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                  </span>
+                  Ativo e Pronto para Uso
                 </div>
               </div>
             </div>
 
-            {/* Instructions */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-2">
-              <p className="text-sm font-semibold text-blue-900">Como funciona:</p>
-              <ul className="text-xs text-blue-700 space-y-1 ml-4 list-disc">
-                <li>O morador usa seu email + código de acesso para fazer login</li>
-                <li>Quando uma entrega chegar, ele receberá notificação por email</li>
-                <li>Ele pode escanear o QR Code da encomenda para liberar a retirada</li>
-              </ul>
+            {/* Info Grid - Stacked on Mobile */}
+            <div className="grid gap-3">
+              <div className="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-4 flex gap-4 items-start">
+                <div className="h-10 w-10 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0">
+                  <span className="text-xl">📧</span>
+                </div>
+                <div>
+                  <p className="text-sm font-black text-emerald-900">Convite Enviado</p>
+                  <p className="text-xs font-medium text-emerald-700/80 leading-relaxed mt-1">
+                    O morador recebeu um email com este código e os links para baixar o app ou acessar o portal.
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex gap-4 items-start">
+                <div className="h-10 w-10 bg-slate-100 rounded-xl flex items-center justify-center shrink-0">
+                  <span className="text-xl">💡</span>
+                </div>
+                <div>
+                  <p className="text-sm font-black text-slate-900">Próximos Passos</p>
+                  <p className="text-xs font-medium text-slate-500 leading-relaxed mt-1">
+                    Assim que o morador fizer o primeiro login, ele poderá visualizar entregas e liberar a portaria via QR Code.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 

@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## General Rules
+
+- **Always update GitHub**: After completing a task or a significant set of changes, always push the changes to the remote repository. This ensures the project is always backed up and up-to-date.
+
 ## Project Overview
 
 CondomTrack is a Next.js 14 application for managing package deliveries in condominiums (apartment buildings). It features a multi-tenant architecture where each condominium is isolated, with separate admin and resident portals. The system uses QR codes for package tracking and confirmation.
