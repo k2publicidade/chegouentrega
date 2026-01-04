@@ -43,7 +43,8 @@ export async function middleware(request: NextRequest) {
   const isPasswordRecoveryPage =
     path === "/admin/forgot-password" ||
     path === "/admin/reset-password" ||
-    path === "/admin/complete-registration";
+    path === "/admin/complete-registration" ||
+    path === "/resident/forgot-code";
   const isPublicPage = path === "/" || isLoginPage || isRegisterPage || isPasswordRecoveryPage;
 
   // Protected admin routes (excluding login/register/password recovery)
@@ -53,11 +54,12 @@ export async function middleware(request: NextRequest) {
     !path.includes("/register") &&
     !isPasswordRecoveryPage;
 
-  // Protected resident routes (excluding login and register)
+  // Protected resident routes (excluding login, register, and forgot-code)
   const isProtectedResidentRoute =
     path.startsWith("/resident") &&
     !path.includes("/login") &&
-    !path.includes("/register");
+    !path.includes("/register") &&
+    !path.includes("/forgot-code");
 
   // 1. Redirect unauthenticated users trying to access protected routes
   if (isProtectedAdminRoute && !user) {

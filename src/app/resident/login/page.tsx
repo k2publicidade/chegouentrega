@@ -4,8 +4,31 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Package, ArrowRight, KeyRound } from 'lucide-react';
+import { Package, ArrowRight, KeyRound, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
+
+// Mensagens de erro mais amigáveis
+const getErrorMessage = (error: string): { message: string; tip?: string } => {
+  if (error.includes('inválido') || error.includes('invalido')) {
+    return {
+      message: 'Codigo nao encontrado',
+      tip: 'Verifique se digitou corretamente ou solicite um novo codigo.'
+    };
+  }
+  if (error.includes('6 dígitos') || error.includes('6 digitos')) {
+    return {
+      message: 'Codigo incompleto',
+      tip: 'Digite todos os 6 digitos do seu codigo de acesso.'
+    };
+  }
+  if (error.includes('conexão') || error.includes('conexao')) {
+    return {
+      message: 'Erro de conexao',
+      tip: 'Verifique sua internet e tente novamente.'
+    };
+  }
+  return { message: error };
+};
 
 export default function ResidentLoginPage() {
   const router = useRouter();
@@ -150,12 +173,20 @@ export default function ResidentLoginPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-6">
-              {error && (
-                <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg border border-destructive/20 animate-slide-down flex items-start justify-center gap-2 text-left">
-                  <span className="text-base mt-0.5">⚠️</span>
-                  <span className="font-medium">{error}</span>
-                </div>
-              )}
+              {error && (() => {
+                const { message, tip } = getErrorMessage(error);
+                return (
+                  <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg border border-destructive/20 animate-slide-down">
+                    <div className="flex items-start gap-2">
+                      <span className="text-base mt-0.5">❌</span>
+                      <div>
+                        <span className="font-medium">{message}</span>
+                        {tip && <p className="text-xs mt-1 opacity-80">{tip}</p>}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Code Input Grid */}
               <div className="flex justify-center gap-2" onPaste={handlePaste}>
@@ -183,9 +214,18 @@ export default function ResidentLoginPage() {
                 ))}
               </div>
 
-              <p className="text-center text-xs text-muted-foreground">
-                O código foi enviado para o seu email quando seu apartamento foi cadastrado
-              </p>
+              {/* Indicador de progresso */}
+              <div className="text-center">
+                <p className="text-xs text-muted-foreground">
+                  {code.filter(d => d).length === 0 && 'Digite seu codigo de 6 digitos'}
+                  {code.filter(d => d).length > 0 && code.filter(d => d).length < 6 && (
+                    <>✓ {code.filter(d => d).length} digitos digitados · Faltam {6 - code.filter(d => d).length}</>
+                  )}
+                  {code.filter(d => d).length === 6 && (
+                    <span className="text-primary font-medium">✓ Codigo completo! Clique em Acessar</span>
+                  )}
+                </p>
+              </div>
 
               <Button
                 type="button"
@@ -233,16 +273,30 @@ export default function ResidentLoginPage() {
           </CardContent>
         </Card>
 
-        {/* Help Text */}
-        <div className="text-center space-y-2 animate-fade-in">
-          <p className="text-sm text-muted-foreground">
-            Não tem um código de acesso?
-          </p>
-          <p className="text-xs text-muted-foreground max-w-xs mx-auto">
-            Peça ao síndico ou administrador do seu condomínio para cadastrar seu apartamento.
-            Você receberá o código por email.
-          </p>
-        </div>
+        {/* Help Text com Link para Recuperacao */}
+        <Card className="border-border/30 bg-blue-50/50 animate-fade-in">
+          <CardContent className="p-4">
+            <div className="flex items-start gap-3">
+              <HelpCircle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+              <div className="text-sm">
+                <p className="font-medium text-blue-900 mb-1">Primeira vez aqui?</p>
+                <p className="text-blue-700 text-xs mb-3">
+                  O codigo foi enviado para seu email quando o sindico cadastrou seu apartamento. Verifique a caixa de spam!
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <Link href="/resident/forgot-code">
+                    <Button variant="outline" size="sm" className="w-full sm:w-auto text-xs">
+                      Esqueci meu codigo
+                    </Button>
+                  </Link>
+                  <p className="text-xs text-blue-600 self-center">
+                    ou fale com a administracao
+                  </p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Footer */}
         <p className="text-center text-xs text-muted-foreground">
