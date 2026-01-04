@@ -151,6 +151,7 @@ export async function POST(request: NextRequest) {
       };
 
       // Run Vision and OCR in parallel (race strategy - first success wins)
+      console.log('[Scan] Running Vision and OCR in parallel with race strategy');
       const parallelResult = await processImageParallel(visionProcessor, ocrProcessor);
 
       if (parallelResult.success && parallelResult.winner) {
@@ -162,7 +163,83 @@ export async function POST(request: NextRequest) {
           `[Scan] Parallel processing complete: ${parallelResult.winner.source.toUpperCase()} won in ${parallelResult.totalDuration.toFixed(0)}ms`
         );
       } else {
-        throw new Error('Both Vision and OCR processing failed');
+        // Both failed - try OCR as last resort without retries
+        console.warn('[Scan] Parallel processing failed - attempting basic OCR fallback');
+
+        try {
+          const ocrResult = await extractTextFromImage(imageBase64);
+          const rawText = ocrResult.text;
+          const addressParts = extractStreetAddress(rawText);
+          const senderInfo = extractSenderInfo(rawText);
+
+          extraction = {
+            trackingNumber: extractTrackingNumber(rawText),
+            orderNumber: extractOrderNumber(rawText),
+            recipientName: extractRecipientName(rawText),
+            recipientStreet: addressParts.street,
+            recipientStreetNumber: addressParts.number,
+            recipientNeighborhood: addressParts.neighborhood,
+            recipientCep: extractCEP(rawText),
+            recipientComplement: addressParts.complement,
+            apartmentNumber: extractApartmentNumber(rawText),
+            block: extractBlock(rawText),
+            carrier: detectCarrier(rawText),
+            sizeEstimate: estimateSize(rawText),
+            senderName: senderInfo.senderName,
+            senderAddress: senderInfo.senderAddress,
+            senderCep: senderInfo.senderCep,
+            matchedApartmentId: null,
+            matchedApartmentLabel: null,
+            confidence: 60, // Lower confidence for fallback
+            rawText,
+          };
+
+          processingConfidence = 60;
+          rawTextForLog = rawText;
+
+          console.log(
+            `[Scan] OCR fallback succeeded with 60% confidence after Vision+OCR parallel failed`
+          );
+        } catch (fallbackError: any) {
+          console.error('[Scan] Even basic OCR fallback failed:', fallbackError);
+
+          // Last resort: return empty result with error in notes
+          console.warn('[Scan] All processing methods failed - returning minimal result');
+
+          extraction = {
+            trackingNumber: null,
+            orderNumber: null,
+            recipientName: null,
+            recipientStreet: null,
+            recipientStreetNumber: null,
+            recipientNeighborhood: null,
+            recipientCep: null,
+            recipientComplement: null,
+            apartmentNumber: null,
+            block: null,
+            carrier: null,
+            sizeEstimate: null,
+            senderName: null,
+            senderAddress: null,
+            senderCep: null,
+            matchedApartmentId: null,
+            matchedApartmentLabel: null,
+            confidence: 0,
+            rawText: `ERRO: ${fallbackError.message || 'Falha em todos os processadores'}`,
+          };
+
+          processingConfidence = 0;
+          rawTextForLog = extraction.rawText || '';
+
+          console.error(
+            '[Scan] Processing completely failed - Vision error:',
+            parallelResult.vision?.error?.message
+          );
+          console.error(
+            '[Scan] Processing completely failed - OCR error:',
+            parallelResult.ocr?.error?.message
+          );
+        }
       }
     } catch (error: any) {
       console.error('[Scan] Parallel processing error:', error);
