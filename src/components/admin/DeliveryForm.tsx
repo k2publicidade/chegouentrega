@@ -155,12 +155,11 @@ export function DeliveryForm({ apartments }: DeliveryFormProps) {
           <Button
             type="button"
             onClick={() => setShowScanner(true)}
-            variant="outline"
-            className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200 hover:border-blue-400 hover:from-blue-100 hover:to-indigo-100 text-blue-700"
+            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 font-semibold px-6"
           >
-            <Camera className="h-4 w-4 mr-2" />
-            <Sparkles className="h-3 w-3 mr-1" />
-            Smart Scan
+            <Camera className="h-5 w-5 mr-2" />
+            <Sparkles className="h-4 w-4 mr-1.5" />
+            Preencher com IA
           </Button>
         </div>
       </CardHeader>

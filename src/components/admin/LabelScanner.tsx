@@ -284,25 +284,18 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
             )}
 
             {!showCamera && !previewImage && !isScanning && (
-              <div className="grid grid-cols-2 gap-4">
-                <button
-                  onClick={startCamera}
-                  className="aspect-square bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-dashed border-blue-200 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-blue-400 hover:bg-blue-50 transition-all group"
-                >
-                  <div className="p-4 bg-blue-100 rounded-2xl group-hover:bg-blue-200 transition-colors">
-                    <Camera className="h-8 w-8 text-blue-600" />
-                  </div>
-                  <span className="font-bold text-blue-900">Usar Camera</span>
-                </button>
-
+              <div className="flex flex-col items-center">
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="aspect-square bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-dashed border-purple-200 rounded-2xl flex flex-col items-center justify-center gap-3 hover:border-purple-400 hover:bg-purple-50 transition-all group"
+                  className="w-full py-8 bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-dashed border-blue-300 rounded-2xl flex flex-col items-center justify-center gap-4 hover:border-blue-500 hover:from-blue-100 hover:to-indigo-100 transition-all group cursor-pointer"
                 >
-                  <div className="p-4 bg-purple-100 rounded-2xl group-hover:bg-purple-200 transition-colors">
-                    <Upload className="h-8 w-8 text-purple-600" />
+                  <div className="p-5 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl shadow-lg shadow-blue-500/30 group-hover:shadow-blue-500/50 transition-all">
+                    <Camera className="h-10 w-10 text-white" />
                   </div>
-                  <span className="font-bold text-purple-900">Enviar Foto</span>
+                  <div className="text-center">
+                    <span className="block font-bold text-lg text-gray-900">Tirar Foto da Etiqueta</span>
+                    <span className="block text-sm text-gray-500 mt-1">Toque para abrir a camera</span>
+                  </div>
                 </button>
               </div>
             )}
