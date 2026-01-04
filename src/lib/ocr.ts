@@ -317,35 +317,31 @@ export async function extractDataWithVision(imageBase64: string): Promise<Vision
   console.log('[Vision] Iniciando extração com Gemini 2.0 Flash via OpenRouter...');
 
   // FASE 1: Optimized prompt (reduced from 360+ lines to ~80 lines for faster processing)
-  const prompt = `Você é especialista em logística brasileira. Extraia dados da etiqueta de transporte.
+  // FASE 1: Optimized prompt for address and order details
+  const prompt = `Analise esta etiqueta de entrega e extraia os dados em JSON. Se um campo não estiver visível, use null.
 
-KEY DISTINCTION:
-- Número de Pedido: Marketplace ID (#12345, Pedido 987654)
-- Código de Rastreamento: Correios/transportadora (BR123456789BR)
+EXTRAÇÃO PRIORITÁRIA:
+1. Endereço Completo (recipientStreet, recipientStreetNumber, recipientNeighborhood, recipientCep): Essencial para identificar o apartamento.
+2. Número do Pedido (orderNumber): Procure por "Pedido:", "Order #", "#12345".
+3. Rastreio (trackingNumber): Código de barras ou texto (BR123..., números longos).
 
-DESTINATÁRIO: recipientName, recipientStreet, recipientStreetNumber, recipientNeighborhood, recipientCep (12345-678), recipientComplement, apartmentNumber, block
-
-ENCOMENDA: orderNumber, trackingNumber, carrier (Correios/Loggi/etc), sizeEstimate (SMALL/MEDIUM/LARGE/EXTRA_LARGE)
-
-REMETENTE: senderName, senderAddress (rua, número, bairro), senderCep
-
-Retorne JSON:
+ESQUEMA JSON:
 {
-  "trackingNumber": null,
-  "orderNumber": null,
-  "recipientName": null,
-  "recipientStreet": null,
-  "recipientStreetNumber": null,
-  "recipientNeighborhood": null,
-  "recipientCep": null,
-  "recipientComplement": null,
-  "apartmentNumber": null,
-  "block": null,
-  "carrier": null,
-  "sizeEstimate": null,
-  "senderName": null,
-  "senderAddress": null,
-  "senderCep": null
+  "trackingNumber": string | null,
+  "orderNumber": string | null,
+  "recipientName": string | null,
+  "recipientStreet": string | null,
+  "recipientStreetNumber": string | null,
+  "recipientNeighborhood": string | null,
+  "recipientCep": string | null,
+  "recipientComplement": string | null,
+  "apartmentNumber": string | null,
+  "block": string | null,
+  "carrier": string | null,
+  "sizeEstimate": "SMALL" | "MEDIUM" | "LARGE" | "EXTRA_LARGE" | null,
+  "senderName": string | null,
+  "senderAddress": string | null,
+  "senderCep": string | null
 }`;
 
   try {

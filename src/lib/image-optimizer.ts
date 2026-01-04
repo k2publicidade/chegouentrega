@@ -10,9 +10,9 @@ export interface CompressionTier {
 }
 
 export const COMPRESSION_TIERS = {
-  STANDARD: { maxWidth: 800, quality: 0.6, name: 'standard' as const },
-  ULTRA_LIGHT: { maxWidth: 400, quality: 0.5, name: 'ultra-light' as const },
-  FALLBACK: { maxWidth: 600, quality: 0.55, name: 'fallback' as const },
+  STANDARD: { maxWidth: 1600, quality: 0.7, name: 'standard' as const },
+  ULTRA_LIGHT: { maxWidth: 800, quality: 0.6, name: 'ultra-light' as const },
+  FALLBACK: { maxWidth: 1200, quality: 0.65, name: 'fallback' as const },
 } as const;
 
 export interface CompressionMetrics {
