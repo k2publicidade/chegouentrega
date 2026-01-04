@@ -13,6 +13,7 @@ import {
   AlertCircle,
   CheckCircle2,
 } from 'lucide-react';
+import { compressImage, COMPRESSION_TIERS } from '@/lib/image-optimizer';
 
 interface ScanResult {
   trackingNumber: string | null;
@@ -44,54 +45,68 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
   const [error, setError] = useState<string | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [showCamera, setShowCamera] = useState(false);
+  const [processingStep, setProcessingStep] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  const resizeImage = (base64: string, maxWidth: number = 1200): Promise<string> => {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.src = base64;
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let width = img.width;
-        let height = img.height;
+  const optimizeImage = async (base64: string): Promise<string> => {
+    try {
+      const { compressed } = await compressImage(base64, COMPRESSION_TIERS.STANDARD);
+      return compressed;
+    } catch (error) {
+      console.error('Image optimization failed, using fallback:', error);
+      // Fallback to basic compression if optimization fails
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.src = base64;
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
 
-        if (width > maxWidth) {
-          height *= maxWidth / width;
-          width = maxWidth;
-        }
+          if (width > 600) {
+            height *= 600 / width;
+            width = 600;
+          }
 
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
-      };
-    });
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx?.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.55));
+        };
+      });
+    }
   };
 
   const processImage = async (imageBase64: string) => {
     setIsScanning(true);
     setError(null);
+    setProcessingStep('Otimizando imagem...');
 
     try {
-      // Resize before sending to avoid large payload errors
-      const resizedBase64 = await resizeImage(imageBase64);
+      // Optimize image using multi-tier compression (FASE 1: Quick Win)
+      setProcessingStep('Comprimindo imagem para melhor desempenho...');
+      const optimizedBase64 = await optimizeImage(imageBase64);
 
-      // Set up timeout
+      setProcessingStep('Enviando para análise com IA e OCR...');
+
+      // Set up timeout: increased from 45s to 90s for more reliable processing (FASE 1)
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 45000); // 45 seconds timeout
+      const timeoutId = setTimeout(() => controller.abort(), 90000); // 90 seconds timeout
 
       const response = await fetch('/admin/api/deliveries/scan-label', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64: resizedBase64 }),
+        body: JSON.stringify({ imageBase64: optimizedBase64 }),
         signal: controller.signal,
       });
 
       clearTimeout(timeoutId);
+
+      setProcessingStep('Processando resultados...');
 
       const result = await response.json();
 
@@ -99,9 +114,11 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
         throw new Error(result.error || 'Erro ao processar etiqueta');
       }
 
+      setProcessingStep('');
       onScanComplete(result.data);
     } catch (err: any) {
       console.error('OCR Process error:', err);
+      setProcessingStep('');
       if (err.name === 'AbortError') {
         setError('O processamento demorou muito. Tente uma imagem mais clara ou insira os dados manualmente.');
       } else {
@@ -219,13 +236,69 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
             )}
 
             {isScanning && (
-              <div className="py-12 text-center space-y-4">
+              <div className="py-12 text-center space-y-6">
                 <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-2xl">
                   <Loader2 className="h-8 w-8 text-blue-600 animate-spin" />
                 </div>
-                <div>
+                <div className="space-y-3">
                   <p className="font-bold text-gray-900">Processando imagem...</p>
-                  <p className="text-sm text-gray-500">Extraindo informacoes da etiqueta</p>
+                  <p className="text-sm text-gray-500">
+                    {processingStep || 'Extraindo informações da etiqueta'}
+                  </p>
+                  {/* FASE 3: Progress indicators for each step */}
+                  <div className="flex flex-col gap-2 mt-4 text-xs text-gray-600">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-green-500" />
+                      <span>Imagem recebida</span>
+                    </div>
+                    <div
+                      className={`flex items-center gap-2 ${
+                        processingStep.includes('Comprimindo')
+                          ? 'text-blue-600 font-medium'
+                          : processingStep.includes('Enviando') ||
+                              processingStep.includes('Processando')
+                            ? 'text-green-500'
+                            : 'text-gray-400'
+                      }`}
+                    >
+                      <div
+                        className={`w-2 h-2 rounded-full ${
+                          processingStep.includes('Comprimindo') ? 'bg-blue-500' : 'bg-gray-300'
+                        }`}
+                      />
+                      <span>Otimizando imagem</span>
+                    </div>
+                    <div
+                      className={`flex items-center gap-2 ${
+                        processingStep.includes('Enviando')
+                          ? 'text-blue-600 font-medium'
+                          : processingStep.includes('Processando')
+                            ? 'text-green-500'
+                            : 'text-gray-400'
+                      }`}
+                    >
+                      <div
+                        className={`w-2 h-2 rounded-full ${
+                          processingStep.includes('Enviando') ? 'bg-blue-500' : 'bg-gray-300'
+                        }`}
+                      />
+                      <span>Analisando com IA e OCR</span>
+                    </div>
+                    <div
+                      className={`flex items-center gap-2 ${
+                        processingStep.includes('Processando')
+                          ? 'text-blue-600 font-medium'
+                          : 'text-gray-400'
+                      }`}
+                    >
+                      <div
+                        className={`w-2 h-2 rounded-full ${
+                          processingStep.includes('Processando') ? 'bg-blue-500' : 'bg-gray-300'
+                        }`}
+                      />
+                      <span>Finalizando...</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

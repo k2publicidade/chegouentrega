@@ -16,6 +16,9 @@ import {
   extractDataWithVision,
   type VisionResult,
 } from '@/lib/ocr';
+import { processImageParallel, mergeResults, calculateConfidenceScore } from '@/lib/parallel-processor';
+import { withVisionRetry, withOCRRetry } from '@/lib/retry-strategy';
+import { COMPRESSION_TIERS, compressImage } from '@/lib/image-optimizer';
 
 interface ScanResult {
   trackingNumber: string | null;
@@ -58,39 +61,112 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Use Vision-based extraction (OpenRouter)
+    // FASE 2: Parallel processing with retry strategy
     let extraction: VisionResult;
     let rawTextForLog = '';
+    let processingConfidence = 0;
+
     try {
-      extraction = await extractDataWithVision(imageBase64);
-      rawTextForLog = JSON.stringify(extraction);
-    } catch (visionError) {
-      console.error('Vision extraction failed, falling back to basic OCR:', visionError);
-      // Fallback to basic OCR if Vision fails
-      const ocrResult = await extractTextFromImage(imageBase64);
-      const rawText = ocrResult.text;
-      rawTextForLog = rawText;
+      console.log('[Scan] Starting FASE 2 parallel processing with retry strategy');
 
-      const addressParts = extractStreetAddress(rawText);
-      const senderInfo = extractSenderInfo(rawText);
+      // Set up parallel processors with retry
+      const visionProcessor = async () => {
+        try {
+          const result = await withVisionRetry(async (attempt) => {
+            let imageToUse = imageBase64;
 
-      extraction = {
-        trackingNumber: extractTrackingNumber(rawText),
-        orderNumber: extractOrderNumber(rawText),
-        recipientName: extractRecipientName(rawText),
-        recipientStreet: addressParts.street,
-        recipientStreetNumber: addressParts.number,
-        recipientNeighborhood: addressParts.neighborhood,
-        recipientCep: extractCEP(rawText),
-        recipientComplement: addressParts.complement,
-        apartmentNumber: extractApartmentNumber(rawText),
-        block: extractBlock(rawText),
-        carrier: detectCarrier(rawText),
-        sizeEstimate: estimateSize(rawText),
-        senderName: senderInfo.senderName,
-        senderAddress: senderInfo.senderAddress,
-        senderCep: senderInfo.senderCep,
+            // Retry with different compression tiers
+            if (attempt > 1) {
+              const tier =
+                attempt === 2 ? COMPRESSION_TIERS.FALLBACK : COMPRESSION_TIERS.ULTRA_LIGHT;
+              console.log(`[Scan] Vision retry ${attempt - 1} with ${tier.name} compression`);
+              const { compressed } = await compressImage(imageBase64, tier);
+              imageToUse = compressed;
+            }
+
+            return await extractDataWithVision(imageToUse);
+          });
+
+          if (result.success && result.data) {
+            processingConfidence = calculateConfidenceScore(result.data);
+            console.log(
+              `[Scan] Vision succeeded after ${result.attemptCount} attempts (${result.totalDuration.toFixed(0)}ms, confidence: ${processingConfidence}%)`
+            );
+            return result.data;
+          } else {
+            throw result.error || new Error('Vision processing failed');
+          }
+        } catch (error) {
+          console.warn('[Scan] Vision processing failed completely:', error);
+          throw error;
+        }
       };
+
+      const ocrProcessor = async () => {
+        try {
+          const result = await withOCRRetry(async (attempt) => {
+            console.log(`[Scan] OCR attempt ${attempt}`);
+            const ocrResult = await extractTextFromImage(imageBase64);
+            const rawText = ocrResult.text;
+
+            const addressParts = extractStreetAddress(rawText);
+            const senderInfo = extractSenderInfo(rawText);
+
+            return {
+              trackingNumber: extractTrackingNumber(rawText),
+              orderNumber: extractOrderNumber(rawText),
+              recipientName: extractRecipientName(rawText),
+              recipientStreet: addressParts.street,
+              recipientStreetNumber: addressParts.number,
+              recipientNeighborhood: addressParts.neighborhood,
+              recipientCep: extractCEP(rawText),
+              recipientComplement: addressParts.complement,
+              apartmentNumber: extractApartmentNumber(rawText),
+              block: extractBlock(rawText),
+              carrier: detectCarrier(rawText),
+              sizeEstimate: estimateSize(rawText),
+              senderName: senderInfo.senderName,
+              senderAddress: senderInfo.senderAddress,
+              senderCep: senderInfo.senderCep,
+              matchedApartmentId: null,
+              matchedApartmentLabel: null,
+              confidence: 75,
+              rawText,
+            } as VisionResult;
+          });
+
+          if (result.success && result.data) {
+            const ocrConfidence = calculateConfidenceScore(result.data);
+            console.log(
+              `[Scan] OCR succeeded after ${result.attemptCount} attempt (${result.totalDuration.toFixed(0)}ms, confidence: ${ocrConfidence}%)`
+            );
+            return result.data;
+          } else {
+            throw result.error || new Error('OCR processing failed');
+          }
+        } catch (error) {
+          console.warn('[Scan] OCR processing failed:', error);
+          throw error;
+        }
+      };
+
+      // Run Vision and OCR in parallel (race strategy - first success wins)
+      const parallelResult = await processImageParallel(visionProcessor, ocrProcessor);
+
+      if (parallelResult.success && parallelResult.winner) {
+        extraction = parallelResult.winner.data;
+        processingConfidence = parallelResult.winner.confidence;
+        rawTextForLog = JSON.stringify(extraction);
+
+        console.log(
+          `[Scan] Parallel processing complete: ${parallelResult.winner.source.toUpperCase()} won in ${parallelResult.totalDuration.toFixed(0)}ms`
+        );
+      } else {
+        throw new Error('Both Vision and OCR processing failed');
+      }
+    } catch (error: any) {
+      console.error('[Scan] Parallel processing error:', error);
+      throw error;
     }
 
     let {
@@ -204,7 +280,7 @@ export async function POST(request: NextRequest) {
       senderInfo,
       matchedApartmentId,
       matchedApartmentLabel,
-      confidence: 100, // AI Vision is high confidence
+      confidence: processingConfidence, // Dynamic confidence from parallel processing
       rawText: rawTextForLog,
     };
 
