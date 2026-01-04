@@ -42,7 +42,7 @@ model Administrator {
 }
 
 model Apartment {
-  id            String      @id @default(cuid())
+  id            String         @id @default(cuid())
   condominiumId String
   number        String
   block         String?
@@ -50,16 +50,33 @@ model Apartment {
   residentEmail String?
   residentPhone String?
   accessCode    String?
-  active        Boolean     @default(true)
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  condominium   Condominium @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
+  active        Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  condominium   Condominium    @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
   deliveries    Delivery[]
   residents     Resident[]
+  stats         ResidentStats?
 
   @@unique([condominiumId, number, block])
   @@index([condominiumId, active])
   @@map("apartments")
+}
+
+model ResidentStats {
+  id             String    @id @default(cuid())
+  apartmentId    String    @unique
+  totalPickups   Int       @default(0)
+  fastestPickup  Int?      // tempo em minutos
+  avgPickupTime  Int?      // tempo medio em minutos
+  currentStreak  Int       @default(0)
+  longestStreak  Int       @default(0)
+  lastPickupDate DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  apartment      Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+
+  @@map("resident_stats")
 }
 
 model Resident {

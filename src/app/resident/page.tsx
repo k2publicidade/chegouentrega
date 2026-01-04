@@ -8,10 +8,14 @@ import { Input } from '@/components/ui/input';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { QRScanner } from '@/components/resident/QRScanner';
 import { DeliveryCard } from '@/components/resident/DeliveryCard';
+import { UrgencyBanner } from '@/components/resident/UrgencyBanner';
+import { GamificationCard } from '@/components/resident/GamificationCard';
+import { EmptyState } from '@/components/resident/EmptyState';
+import { CondominiumStats } from '@/components/resident/CondominiumStats';
 import { extractQRCode } from '@/lib/qrcode';
 import {
     ScanLine, Package, LogOut, Home, RefreshCw, CheckCircle,
-    ClipboardPaste, Loader2, X, Clock, MapPin, Truck, AlertCircle
+    ClipboardPaste, Loader2, X, Clock, MapPin, Truck, AlertCircle, History
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DashboardEntrance, DashboardEntranceItem } from '@/components/shared/DashboardEntrance';
@@ -59,6 +63,30 @@ const sizeLabels: Record<string, string> = {
     EXTRA_LARGE: 'Extra Grande',
 };
 
+type ResidentStats = {
+    totalPickups: number;
+    fastestPickup: number | null;
+    fastestPickupFormatted: string;
+    avgPickupTime: number | null;
+    avgPickupTimeFormatted: string;
+    currentStreak: number;
+    longestStreak: number;
+    lastPickupDate: string | null;
+    badge: string;
+    badgeName: string;
+    nextBadge?: {
+        name: string;
+        progress: number;
+        target: number;
+    };
+    condominiumStats: {
+        weeklyDeliveries: number;
+        avgPickupTime: number | null;
+        avgPickupTimeFormatted: string;
+    };
+    comparison: string | null;
+};
+
 export default function ResidentDashboardPage() {
     const router = useRouter();
     const [session, setSession] = useState<SessionData | null>(null);
@@ -79,6 +107,11 @@ export default function ResidentDashboardPage() {
     const [showConfirmation, setShowConfirmation] = useState(false);
     const [deliveryPreview, setDeliveryPreview] = useState<DeliveryPreview | null>(null);
     const [isConfirming, setIsConfirming] = useState(false);
+
+    // Gamification stats state
+    const [stats, setStats] = useState<ResidentStats | null>(null);
+    const [statsLoading, setStatsLoading] = useState(true);
+    const [showHistory, setShowHistory] = useState(false);
 
     useEffect(() => {
         checkSession();
@@ -105,6 +138,7 @@ export default function ResidentDashboardPage() {
 
             setSession(result.data);
             fetchDeliveries();
+            fetchStats();
         } catch (err) {
             router.push('/resident/login');
         }
@@ -130,6 +164,22 @@ export default function ResidentDashboardPage() {
             console.error(err);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchStats = async () => {
+        try {
+            const response = await fetch('/api/resident/stats');
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    setStats(data.data);
+                }
+            }
+        } catch (err) {
+            console.error('Error fetching stats:', err);
+        } finally {
+            setStatsLoading(false);
         }
     };
 
@@ -205,6 +255,7 @@ export default function ResidentDashboardPage() {
             }
 
             fetchDeliveries();
+            fetchStats(); // Refresh stats after pickup
         } catch (err: any) {
             setError(err.message);
             setShowConfirmation(false);
@@ -350,6 +401,25 @@ export default function ResidentDashboardPage() {
                     )}
                 </AnimatePresence>
 
+                {/* Urgency Banner for old deliveries */}
+                <UrgencyBanner
+                    deliveries={deliveries}
+                    onScanClick={() => setShowScanner(true)}
+                />
+
+                {/* Gamification Card */}
+                <GamificationCard
+                    stats={stats ? {
+                        totalPickups: stats.totalPickups,
+                        fastestPickupFormatted: stats.fastestPickupFormatted,
+                        currentStreak: stats.currentStreak,
+                        badge: stats.badge,
+                        badgeName: stats.badgeName,
+                        nextBadge: stats.nextBadge
+                    } : null}
+                    isLoading={statsLoading}
+                />
+
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10">
                     <DashboardEntranceItem className="lg:col-span-8 space-y-8 md:space-y-10">
                         {/* New Deliveries Section */}
@@ -398,17 +468,10 @@ export default function ResidentDashboardPage() {
                             </div>
 
                             {pendingDeliveries.length === 0 ? (
-                                <Card className="border-2 border-dashed border-slate-200 bg-slate-50/50 rounded-[2.5rem] animate-fade-in">
-                                    <CardContent className="p-12 md:p-20 text-center space-y-4">
-                                        <div className="h-20 w-20 bg-white rounded-3xl flex items-center justify-center mx-auto shadow-soft mb-2 rotate-3">
-                                            <Package className="h-10 w-10 text-slate-200" />
-                                        </div>
-                                        <div>
-                                            <p className="text-lg font-black text-slate-900 tracking-tight">Tudo pronto!</p>
-                                            <p className="text-slate-400 font-bold text-sm tracking-wide">Sem novas encomendas no momento.</p>
-                                        </div>
-                                    </CardContent>
-                                </Card>
+                                <EmptyState
+                                    hasHistory={completedDeliveries.length > 0}
+                                    onViewHistory={() => setShowHistory(true)}
+                                />
                             ) : (
                                 <div className="grid grid-cols-1 gap-4 md:gap-6">
                                     {pendingDeliveries.map((delivery) => (
@@ -449,7 +512,17 @@ export default function ResidentDashboardPage() {
                         )}
                     </DashboardEntranceItem>
 
-                    <DashboardEntranceItem className="lg:col-span-4 space-y-8">
+                    <DashboardEntranceItem className="lg:col-span-4 space-y-6">
+                        {/* Condominium Stats */}
+                        <CondominiumStats
+                            stats={stats ? {
+                                weeklyDeliveries: stats.condominiumStats.weeklyDeliveries,
+                                avgPickupTimeFormatted: stats.condominiumStats.avgPickupTimeFormatted,
+                                comparison: stats.comparison
+                            } : null}
+                            isLoading={statsLoading}
+                        />
+
                         {/* Quick Validation Action - App Card Style */}
                         <section className="md:sticky md:top-28 space-y-6">
                             <Card className="border-none bg-slate-900 shadow-uplift rounded-[2.5rem] overflow-hidden">
