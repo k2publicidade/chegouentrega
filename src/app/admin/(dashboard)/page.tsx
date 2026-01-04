@@ -72,7 +72,7 @@ export default async function AdminDashboardPage() {
   return (
     <DashboardEntrance className="space-y-8 md:space-y-10 pb-20 pt-16 lg:pt-0">
       {/* Welcome Header */}
-      <DashboardEntranceItem className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-1">
+      <DashboardEntranceItem className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-6 md:px-1">
         <div className="space-y-1.5">
           <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
             Olá, <span className="text-gradient">Admin</span>

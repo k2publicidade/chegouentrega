@@ -43,7 +43,7 @@ export default async function AdminDashboardLayout({
     <div className="flex h-screen">
       <AdminNav user={administrator} />
       <main className="flex-1 overflow-y-auto bg-background lg:pl-72">
-        <div className="container mx-auto p-6">
+        <div className="container mx-auto p-6 px-6">
           {children}
         </div>
       </main>

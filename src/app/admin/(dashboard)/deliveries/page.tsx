@@ -39,7 +39,7 @@ export default async function DeliveriesPage() {
   return (
     <div className="space-y-8 md:space-y-10 pb-20 pt-16 lg:pt-0 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-1">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-6 md:px-1">
         <div className="space-y-1.5">
           <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
             Entregas

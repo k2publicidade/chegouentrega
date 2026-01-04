@@ -316,7 +316,7 @@ export default function ResidentDashboardPage() {
         <DashboardEntrance className="min-h-screen bg-[#F8FAFC] selection:bg-primary/10">
             {/* Header - Refined Glassmorphism */}
             <DashboardEntranceItem className="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-gray-100/50">
-                <div className="max-w-5xl mx-auto px-4 md:px-6 py-4 md:py-5">
+                <div className="max-w-5xl mx-auto px-6 md:px-6 py-4 md:py-5">
                     <div className="flex justify-between items-center">
                         <div className="flex items-center gap-4">
                             <motion.div
@@ -364,7 +364,7 @@ export default function ResidentDashboardPage() {
                 </div>
             </DashboardEntranceItem>
 
-            <main className="max-w-5xl mx-auto px-4 md:px-6 py-6 md:py-10 space-y-8 pb-32">
+            <main className="max-w-5xl mx-auto px-6 md:px-6 py-6 md:py-10 space-y-8 pb-32">
                 {/* Status Notifications - Stacked for mobile */}
                 <AnimatePresence>
                     {(successMessage || error) && (
@@ -488,7 +488,7 @@ export default function ResidentDashboardPage() {
                                     <div className="h-2 w-2 rounded-full bg-slate-300" />
                                     Histórico
                                 </h3>
-                                <div className="flex overflow-x-auto pb-4 gap-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-2">
+                                <div className="flex overflow-x-auto pb-4 gap-4 no-scrollbar -mx-6 px-6 md:mx-0 md:px-0 md:grid md:grid-cols-2">
                                     {completedDeliveries.slice(0, 4).map((delivery) => (
                                         <Card key={delivery.id} className="min-w-[280px] md:min-w-0 border-none bg-white shadow-soft hover:shadow-premium transition-all duration-300 rounded-[2rem] flex-shrink-0">
                                             <CardContent className="p-5 flex flex-col justify-between h-full">

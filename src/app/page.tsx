@@ -42,7 +42,7 @@ export default function LandingPage() {
 
       {/* Navigation */}
       <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? "glass-premium py-2" : "bg-transparent py-4"}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link href="/" className="flex items-center gap-2 tap-feedback">
               <motion.img
@@ -151,7 +151,7 @@ export default function LandingPage() {
           className="absolute top-40 right-10 w-48 h-48 md:w-72 md:h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20"
         />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+        <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 relative z-10 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -221,7 +221,7 @@ export default function LandingPage() {
 
       {/* Social Proof */}
       <section className="py-12 border-y border-slate-100 bg-white/40 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 text-center">
+        <div className="max-w-7xl mx-auto px-6 text-center">
           <motion.p
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -245,7 +245,7 @@ export default function LandingPage() {
 
       {/* Features Grid */}
       <section id="features" className="py-20 md:py-32 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -286,7 +286,7 @@ export default function LandingPage() {
       <section id="solutions" className="py-20 md:py-32 bg-slate-900 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,_rgba(59,130,246,0.1),transparent_50%)]" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 relative z-10">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -379,7 +379,7 @@ export default function LandingPage() {
 
       {/* CTA Section */}
       <section className="py-20 md:py-32 relative overflow-hidden bg-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div className="max-w-5xl mx-auto px-6 sm:px-6 lg:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -409,7 +409,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="bg-slate-50 pt-20 pb-12 border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-12 mb-20 text-center md:text-left">
             <div className="col-span-1 md:col-span-2 flex flex-col items-center md:items-start">
               <img src="https://i.imgur.com/TO8zwZd.png" alt="Logo" className="h-10 mb-8 grayscale opacity-50 contrast-125" />
