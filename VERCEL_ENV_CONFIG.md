@@ -41,7 +41,21 @@ sb_publishable_ffHDS1A57LlLW4hE8YE6Wg_2My2Orz7
 
 ---
 
-### **4. JWT Secret**
+### **4. OpenRouter API Key (Smart Scan)**
+```
+OPENROUTER_API_KEY
+```
+**Valor:**
+```
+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
+```
+(Ou sua chave atualizada da OpenRouter)
+
+**Ambientes:** Production, Preview, Development
+
+---
+
+### **5. JWT Secret**
 ```
 JWT_SECRET
 ```
@@ -260,6 +274,7 @@ Antes de fazer deploy, verifique:
 - [ ] `JWT_SECRET` configurado
 - [ ] `JWT_REFRESH_SECRET` configurado
 - [ ] `NEXT_PUBLIC_APP_URL` configurado
+- [ ] `OPENROUTER_API_KEY` configurado
 - [ ] Todas as variáveis aplicadas aos 3 ambientes (Production, Preview, Development)
 - [ ] Redeploy feito após configurar variáveis
 - [ ] Build passou sem erros

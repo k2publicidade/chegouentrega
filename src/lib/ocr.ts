@@ -245,7 +245,6 @@ Retorne APENAS um objeto JSON válido no seguinte formato:
           ],
         },
       ],
-      response_format: { type: 'json_object' },
     });
 
     const content = response.choices[0]?.message?.content;

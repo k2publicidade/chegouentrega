@@ -42,15 +42,41 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
+  const resizeImage = (base64: string, maxWidth: number = 1200): Promise<string> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.src = base64;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+
+        if (width > maxWidth) {
+          height *= maxWidth / width;
+          width = maxWidth;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+    });
+  };
+
   const processImage = async (imageBase64: string) => {
     setIsScanning(true);
     setError(null);
 
     try {
+      // Resize before sending to avoid large payload errors
+      const resizedBase64 = await resizeImage(imageBase64);
+
       const response = await fetch('/admin/api/deliveries/scan-label', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64 }),
+        body: JSON.stringify({ imageBase64: resizedBase64 }),
       });
 
       const result = await response.json();
@@ -61,6 +87,7 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
 
       onScanComplete(result.data);
     } catch (err: any) {
+      console.error('OCR Process error:', err);
       setError(err.message || 'Erro ao processar imagem');
     } finally {
       setIsScanning(false);
