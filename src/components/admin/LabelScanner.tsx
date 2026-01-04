@@ -117,7 +117,11 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
       setProcessingStep('');
       onScanComplete(result.data);
     } catch (err: any) {
-      console.error('OCR Process error:', err);
+      console.error('OCR Process error full details:', err);
+      // Check if it's the specific DOMException from atob/Base64
+      if (err.name === 'InvalidCharacterError' || err.message?.includes('match the expected pattern')) {
+        console.error('Base64/Encoding error detected. Check image payload.');
+      }
       setProcessingStep('');
       if (err.name === 'AbortError') {
         setError('O processamento demorou muito. Tente uma imagem mais clara ou insira os dados manualmente.');
@@ -253,11 +257,11 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
                     </div>
                     <div
                       className={`flex items-center gap-2 ${processingStep.includes('Comprimindo')
-                          ? 'text-blue-600 font-medium'
-                          : processingStep.includes('Enviando') ||
-                            processingStep.includes('Processando')
-                            ? 'text-green-500'
-                            : 'text-gray-400'
+                        ? 'text-blue-600 font-medium'
+                        : processingStep.includes('Enviando') ||
+                          processingStep.includes('Processando')
+                          ? 'text-green-500'
+                          : 'text-gray-400'
                         }`}
                     >
                       <div
@@ -268,10 +272,10 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
                     </div>
                     <div
                       className={`flex items-center gap-2 ${processingStep.includes('Enviando')
-                          ? 'text-blue-600 font-medium'
-                          : processingStep.includes('Processando')
-                            ? 'text-green-500'
-                            : 'text-gray-400'
+                        ? 'text-blue-600 font-medium'
+                        : processingStep.includes('Processando')
+                          ? 'text-green-500'
+                          : 'text-gray-400'
                         }`}
                     >
                       <div
@@ -282,8 +286,8 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
                     </div>
                     <div
                       className={`flex items-center gap-2 ${processingStep.includes('Processando')
-                          ? 'text-blue-600 font-medium'
-                          : 'text-gray-400'
+                        ? 'text-blue-600 font-medium'
+                        : 'text-gray-400'
                         }`}
                     >
                       <div
