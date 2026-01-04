@@ -42,14 +42,6 @@ interface ScanResult {
 
 export const maxDuration = 60; // 60 seconds max duration
 
-export const config = {
-  api: {
-    bodyParser: {
-      sizeLimit: '10mb',
-    },
-  },
-};
-
 export async function POST(request: NextRequest) {
   try {
     const context = await getAdminContext();
