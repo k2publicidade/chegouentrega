@@ -5,6 +5,15 @@ export interface OCRResult {
   confidence: number;
 }
 
+export interface VisionResult {
+  trackingNumber: string | null;
+  recipientName: string | null;
+  apartmentNumber: string | null;
+  block: string | null;
+  carrier: string | null;
+  sizeEstimate: 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE' | null;
+}
+
 /**
  * Extract text from an image using Tesseract.js OCR
  * @param imageData - Base64 encoded image or image URL
@@ -177,4 +186,74 @@ export function estimateSize(text: string): 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTR
   }
 
   return null;
+}
+
+/**
+ * Extract structured information from an image using OpenRouter (Gemini 2.0 Flash)
+ */
+export async function extractDataWithVision(imageBase64: string): Promise<VisionResult> {
+  const OpenAI = (await import('openai')).default;
+  const apiKey = process.env.OPENROUTER_API_KEY;
+
+  if (!apiKey) {
+    throw new Error('OPENROUTER_API_KEY não configurado');
+  }
+
+  const openai = new OpenAI({
+    apiKey: apiKey,
+    baseURL: 'https://openrouter.ai/api/v1',
+    defaultHeaders: {
+      'HTTP-Referer': 'https://chegouentrega.com.br', // Optional
+      'X-Title': 'Chegou Entrega', // Optional
+    }
+  });
+
+  const prompt = `Você é um especialista em logística brasileira. Analise a imagem da etiqueta de transporte fornecida e extraia as informações estruturadas.
+
+Procure por:
+1. Número de rastreamento (Ex: BR123456789BR, 1234567890123, etc)
+2. Nome do destinatário (Morador)
+3. Número do apartamento (Apto, Unidade, etc)
+4. Bloco ou Torre (Se houver)
+5. Transportadora (Correios, Loggi, Mercado Livre, etc)
+6. Estimativa de tamanho (SMALL, MEDIUM, LARGE, EXTRA_LARGE)
+
+Retorne APENAS um objeto JSON válido no seguinte formato:
+{
+  "trackingNumber": "string ou null",
+  "recipientName": "string ou null",
+  "apartmentNumber": "string ou null",
+  "block": "string ou null",
+  "carrier": "string ou null",
+  "sizeEstimate": "SMALL" | "MEDIUM" | "LARGE" | "EXTRA_LARGE" | null
+}`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: 'google/gemini-2.0-flash-exp:free',
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: prompt },
+            {
+              type: 'image_url',
+              image_url: {
+                url: imageBase64.startsWith('data:') ? imageBase64 : `data:image/jpeg;base64,${imageBase64}`,
+              },
+            },
+          ],
+        },
+      ],
+      response_format: { type: 'json_object' },
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) throw new Error('Sem resposta do OpenRouter');
+
+    return JSON.parse(content) as VisionResult;
+  } catch (error) {
+    console.error('Vision extraction error:', error);
+    throw new Error('Falha ao analisar imagem com IA');
+  }
 }
