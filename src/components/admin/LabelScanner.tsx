@@ -73,11 +73,18 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
       // Resize before sending to avoid large payload errors
       const resizedBase64 = await resizeImage(imageBase64);
 
+      // Set up timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 45000); // 45 seconds timeout
+
       const response = await fetch('/admin/api/deliveries/scan-label', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ imageBase64: resizedBase64 }),
+        signal: controller.signal,
       });
+
+      clearTimeout(timeoutId);
 
       const result = await response.json();
 
@@ -88,7 +95,11 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
       onScanComplete(result.data);
     } catch (err: any) {
       console.error('OCR Process error:', err);
-      setError(err.message || 'Erro ao processar imagem');
+      if (err.name === 'AbortError') {
+        setError('O processamento demorou muito. Tente uma imagem mais clara ou insira os dados manualmente.');
+      } else {
+        setError(err.message || 'Erro ao processar imagem');
+      }
     } finally {
       setIsScanning(false);
     }

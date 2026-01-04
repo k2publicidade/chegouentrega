@@ -192,21 +192,13 @@ export function estimateSize(text: string): 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTR
  * Extract structured information from an image using OpenRouter (Gemini 2.0 Flash)
  */
 export async function extractDataWithVision(imageBase64: string): Promise<VisionResult> {
-  const OpenAI = (await import('openai')).default;
   const apiKey = process.env.OPENROUTER_API_KEY;
 
   if (!apiKey) {
     throw new Error('OPENROUTER_API_KEY não configurado');
   }
 
-  const openai = new OpenAI({
-    apiKey: apiKey,
-    baseURL: 'https://openrouter.ai/api/v1',
-    defaultHeaders: {
-      'HTTP-Referer': 'https://chegouentrega.com.br', // Optional
-      'X-Title': 'Chegou Entrega', // Optional
-    }
-  });
+  console.log('[Vision] Iniciando extração com Gemini 2.0 Flash via OpenRouter...');
 
   const prompt = `Você é um especialista em logística brasileira. Analise a imagem da etiqueta de transporte fornecida e extraia as informações estruturadas.
 
@@ -229,34 +221,66 @@ Retorne APENAS um objeto JSON válido no seguinte formato:
 }`;
 
   try {
-    const response = await openai.chat.completions.create({
-      model: 'google/gemini-2.0-flash-exp:free',
-      messages: [
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: prompt },
-            {
-              type: 'image_url',
-              image_url: {
-                url: imageBase64.startsWith('data:') ? imageBase64 : `data:image/jpeg;base64,${imageBase64}`,
+    const formattedImage = imageBase64.startsWith('data:') ? imageBase64 : `data:image/jpeg;base64,${imageBase64}`;
+
+    console.log(`[Vision] Enviando imagem (${Math.round(formattedImage.length / 1024)} KB) para OpenRouter...`);
+
+    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+        'HTTP-Referer': 'https://chegouentrega.com.br',
+        'X-Title': 'Chegou Entrega',
+      },
+      body: JSON.stringify({
+        model: 'google/gemini-2.0-flash-exp:free',
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: prompt },
+              {
+                type: 'image_url',
+                image_url: {
+                  url: formattedImage,
+                },
               },
-            },
-          ],
-        },
-      ],
+            ],
+          },
+        ],
+      }),
     });
 
-    const content = response.choices[0]?.message?.content;
-    if (!content) throw new Error('Sem resposta do OpenRouter');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      console.error('[Vision] Erro na resposta do OpenRouter:', response.status, errorData);
+      throw new Error(`OpenRouter error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const content = data.choices?.[0]?.message?.content;
+
+    if (!content) {
+      console.error('[Vision] Resposta vazia do OpenRouter:', data);
+      throw new Error('Sem resposta do OpenRouter');
+    }
+
+    console.log('[Vision] Resposta recebida com sucesso. Processando JSON...');
 
     // Clean JSON response (remove markdown if present)
     const jsonStr = content.replace(/^```json\n?/, '').replace(/\n?```$/, '').trim();
 
     try {
-      return JSON.parse(jsonStr) as VisionResult;
+      const result = JSON.parse(jsonStr) as VisionResult;
+      console.log('[Vision] JSON processado com sucesso:', {
+        tracking: result.trackingNumber,
+        apt: result.apartmentNumber,
+        carrier: result.carrier
+      });
+      return result;
     } catch (parseError) {
-      console.error('JSON Parse error:', parseError, 'Content:', content);
+      console.error('[Vision] Erro ao processar JSON:', parseError, 'Content:', content);
       // Try to extract JSON with regex if direct parse fails
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
@@ -265,7 +289,7 @@ Retorne APENAS um objeto JSON válido no seguinte formato:
       throw parseError;
     }
   } catch (error) {
-    console.error('Vision extraction error:', error);
+    console.error('[Vision] Erro catastrófico na extração:', error);
     throw new Error('Falha ao analisar imagem com IA');
   }
 }
