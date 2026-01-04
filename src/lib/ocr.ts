@@ -251,7 +251,20 @@ Retorne APENAS um objeto JSON válido no seguinte formato:
     const content = response.choices[0]?.message?.content;
     if (!content) throw new Error('Sem resposta do OpenRouter');
 
-    return JSON.parse(content) as VisionResult;
+    // Clean JSON response (remove markdown if present)
+    const jsonStr = content.replace(/^```json\n?/, '').replace(/\n?```$/, '').trim();
+
+    try {
+      return JSON.parse(jsonStr) as VisionResult;
+    } catch (parseError) {
+      console.error('JSON Parse error:', parseError, 'Content:', content);
+      // Try to extract JSON with regex if direct parse fails
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        return JSON.parse(jsonMatch[0]) as VisionResult;
+      }
+      throw parseError;
+    }
   } catch (error) {
     console.error('Vision extraction error:', error);
     throw new Error('Falha ao analisar imagem com IA');

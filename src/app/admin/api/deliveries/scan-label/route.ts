@@ -49,13 +49,16 @@ export async function POST(request: NextRequest) {
 
     // Use Vision-based extraction (OpenRouter)
     let extraction: VisionResult;
+    let rawTextForLog = '';
     try {
       extraction = await extractDataWithVision(imageBase64);
+      rawTextForLog = JSON.stringify(extraction);
     } catch (visionError) {
       console.error('Vision extraction failed, falling back to basic OCR:', visionError);
       // Fallback to basic OCR if Vision fails
       const ocrResult = await extractTextFromImage(imageBase64);
       const rawText = ocrResult.text;
+      rawTextForLog = rawText;
       extraction = {
         trackingNumber: extractTrackingNumber(rawText),
         recipientName: extractRecipientName(rawText),
@@ -132,8 +135,8 @@ export async function POST(request: NextRequest) {
       sizeEstimate,
       matchedApartmentId,
       matchedApartmentLabel,
-      confidence: 1.0, // AI Vision is high confidence
-      rawText: JSON.stringify(extraction),
+      confidence: 100, // AI Vision is high confidence
+      rawText: rawTextForLog,
     };
 
     return NextResponse.json({
