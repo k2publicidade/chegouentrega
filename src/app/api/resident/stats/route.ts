@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { cookies } from 'next/headers';
+import { getResidentSession } from '@/lib/resident-jwt';
 
 // Helper para calcular tempo de retirada em minutos
 function calculatePickupTime(arrivalDate: Date, deliveryDate: Date): number {
@@ -66,24 +66,12 @@ function formatTime(minutes: number | null): string {
 
 export async function GET(request: NextRequest) {
   try {
-    // Verificar sessão do residente
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get('resident_session');
+    // Verificar sessão do residente (JWT)
+    const session = await getResidentSession();
 
-    if (!sessionCookie) {
+    if (!session) {
       return NextResponse.json(
         { success: false, error: 'Nao autenticado' },
-        { status: 401 }
-      );
-    }
-
-    // Decodificar sessão
-    let session;
-    try {
-      session = JSON.parse(Buffer.from(sessionCookie.value, 'base64').toString());
-    } catch {
-      return NextResponse.json(
-        { success: false, error: 'Sessao invalida' },
         { status: 401 }
       );
     }

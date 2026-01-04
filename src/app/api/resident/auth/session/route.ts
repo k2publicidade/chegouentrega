@@ -1,17 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { verifyResidentToken, ResidentJWTPayload } from '@/lib/resident-jwt';
 
-export interface ResidentSession {
-  apartmentId: string;
-  condominiumId: string;
-  apartmentNumber: string;
-  apartmentBlock: string | null;
-  residentName: string | null;
-  residentEmail: string | null;
-  condominiumName: string;
-  isResident: boolean;
-  loginAt: string;
-}
+// Re-export for backwards compatibility
+export type ResidentSession = ResidentJWTPayload;
 
 export async function GET(request: NextRequest) {
   try {
@@ -25,24 +17,23 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    try {
-      const sessionData: ResidentSession = JSON.parse(
-        Buffer.from(sessionCookie.value, 'base64').toString('utf-8')
-      );
+    // Verify JWT token (checks signature, expiration, issuer, audience)
+    const sessionData = verifyResidentToken(sessionCookie.value);
 
-      return NextResponse.json({
-        success: true,
-        authenticated: true,
-        data: sessionData,
-      });
-    } catch (e) {
-      // Invalid session, clear it
+    if (!sessionData) {
+      // Invalid or expired token, clear it
       cookieStore.delete('resident_session');
       return NextResponse.json(
-        { success: false, error: 'Sessão inválida', authenticated: false },
+        { success: false, error: 'Sessão inválida ou expirada', authenticated: false },
         { status: 401 }
       );
     }
+
+    return NextResponse.json({
+      success: true,
+      authenticated: true,
+      data: sessionData,
+    });
   } catch (error) {
     console.error('Session check error:', error);
     return NextResponse.json(

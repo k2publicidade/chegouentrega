@@ -1,37 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { extractQRCode } from '@/lib/qrcode';
+import { getResidentSession } from '@/lib/resident-jwt';
 import { z } from 'zod';
-
-interface ResidentSession {
-  apartmentId: string;
-  condominiumId: string;
-  apartmentNumber: string;
-  apartmentBlock: string | null;
-  residentName: string | null;
-  residentEmail: string | null;
-  condominiumName: string;
-  isResident: boolean;
-  loginAt: string;
-}
-
-async function getResidentSession(): Promise<ResidentSession | null> {
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get('resident_session');
-
-  if (!sessionCookie) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(
-      Buffer.from(sessionCookie.value, 'base64').toString('utf-8')
-    );
-  } catch (e) {
-    return null;
-  }
-}
 
 const scanSchema = z.object({
   qrCode: z.string().min(1, 'QR Code é obrigatório'),

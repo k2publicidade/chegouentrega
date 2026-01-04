@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { cookies } from 'next/headers';
+import { generateResidentToken, ResidentJWTPayload } from '@/lib/resident-jwt';
 
 export async function POST(request: NextRequest) {
   try {
@@ -46,8 +47,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create session data
-    const sessionData = {
+    // Create session data with typed payload
+    const sessionData: ResidentJWTPayload = {
       apartmentId: apartment.id,
       condominiumId: apartment.condominiumId,
       apartmentNumber: apartment.number,
@@ -59,8 +60,8 @@ export async function POST(request: NextRequest) {
       loginAt: new Date().toISOString(),
     };
 
-    // Encode session as base64 (simple approach, in production use JWT)
-    const sessionToken = Buffer.from(JSON.stringify(sessionData)).toString('base64');
+    // Generate secure JWT token (signed and tamper-proof)
+    const sessionToken = generateResidentToken(sessionData);
 
     // Set cookie
     const cookieStore = await cookies();
