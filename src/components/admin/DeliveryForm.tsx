@@ -143,192 +143,193 @@ export function DeliveryForm({ apartments }: DeliveryFormProps) {
 
   return (
     <>
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle>Nova Entrega</CardTitle>
-            <CardDescription>
-              Registre uma nova entrega e gere o QR code automaticamente
-            </CardDescription>
-          </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Nova Entrega</CardTitle>
+          <CardDescription>
+            Registre uma nova entrega e gere o QR code automaticamente
+          </CardDescription>
+        </CardHeader>
+
+        {/* Prime Action Area - Mobile Optimized */}
+        <div className="px-6 pb-2 md:pb-0 md:px-6 md:absolute md:top-6 md:right-6">
           <Button
             type="button"
             onClick={() => setShowScanner(true)}
-            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 font-semibold px-6"
+            className="w-full md:w-auto h-14 md:h-10 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 font-bold text-base md:text-sm px-6 rounded-xl animate-pulse-soft"
           >
-            <Camera className="h-5 w-5 mr-2" />
-            <Sparkles className="h-4 w-4 mr-1.5" />
+            <Camera className="h-6 w-6 md:h-4 md:w-4 mr-2.5 md:mr-2" />
+            <Sparkles className="h-4 w-4 mr-2" />
             Preencher com IA
           </Button>
         </div>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {error && (
-            <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-md border border-destructive/20">
-              {error}
+
+        <CardContent className="pt-4 md:pt-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            {error && (
+              <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-md border border-destructive/20">
+                {error}
+              </div>
+            )}
+
+            <FormField
+              label="Apartamento"
+              error={errors.apartmentId?.message}
+              required
+              htmlFor="apartmentId"
+            >
+              <Controller
+                name="apartmentId"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={isLoading}
+                  >
+                    <SelectTrigger id="apartmentId">
+                      <SelectValue placeholder="Selecione o apartamento" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {apartments.map((apt) => (
+                        <SelectItem key={apt.id} value={apt.id}>
+                          {formatApartment(apt.number, apt.block)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </FormField>
+
+            <FormField
+              label="Código de Rastreio"
+              error={errors.trackingNumber?.message}
+              required
+              htmlFor="trackingNumber"
+            >
+              <Input
+                id="trackingNumber"
+                placeholder="BR123456789BR"
+                {...register('trackingNumber')}
+                error={!!errors.trackingNumber}
+                disabled={isLoading}
+              />
+            </FormField>
+
+            <FormField
+              label="Tamanho"
+              error={errors.sizeType?.message}
+              required
+              htmlFor="sizeType"
+            >
+              <Controller
+                name="sizeType"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={isLoading}
+                  >
+                    <SelectTrigger id="sizeType">
+                      <SelectValue placeholder="Selecione o tamanho" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="SMALL">Pequeno</SelectItem>
+                      <SelectItem value="MEDIUM">Médio</SelectItem>
+                      <SelectItem value="LARGE">Grande</SelectItem>
+                      <SelectItem value="EXTRA_LARGE">Extra Grande</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </FormField>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                label="Data de Chegada"
+                error={errors.arrivalDate?.message}
+                required
+                htmlFor="arrivalDate"
+              >
+                <Input
+                  id="arrivalDate"
+                  type="date"
+                  {...register('arrivalDate')}
+                  error={!!errors.arrivalDate}
+                  disabled={isLoading}
+                />
+              </FormField>
+
+              <FormField
+                label="Horário de Chegada"
+                error={errors.arrivalTime?.message}
+                required
+                htmlFor="arrivalTime"
+              >
+                <Input
+                  id="arrivalTime"
+                  type="time"
+                  {...register('arrivalTime')}
+                  error={!!errors.arrivalTime}
+                  disabled={isLoading}
+                />
+              </FormField>
             </div>
-          )}
 
-          <FormField
-            label="Apartamento"
-            error={errors.apartmentId?.message}
-            required
-            htmlFor="apartmentId"
-          >
-            <Controller
-              name="apartmentId"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={isLoading}
-                >
-                  <SelectTrigger id="apartmentId">
-                    <SelectValue placeholder="Selecione o apartamento" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {apartments.map((apt) => (
-                      <SelectItem key={apt.id} value={apt.id}>
-                        {formatApartment(apt.number, apt.block)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </FormField>
-
-          <FormField
-            label="Código de Rastreio"
-            error={errors.trackingNumber?.message}
-            required
-            htmlFor="trackingNumber"
-          >
-            <Input
-              id="trackingNumber"
-              placeholder="BR123456789BR"
-              {...register('trackingNumber')}
-              error={!!errors.trackingNumber}
-              disabled={isLoading}
-            />
-          </FormField>
-
-          <FormField
-            label="Tamanho"
-            error={errors.sizeType?.message}
-            required
-            htmlFor="sizeType"
-          >
-            <Controller
-              name="sizeType"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={isLoading}
-                >
-                  <SelectTrigger id="sizeType">
-                    <SelectValue placeholder="Selecione o tamanho" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="SMALL">Pequeno</SelectItem>
-                    <SelectItem value="MEDIUM">Médio</SelectItem>
-                    <SelectItem value="LARGE">Grande</SelectItem>
-                    <SelectItem value="EXTRA_LARGE">Extra Grande</SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </FormField>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
-              label="Data de Chegada"
-              error={errors.arrivalDate?.message}
-              required
-              htmlFor="arrivalDate"
+              label="Observações"
+              error={errors.notes?.message}
+              htmlFor="notes"
             >
-              <Input
-                id="arrivalDate"
-                type="date"
-                {...register('arrivalDate')}
-                error={!!errors.arrivalDate}
+              <textarea
+                id="notes"
+                rows={3}
+                placeholder="Informações adicionais sobre a entrega..."
+                {...register('notes')}
                 disabled={isLoading}
+                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               />
             </FormField>
 
-            <FormField
-              label="Horário de Chegada"
-              error={errors.arrivalTime?.message}
-              required
-              htmlFor="arrivalTime"
-            >
-              <Input
-                id="arrivalTime"
-                type="time"
-                {...register('arrivalTime')}
-                error={!!errors.arrivalTime}
+            <div className="flex gap-4">
+              <Button type="submit" disabled={isLoading}>
+                {isLoading ? 'Registrando...' : 'Registrar Entrega'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push('/admin/deliveries')}
                 disabled={isLoading}
-              />
-            </FormField>
-          </div>
+              >
+                Cancelar
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
 
-          <FormField
-            label="Observações"
-            error={errors.notes?.message}
-            htmlFor="notes"
-          >
-            <textarea
-              id="notes"
-              rows={3}
-              placeholder="Informações adicionais sobre a entrega..."
-              {...register('notes')}
-              disabled={isLoading}
-              className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-            />
-          </FormField>
+      {/* Smart Scan Modal */}
+      {showScanner && (
+        <LabelScanner
+          onScanComplete={handleScanComplete}
+          onClose={() => setShowScanner(false)}
+        />
+      )}
 
-          <div className="flex gap-4">
-            <Button type="submit" disabled={isLoading}>
-              {isLoading ? 'Registrando...' : 'Registrar Entrega'}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push('/admin/deliveries')}
-              disabled={isLoading}
-            >
-              Cancelar
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
-
-    {/* Smart Scan Modal */}
-    {showScanner && (
-      <LabelScanner
-        onScanComplete={handleScanComplete}
-        onClose={() => setShowScanner(false)}
-      />
-    )}
-
-    {/* Scan Preview Modal */}
-    {showPreview && scanResult && (
-      <ScanPreview
-        result={scanResult}
-        onConfirm={handleScanConfirm}
-        onEdit={handleScanEdit}
-        onCancel={() => {
-          setShowPreview(false);
-          setScanResult(null);
-        }}
-      />
-    )}
+      {/* Scan Preview Modal */}
+      {showPreview && scanResult && (
+        <ScanPreview
+          result={scanResult}
+          onConfirm={handleScanConfirm}
+          onEdit={handleScanEdit}
+          onCancel={() => {
+            setShowPreview(false);
+            setScanResult(null);
+          }}
+        />
+      )}
     </>
   );
 }
