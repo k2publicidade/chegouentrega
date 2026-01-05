@@ -39,6 +39,17 @@ export function ChatWidget({ position = 'bottom-right', initialOpen = false }: C
     }
   }, [messages, isOpen, isMinimized, scrollToBottom]);
 
+  // Listen for open chat events
+  useEffect(() => {
+    const handleOpenChat = () => {
+      setIsOpen(true);
+      setIsMinimized(false);
+    };
+
+    window.addEventListener('openChatWidget', handleOpenChat);
+    return () => window.removeEventListener('openChatWidget', handleOpenChat);
+  }, []);
+
   const handleSendMessage = async (content: string) => {
     if (!content.trim() || isLoading) return;
 
