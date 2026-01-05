@@ -5,7 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { MasterSidebar } from "@/components/master/MasterSidebar";
 import { MasterTopBar } from "@/components/master/MasterTopBar";
-import { Loader2, Shield } from "lucide-react";
+import { MasterLoading } from "@/components/master/MasterLoading";
 
 interface MasterUser {
   id: string;
@@ -60,44 +60,7 @@ export default function MasterLayout({
   }
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950">
-        <motion.div
-          className="flex flex-col items-center gap-6"
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-        >
-          {/* Animated Logo */}
-          <motion.div
-            className="relative"
-            animate={{
-              boxShadow: [
-                "0 0 20px rgba(59, 130, 246, 0.3)",
-                "0 0 40px rgba(59, 130, 246, 0.5)",
-                "0 0 20px rgba(59, 130, 246, 0.3)"
-              ]
-            }}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
-            <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600">
-              <Shield className="h-8 w-8 text-white" />
-            </div>
-          </motion.div>
-
-          {/* Loading Spinner */}
-          <div className="flex flex-col items-center gap-3">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-            >
-              <Loader2 className="h-6 w-6 text-blue-400" />
-            </motion.div>
-            <p className="text-sm text-white/60">Carregando painel...</p>
-          </div>
-        </motion.div>
-      </div>
-    );
+    return <MasterLoading message="Carregando painel..." />;
   }
 
   if (!user) {
@@ -144,10 +107,10 @@ export default function MasterLayout({
           <AnimatePresence mode="wait">
             <motion.div
               key={pathname}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
               className="p-6 lg:p-8"
             >
               {children}

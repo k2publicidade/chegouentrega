@@ -156,3 +156,77 @@ export async function PUT(
     );
   }
 }
+
+// DELETE - Delete a condominium
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const context = await getMasterApiContext(request);
+
+    if (!context) {
+      return NextResponse.json(
+        { error: "Não autorizado" },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await params;
+
+    const existingCondo = await prisma.condominium.findUnique({
+      where: { id },
+      include: {
+        subscription: true,
+        _count: {
+          select: {
+            apartments: true,
+            deliveries: true,
+          },
+        },
+      },
+    });
+
+    if (!existingCondo) {
+      return NextResponse.json(
+        { error: "Condomínio não encontrado" },
+        { status: 404 }
+      );
+    }
+
+    // Check if has active subscription
+    if (existingCondo.subscription && existingCondo.subscription.status === "ACTIVE") {
+      return NextResponse.json(
+        { error: "Não é possível excluir um condomínio com assinatura ativa. Cancele a assinatura primeiro." },
+        { status: 400 }
+      );
+    }
+
+    // Delete the condominium (cascade will handle related records)
+    await prisma.condominium.delete({
+      where: { id },
+    });
+
+    // Log audit action
+    await logAuditAction(
+      context.userId,
+      "CONDOMINIUM_DELETED",
+      "Condominium",
+      id,
+      `Condomínio "${existingCondo.name}" excluído`,
+      {
+        beforeValue: existingCondo,
+        ipAddress: request.headers.get("x-forwarded-for") || undefined,
+        userAgent: request.headers.get("user-agent") || undefined,
+      }
+    );
+
+    return NextResponse.json({ success: true, message: "Condomínio excluído com sucesso" });
+  } catch (error) {
+    console.error("Erro ao excluir condomínio:", error);
+    return NextResponse.json(
+      { error: "Erro interno do servidor" },
+      { status: 500 }
+    );
+  }
+}

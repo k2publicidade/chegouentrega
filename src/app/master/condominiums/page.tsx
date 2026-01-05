@@ -1,14 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { CondominiumTable } from "@/components/master/CondominiumTable";
-import { Loader2, Search } from "lucide-react";
+import { CondominiumForm } from "@/components/master/CondominiumForm";
+import { MasterLoading } from "@/components/master/MasterLoading";
+import { Search, Plus, Building2, RefreshCw } from "lucide-react";
 
 interface Condominium {
   id: string;
   name: string;
+  email?: string | null;
   address: string | null;
+  phone?: string | null;
   adminEmail: string;
   active: boolean;
   createdAt: string;
@@ -29,24 +35,25 @@ export default function CondominiumsPage() {
   const [condominiums, setCondominiums] = useState<Condominium[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [showForm, setShowForm] = useState(false);
+
+  const fetchCondominiums = useCallback(async () => {
+    try {
+      const response = await fetch("/master/api/condominiums");
+      if (response.ok) {
+        const data = await response.json();
+        setCondominiums(data.condominiums);
+      }
+    } catch (error) {
+      console.error("Erro ao carregar condomínios:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    async function fetchCondominiums() {
-      try {
-        const response = await fetch("/master/api/condominiums");
-        if (response.ok) {
-          const data = await response.json();
-          setCondominiums(data.condominiums);
-        }
-      } catch (error) {
-        console.error("Erro ao carregar condomínios:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
     fetchCondominiums();
-  }, []);
+  }, [fetchCondominiums]);
 
   const filteredCondominiums = condominiums.filter(
     (condo) =>
@@ -56,41 +63,80 @@ export default function CondominiumsPage() {
   );
 
   if (loading) {
-    return (
-      <div className="space-y-6">
-        <h1 className="text-3xl font-bold">Condomínios</h1>
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-        </div>
-      </div>
-    );
+    return <MasterLoading message="Carregando condomínios..." />;
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Condomínios</h1>
-        <p className="text-muted-foreground">
-          Gerencie todos os condomínios do sistema
-        </p>
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+            <Building2 className="h-7 w-7 text-blue-400" />
+            Condomínios
+          </h1>
+          <p className="text-white/70 mt-1">
+            Gerencie todos os condomínios do sistema
+          </p>
+        </div>
+        <Button
+          className="bg-blue-600 hover:bg-blue-700"
+          onClick={() => setShowForm(true)}
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          Novo Condomínio
+        </Button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      {/* Filters */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col sm:flex-row gap-4"
+      >
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
           <Input
             placeholder="Buscar por nome, email ou endereço..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
+            className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/50"
           />
         </div>
-        <p className="text-sm text-muted-foreground">
-          {filteredCondominiums.length} condomínio(s)
-        </p>
-      </div>
+        <div className="flex items-center gap-4">
+          <p className="text-sm text-white/60">
+            {filteredCondominiums.length} condomínio(s)
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fetchCondominiums}
+            className="border-white/10 text-white/70 hover:text-white hover:bg-white/10"
+          >
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Atualizar
+          </Button>
+        </div>
+      </motion.div>
 
-      <CondominiumTable condominiums={filteredCondominiums} />
+      {/* Table */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+      >
+        <CondominiumTable
+          condominiums={filteredCondominiums}
+          onRefresh={fetchCondominiums}
+        />
+      </motion.div>
+
+      {/* New Condominium Form */}
+      <CondominiumForm
+        open={showForm}
+        onOpenChange={setShowForm}
+        onSuccess={fetchCondominiums}
+      />
     </div>
   );
 }

@@ -7,7 +7,6 @@ import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import {
-  Shield,
   Bell,
   Search,
   LogOut,
@@ -16,6 +15,7 @@ import {
   ChevronDown,
   Menu,
 } from "lucide-react";
+import { AnimatedLogo } from "@/components/ui/AnimatedLogo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -85,15 +85,14 @@ export function MasterTopBar({ user, sidebarCollapsed }: MasterTopBarProps) {
           {/* Logo */}
           <Link href="/master/dashboard" className="flex items-center gap-3">
             <motion.div
-              className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              <Shield className="h-5 w-5 text-white" />
+              <AnimatedLogo fillColor="white" size="md" animated={false} />
             </motion.div>
             <div className="hidden sm:block">
-              <h1 className="text-lg font-bold text-white">CondomTrack</h1>
-              <p className="text-xs text-white/50">Painel Master</p>
+              <h1 className="text-lg font-bold text-white">ChegouEntrega</h1>
+              <p className="text-xs text-white/70">Painel Master</p>
             </div>
           </Link>
         </div>
@@ -110,14 +109,14 @@ export function MasterTopBar({ user, sidebarCollapsed }: MasterTopBarProps) {
             <Search
               className={cn(
                 "absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-colors",
-                isSearchFocused ? "text-blue-400" : "text-white/40"
+                isSearchFocused ? "text-blue-400" : "text-white/60"
               )}
             />
             <Input
               type="search"
               placeholder="Buscar condomínios, planos..."
               className={cn(
-                "w-full pl-10 pr-4 py-2 bg-white/5 border-white/10 text-white placeholder:text-white/40",
+                "w-full pl-10 pr-4 py-2 bg-white/5 border-white/10 text-white placeholder:text-white/60",
                 "focus:bg-white/10 focus:border-blue-500/50 focus:ring-blue-500/20",
                 "transition-all duration-300"
               )}
@@ -166,19 +165,19 @@ export function MasterTopBar({ user, sidebarCollapsed }: MasterTopBarProps) {
                 </Avatar>
                 <div className="hidden sm:block text-left">
                   <p className="text-sm font-medium">{user.name}</p>
-                  <p className="text-xs text-white/50">{user.role}</p>
+                  <p className="text-xs text-white/70">{user.role}</p>
                 </div>
-                <ChevronDown className="h-4 w-4 text-white/50" />
+                <ChevronDown className="h-4 w-4 text-white/70" />
               </motion.button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
               className="w-56 bg-slate-900/95 backdrop-blur-xl border-white/10 text-white"
             >
-              <DropdownMenuLabel className="text-white/50 font-normal">
+              <DropdownMenuLabel className="text-white/70 font-normal">
                 <div className="flex flex-col space-y-1">
                   <p className="text-sm font-medium text-white">{user.name}</p>
-                  <p className="text-xs text-white/60">{user.email}</p>
+                  <p className="text-xs text-white/80">{user.email}</p>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator className="bg-white/10" />
