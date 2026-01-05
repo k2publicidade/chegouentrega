@@ -347,3 +347,64 @@ model AuditLog {
   @@index([entityType, entityId])
   @@map("audit_logs")
 }
+
+// ========================================
+// SISTEMA DE NOTIFICAÇÕES
+// ========================================
+
+enum NotificationType {
+  DELIVERY_ARRIVED       // Nova entrega chegou
+  DELIVERY_PICKED_UP     // Entrega foi retirada
+  DELIVERY_REMINDER      // Lembrete de entrega pendente
+  APARTMENT_CREATED      // Novo apartamento (admin)
+  ADMIN_CREATED          // Novo admin (master)
+  SUBSCRIPTION_EXPIRING  // Assinatura expirando (master/admin)
+  SUBSCRIPTION_EXPIRED   // Assinatura expirada (master/admin)
+  INVOICE_PAID           // Fatura paga (master/admin)
+  INVOICE_FAILED         // Pagamento falhou (master/admin)
+  SYSTEM_ANNOUNCEMENT    // Comunicado geral
+}
+
+enum NotificationPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum RecipientType {
+  MASTER
+  ADMIN
+  RESIDENT
+}
+
+model Notification {
+  id            String               @id @default(cuid())
+
+  // Recipient (polimórfico)
+  recipientType RecipientType
+  recipientId   String               // ID do MasterAdmin, Administrator ou Resident
+
+  // Content
+  type          NotificationType
+  priority      NotificationPriority @default(MEDIUM)
+  title         String
+  message       String               @db.Text
+
+  // Metadata
+  metadata      Json?                // Dados extras (deliveryId, apartmentId, etc)
+  link          String?              // Deep link para a entidade
+
+  // State
+  isRead        Boolean              @default(false)
+  readAt        DateTime?
+  createdAt     DateTime             @default(now())
+
+  // Soft delete
+  deletedAt     DateTime?
+
+  @@index([recipientType, recipientId, isRead])
+  @@index([recipientType, recipientId, createdAt])
+  @@index([createdAt])
+  @@map("notifications")
+}
