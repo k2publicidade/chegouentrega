@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { formatDateBR, formatApartment } from '@/lib/utils';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import Link from 'next/link';
+import { usePolling } from '@/hooks/usePolling';
 import { Button } from '@/components/ui/button';
 import {
     Package,
@@ -20,8 +21,6 @@ interface AdminDashboardRealTimeProps {
 
 export function AdminDashboardRealTime({ initialDeliveries }: AdminDashboardRealTimeProps) {
     const [recentDeliveries, setRecentDeliveries] = useState(initialDeliveries);
-    const [isPolling, setIsPolling] = useState(true);
-    const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
     const [isUpdating, setIsUpdating] = useState(false);
 
     const fetchData = useCallback(async () => {
@@ -32,19 +31,17 @@ export function AdminDashboardRealTime({ initialDeliveries }: AdminDashboardReal
             if (deliveriesResult.success && deliveriesResult.data) {
                 setRecentDeliveries(deliveriesResult.data.slice(0, 10));
             }
-
-            setLastUpdated(new Date());
         } catch (error) {
             console.error('Error polling dashboard data:', error);
         }
     }, []);
 
-    useEffect(() => {
-        if (!isPolling) return;
-
-        const intervalId = setInterval(fetchData, 10000); // 10s poll
-        return () => clearInterval(intervalId);
-    }, [isPolling, fetchData]);
+    // Use optimized polling hook with tab visibility detection and exponential backoff
+    const { isPolling, setIsPolling, lastUpdated } = usePolling(
+        fetchData,
+        10000,
+        { pauseWhenHidden: true, retryOnError: true }
+    );
 
     const handleManualRefresh = async () => {
         setIsUpdating(true);
