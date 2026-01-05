@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +59,8 @@ const statusConfig: Record<StatusType, { label: string; variant: "default" | "se
   },
 };
 
-export function StatusBadge({ status, className }: StatusBadgeProps) {
+// Memoized component to prevent unnecessary re-renders
+export const StatusBadge = memo(function StatusBadge({ status, className }: StatusBadgeProps) {
   const config = statusConfig[status] || {
     label: status,
     variant: "secondary" as const,
@@ -73,4 +75,4 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
       {config.label}
     </Badge>
   );
-}
+});

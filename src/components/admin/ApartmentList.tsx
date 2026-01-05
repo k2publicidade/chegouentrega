@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import {
   Table,
@@ -42,16 +42,18 @@ export function ApartmentList({ apartments: initialApartments }: ApartmentListPr
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const filteredApartments = apartments.filter((apt) => {
+  // Memoize filtered list to prevent recalculation on every render
+  const filteredApartments = useMemo(() => {
     const search = searchTerm.toLowerCase();
-    return (
+    return apartments.filter((apt) =>
       apt.number.toLowerCase().includes(search) ||
       apt.block?.toLowerCase().includes(search) ||
       apt.residentName?.toLowerCase().includes(search)
     );
-  });
+  }, [apartments, searchTerm]);
 
-  const handleDelete = async () => {
+  // Memoize delete handler to prevent breaking child component memoization
+  const handleDelete = useCallback(async () => {
     if (!deleteId) return;
     setIsDeleting(true);
     try {
@@ -70,7 +72,12 @@ export function ApartmentList({ apartments: initialApartments }: ApartmentListPr
     } finally {
       setIsDeleting(false);
     }
-  };
+  }, [deleteId, apartments]);
+
+  // Memoize onDelete callback for child components
+  const handleSetDeleteId = useCallback((id: string) => {
+    setDeleteId(id);
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -118,7 +125,7 @@ export function ApartmentList({ apartments: initialApartments }: ApartmentListPr
                   <ApartmentListItem
                     key={apt.id}
                     apartment={apt}
-                    onDelete={setDeleteId}
+                    onDelete={handleSetDeleteId}
                     canDelete={true}
                     isMobile={false}
                   />
@@ -133,7 +140,7 @@ export function ApartmentList({ apartments: initialApartments }: ApartmentListPr
               <ApartmentListItem
                 key={apt.id}
                 apartment={apt}
-                onDelete={setDeleteId}
+                onDelete={handleSetDeleteId}
                 canDelete={true}
                 isMobile={true}
               />

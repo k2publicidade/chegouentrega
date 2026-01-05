@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { usePolling } from '@/hooks/usePolling';
 import {
@@ -70,7 +70,8 @@ export function DeliveryList({ deliveries: initialDeliveries }: DeliveryListProp
     setIsUpdating(false);
   };
 
-  const handleSendNotification = async (deliveryId: string) => {
+  // Memoize notification handler to prevent breaking child memoization
+  const handleSendNotification = useCallback(async (deliveryId: string) => {
     setSendingEmail(deliveryId);
     setEmailError(null);
     setEmailSuccess(null);
@@ -91,16 +92,20 @@ export function DeliveryList({ deliveries: initialDeliveries }: DeliveryListProp
     } finally {
       setSendingEmail(null);
     }
-  };
+  }, []);
 
-  const filteredDeliveries = deliveries.filter((delivery) => {
-    const matchesSearch =
-      delivery.trackingNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      delivery.apartment.number.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      delivery.apartment.residentName?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'ALL' || delivery.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  // Memoize filtered list to prevent recalculation on every render
+  const filteredDeliveries = useMemo(() => {
+    const searchLower = searchTerm.toLowerCase();
+    return deliveries.filter((delivery) => {
+      const matchesSearch =
+        delivery.trackingNumber.toLowerCase().includes(searchLower) ||
+        delivery.apartment.number.toLowerCase().includes(searchLower) ||
+        delivery.apartment.residentName?.toLowerCase().includes(searchLower);
+      const matchesStatus = statusFilter === 'ALL' || delivery.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [deliveries, searchTerm, statusFilter]);
 
   return (
     <div className="space-y-8">

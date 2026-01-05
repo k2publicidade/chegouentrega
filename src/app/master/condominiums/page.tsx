@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -55,12 +55,16 @@ export default function CondominiumsPage() {
     fetchCondominiums();
   }, [fetchCondominiums]);
 
-  const filteredCondominiums = condominiums.filter(
-    (condo) =>
-      condo.name.toLowerCase().includes(search.toLowerCase()) ||
-      condo.adminEmail.toLowerCase().includes(search.toLowerCase()) ||
-      condo.address?.toLowerCase().includes(search.toLowerCase())
-  );
+  // Memoize filtered list to prevent recalculation on every render
+  const filteredCondominiums = useMemo(() => {
+    const searchLower = search.toLowerCase();
+    return condominiums.filter(
+      (condo) =>
+        condo.name.toLowerCase().includes(searchLower) ||
+        condo.adminEmail.toLowerCase().includes(searchLower) ||
+        condo.address?.toLowerCase().includes(searchLower)
+    );
+  }, [condominiums, search]);
 
   if (loading) {
     return <MasterLoading message="Carregando condomínios..." />;

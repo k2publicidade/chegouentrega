@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -148,15 +148,16 @@ export default function InvoicesPage() {
     }).format(value);
   };
 
-  const filteredInvoices = invoices.filter((invoice) => {
-    if (!searchTerm) return true;
+  // Memoize filtered list to prevent recalculation on every render
+  const filteredInvoices = useMemo(() => {
+    if (!searchTerm) return invoices;
     const term = searchTerm.toLowerCase();
-    return (
+    return invoices.filter((invoice) =>
       invoice.invoiceNumber.toLowerCase().includes(term) ||
       invoice.subscription.condominium.name.toLowerCase().includes(term) ||
       invoice.subscription.condominium.adminEmail.toLowerCase().includes(term)
     );
-  });
+  }, [invoices, searchTerm]);
 
   if (loading && invoices.length === 0) {
     return <MasterLoading message="Carregando faturas..." />;

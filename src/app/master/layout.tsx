@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import { MasterSidebar } from "@/components/master/MasterSidebar";
 import { MasterTopBar } from "@/components/master/MasterTopBar";
 import { MasterLoading } from "@/components/master/MasterLoading";
@@ -24,6 +23,11 @@ export default function MasterLayout({
   const [user, setUser] = useState<MasterUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  // Memoize sidebar toggle to prevent unnecessary re-renders
+  const handleSidebarToggle = useCallback(() => {
+    setSidebarCollapsed(prev => !prev);
+  }, []);
 
   // Check if we're on the login page
   const isLoginPage = pathname === "/master/login";
@@ -91,32 +95,15 @@ export default function MasterLayout({
         {/* Sidebar */}
         <MasterSidebar
           collapsed={sidebarCollapsed}
-          onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+          onToggle={handleSidebarToggle}
         />
 
-        {/* Main Content */}
-        <motion.main
-          className="flex-1 min-h-[calc(100vh-80px)] relative z-10"
-          initial={false}
-          animate={{
-            marginLeft: sidebarCollapsed ? 0 : 0,
-            paddingLeft: 0
-          }}
-          transition={{ duration: 0.3, ease: "easeInOut" }}
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={pathname}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              className="p-6 lg:p-8"
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
-        </motion.main>
+        {/* Main Content - Optimized without heavy animations */}
+        <main className="flex-1 min-h-[calc(100vh-80px)] relative z-10 transition-all duration-200">
+          <div className="p-6 lg:p-8">
+            {children}
+          </div>
+        </main>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useCallback } from "react";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -36,10 +37,12 @@ const featureLabels: Record<string, string> = {
   priority_support: "Suporte Prioritário",
 };
 
-export function PlanCard({ plan }: PlanCardProps) {
-  const formatLimit = (value: number) => {
+// Memoized component to prevent unnecessary re-renders in grid
+export const PlanCard = memo(function PlanCard({ plan }: PlanCardProps) {
+  // Memoize formatLimit function
+  const formatLimit = useCallback((value: number) => {
     return value === -1 ? "Ilimitado" : value.toString();
-  };
+  }, []);
 
   return (
     <Card className={!plan.isActive ? "opacity-60" : ""}>
@@ -108,4 +111,4 @@ export function PlanCard({ plan }: PlanCardProps) {
       </CardFooter>
     </Card>
   );
-}
+});

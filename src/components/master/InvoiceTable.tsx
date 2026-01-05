@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback, memo, useMemo } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
@@ -70,19 +70,29 @@ interface InvoiceTableProps {
   onRefresh: () => void;
 }
 
+// Move statusConfig outside component to prevent recreation
 const statusConfig = {
   PENDING: { label: "Pendente", variant: "warning" as const, icon: RefreshCcw },
   PAID: { label: "Pago", variant: "success" as const, icon: CheckCircle },
   FAILED: { label: "Falhou", variant: "destructive" as const, icon: XCircle },
   CANCELLED: { label: "Cancelado", variant: "secondary" as const, icon: XCircle },
   REFUNDED: { label: "Reembolsado", variant: "outline" as const, icon: RefreshCcw },
+} as const;
+
+// Move formatCurrency outside component
+const formatCurrency = (value: number) => {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  }).format(value);
 };
 
-export function InvoiceTable({ invoices, onRefresh }: InvoiceTableProps) {
+export const InvoiceTable = memo(function InvoiceTable({ invoices, onRefresh }: InvoiceTableProps) {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [deleteDialog, setDeleteDialog] = useState<Invoice | null>(null);
 
-  const handleStatusChange = async (invoice: Invoice, newStatus: string) => {
+  // Memoize handler to prevent child re-renders
+  const handleStatusChange = useCallback(async (invoice: Invoice, newStatus: string) => {
     setActionLoading(invoice.id);
     try {
       const response = await fetch(`/master/api/invoices/${invoice.id}`, {
@@ -103,9 +113,10 @@ export function InvoiceTable({ invoices, onRefresh }: InvoiceTableProps) {
     } finally {
       setActionLoading(null);
     }
-  };
+  }, [onRefresh]);
 
-  const handleDelete = async () => {
+  // Memoize delete handler
+  const handleDelete = useCallback(async () => {
     if (!deleteDialog) return;
 
     setActionLoading(deleteDialog.id);
@@ -127,14 +138,12 @@ export function InvoiceTable({ invoices, onRefresh }: InvoiceTableProps) {
     } finally {
       setActionLoading(null);
     }
-  };
+  }, [deleteDialog, onRefresh]);
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    }).format(value);
-  };
+  // Memoize setDeleteDialog callback
+  const handleSetDeleteDialog = useCallback((invoice: Invoice | null) => {
+    setDeleteDialog(invoice);
+  }, []);
 
   if (invoices.length === 0) {
     return (
@@ -313,4 +322,4 @@ export function InvoiceTable({ invoices, onRefresh }: InvoiceTableProps) {
       </AlertDialog>
     </>
   );
-}
+});
