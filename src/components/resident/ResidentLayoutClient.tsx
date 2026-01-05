@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import { ResidentMobileNav } from "./ResidentMobileNav";
 import { ResidentMobileHeader } from "./ResidentMobileHeader";
+import { ResidentLoading } from "./ResidentLoading";
 
 interface ResidentLayoutClientProps {
   children: React.ReactNode;
@@ -93,14 +94,7 @@ export function ResidentLayoutClient({ children, showScanner }: ResidentLayoutCl
 
   // Show loading while checking session
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <div className="h-8 w-8 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-slate-600 font-medium">Carregando...</p>
-        </div>
-      </div>
-    );
+    return <ResidentLoading />;
   }
 
   // Not authenticated
