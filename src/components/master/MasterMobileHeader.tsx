@@ -2,7 +2,7 @@
 
 import { memo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AnimatedLogo } from "@/components/ui/AnimatedLogo";
+import { PremiumAnimatedLogo } from "@/components/ui/PremiumAnimatedLogo";
 import { Bell, Search, X, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
@@ -60,16 +60,8 @@ export const MasterMobileHeader = memo(function MasterMobileHeader({
               <ChevronLeft className="h-6 w-6 text-white" />
             </motion.button>
           ) : (
-            <div className="flex items-center gap-2.5">
-              <AnimatedLogo size="sm" fillColor="white" />
-              <div className="hidden min-[400px]:block">
-                <h1 className="text-sm font-bold text-white leading-none">
-                  ChegouEntrega
-                </h1>
-                <p className="text-[10px] text-white/50 font-medium">
-                  Painel Master
-                </p>
-              </div>
+            <div className="flex items-center ml-[7px]">
+              <PremiumAnimatedLogo size="sm" variant="white" />
             </div>
           )}
 
