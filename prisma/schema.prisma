@@ -197,6 +197,10 @@ enum SubscriptionStatus {
   SUSPENDED
   EXPIRED
   TRIAL
+  PAST_DUE
+  INCOMPLETE
+  INCOMPLETE_EXPIRED
+  PAUSED
 }
 
 enum InvoiceStatus {
@@ -238,6 +242,10 @@ model SubscriptionPlan {
   features              String[]
   isActive              Boolean        @default(true)
   displayOrder          Int            @default(0)
+  // Stripe integration fields
+  stripeProductId       String?        @unique
+  stripeMonthlyPriceId  String?        @unique
+  stripeAnnualPriceId   String?        @unique
   createdAt             DateTime       @default(now())
   updatedAt             DateTime       @updatedAt
   subscriptions         Subscription[]
@@ -259,6 +267,13 @@ model Subscription {
   currentDeliveriesThisMonth Int                @default(0)
   autoRenew                  Boolean            @default(true)
   notificationSent           Boolean            @default(false)
+  // Stripe integration fields
+  stripeCustomerId           String?            @unique
+  stripeSubscriptionId       String?            @unique
+  billingPeriod              String             @default("monthly") // monthly or annual
+  currentPeriodStart         DateTime?
+  currentPeriodEnd           DateTime?
+  cancelAtPeriodEnd          Boolean            @default(false)
   createdAt                  DateTime           @default(now())
   updatedAt                  DateTime           @updatedAt
   condominium                Condominium        @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
@@ -268,6 +283,7 @@ model Subscription {
 
   @@index([status, renewalDate])
   @@index([condominiumId])
+  @@index([stripeSubscriptionId])
   @@map("subscriptions")
 }
 
@@ -286,23 +302,29 @@ model UsageHistory {
 }
 
 model Invoice {
-  id             String        @id @default(cuid())
-  subscriptionId String
-  invoiceNumber  String        @unique
-  status         InvoiceStatus @default(PENDING)
-  amount         Float
-  tax            Float         @default(0)
-  discount       Float         @default(0)
-  totalAmount    Float
-  issuedAt       DateTime      @default(now())
-  dueDate        DateTime
-  paidAt         DateTime?
-  paymentMethod  String?
-  notes          String?       @db.Text
-  subscription   Subscription  @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  id                    String        @id @default(cuid())
+  subscriptionId        String
+  invoiceNumber         String        @unique
+  status                InvoiceStatus @default(PENDING)
+  amount                Float
+  tax                   Float         @default(0)
+  discount              Float         @default(0)
+  totalAmount           Float
+  issuedAt              DateTime      @default(now())
+  dueDate               DateTime
+  paidAt                DateTime?
+  paymentMethod         String?
+  notes                 String?       @db.Text
+  // Stripe integration fields
+  stripeInvoiceId       String?       @unique
+  stripePaymentIntentId String?
+  invoiceUrl            String?
+  invoicePdf            String?
+  subscription          Subscription  @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
 
   @@index([status, dueDate])
   @@index([subscriptionId])
+  @@index([stripeInvoiceId])
   @@map("invoices")
 }
 

@@ -16,6 +16,7 @@ import {
   ScrollText,
   ChevronLeft,
   ChevronRight,
+  Repeat,
 } from "lucide-react";
 
 const navItems = [
@@ -33,6 +34,11 @@ const navItems = [
     title: "Planos",
     href: "/master/plans",
     icon: CreditCard,
+  },
+  {
+    title: "Assinaturas",
+    href: "/master/subscriptions",
+    icon: Repeat,
   },
   {
     title: "Faturas",

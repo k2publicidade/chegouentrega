@@ -60,16 +60,8 @@ export const AdminMobileHeader = memo(function AdminMobileHeader({
               <ChevronLeft className="h-6 w-6 text-slate-700" />
             </motion.button>
           ) : (
-            <div className="flex items-center gap-2.5">
-              <AnimatedLogo size="sm" />
-              <div className="hidden min-[400px]:block">
-                <h1 className="text-sm font-bold text-slate-900 leading-none">
-                  ChegouEntrega
-                </h1>
-                <p className="text-[10px] text-slate-400 font-medium">
-                  Painel Admin
-                </p>
-              </div>
+            <div className="flex items-center">
+              <AnimatedLogo size="md" />
             </div>
           )}
 

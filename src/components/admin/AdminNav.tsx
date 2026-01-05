@@ -46,17 +46,9 @@ export default function AdminNav({ user }: AdminNavProps) {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex flex-col w-72 bg-white border-r border-slate-100 fixed top-0 bottom-0 left-0 z-40">
         <div className="flex flex-col h-full bg-white">
-          <div className="p-8">
-            <Link href="/admin" className="flex items-center gap-2.5 tap-feedback">
-              <AnimatedLogo size="md" />
-              <div>
-                <h1 className="text-base font-bold text-slate-900 leading-none">
-                  ChegouEntrega
-                </h1>
-                <p className="text-[10px] text-slate-400 font-medium">
-                  Painel Admin
-                </p>
-              </div>
+          <div className="p-6">
+            <Link href="/admin" className="flex items-center tap-feedback">
+              <AnimatedLogo size="lg" />
             </Link>
           </div>
 

@@ -13,7 +13,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Shield, LogOut, User, ChevronDown } from "lucide-react";
+import { LogOut, User, ChevronDown } from "lucide-react";
+import { AnimatedLogo } from "@/components/ui/AnimatedLogo";
 
 interface MasterUser {
   id: string;
@@ -53,16 +54,10 @@ export function MasterHeader({ user }: MasterHeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-white">
+    <header className="sticky top-0 z-50 w-full border-b bg-gradient-to-r from-[#037fd2] to-[#0204bf]">
       <div className="flex h-16 items-center justify-between px-4 lg:px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary">
-            <Shield className="h-6 w-6 text-primary-foreground" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold">CondomTrack</h1>
-            <p className="text-xs text-muted-foreground">Painel Master</p>
-          </div>
+        <div className="flex items-center">
+          <AnimatedLogo size="lg" fillColor="white" />
         </div>
 
         <DropdownMenu>

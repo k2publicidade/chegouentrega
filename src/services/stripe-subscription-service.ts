@@ -1,0 +1,651 @@
+import { stripe, formatPriceForStripe, STRIPE_STATUS_MAP, STRIPE_INVOICE_STATUS_MAP } from '@/lib/stripe';
+import { prisma } from '@/lib/prisma';
+import Stripe from 'stripe';
+
+// ============================================
+// PLAN SYNC SERVICE
+// ============================================
+
+export class StripePlanService {
+  /**
+   * Sync a subscription plan to Stripe (create product and prices)
+   */
+  async syncPlanToStripe(planId: string) {
+    const plan = await prisma.subscriptionPlan.findUnique({
+      where: { id: planId },
+    });
+
+    if (!plan) {
+      throw new Error('Plano não encontrado');
+    }
+
+    let productId = plan.stripeProductId;
+
+    // Create or update product
+    if (!productId) {
+      const product = await stripe.products.create({
+        name: plan.name,
+        description: plan.description,
+        metadata: {
+          planId: plan.id,
+          maxApartments: plan.maxApartments.toString(),
+          maxAdmins: plan.maxAdmins.toString(),
+        },
+      });
+      productId = product.id;
+    } else {
+      await stripe.products.update(productId, {
+        name: plan.name,
+        description: plan.description,
+        metadata: {
+          planId: plan.id,
+          maxApartments: plan.maxApartments.toString(),
+          maxAdmins: plan.maxAdmins.toString(),
+        },
+      });
+    }
+
+    // Create monthly price
+    const monthlyPrice = await stripe.prices.create({
+      product: productId,
+      unit_amount: formatPriceForStripe(plan.monthlyPrice),
+      currency: 'brl',
+      recurring: { interval: 'month' },
+      metadata: { planId: plan.id, billingPeriod: 'monthly' },
+    });
+
+    // Archive old monthly price if exists
+    if (plan.stripeMonthlyPriceId) {
+      await stripe.prices.update(plan.stripeMonthlyPriceId, { active: false });
+    }
+
+    // Create annual price
+    const annualPrice = await stripe.prices.create({
+      product: productId,
+      unit_amount: formatPriceForStripe(plan.annualPrice),
+      currency: 'brl',
+      recurring: { interval: 'year' },
+      metadata: { planId: plan.id, billingPeriod: 'annual' },
+    });
+
+    // Archive old annual price if exists
+    if (plan.stripeAnnualPriceId) {
+      await stripe.prices.update(plan.stripeAnnualPriceId, { active: false });
+    }
+
+    // Update local plan with Stripe IDs
+    const updatedPlan = await prisma.subscriptionPlan.update({
+      where: { id: planId },
+      data: {
+        stripeProductId: productId,
+        stripeMonthlyPriceId: monthlyPrice.id,
+        stripeAnnualPriceId: annualPrice.id,
+      },
+    });
+
+    return {
+      plan: updatedPlan,
+      stripeProductId: productId,
+      stripeMonthlyPriceId: monthlyPrice.id,
+      stripeAnnualPriceId: annualPrice.id,
+    };
+  }
+
+  /**
+   * Sync all active plans to Stripe
+   */
+  async syncAllPlansToStripe() {
+    const plans = await prisma.subscriptionPlan.findMany({
+      where: { isActive: true },
+    });
+
+    const results = [];
+    for (const plan of plans) {
+      try {
+        const result = await this.syncPlanToStripe(plan.id);
+        results.push({ success: true, planId: plan.id, ...result });
+      } catch (error) {
+        results.push({ success: false, planId: plan.id, error: String(error) });
+      }
+    }
+
+    return results;
+  }
+}
+
+// ============================================
+// SUBSCRIPTION SERVICE
+// ============================================
+
+export class StripeSubscriptionService {
+  /**
+   * Create or get Stripe customer for a condominium
+   */
+  async getOrCreateCustomer(condominiumId: string, email: string, name: string) {
+    // Check if subscription already has a customer
+    const existingSubscription = await prisma.subscription.findUnique({
+      where: { condominiumId },
+    });
+
+    if (existingSubscription?.stripeCustomerId) {
+      return existingSubscription.stripeCustomerId;
+    }
+
+    // Search for existing customer by email
+    const existingCustomers = await stripe.customers.list({
+      email,
+      limit: 1,
+    });
+
+    if (existingCustomers.data.length > 0) {
+      return existingCustomers.data[0].id;
+    }
+
+    // Create new customer
+    const customer = await stripe.customers.create({
+      email,
+      name,
+      metadata: { condominiumId },
+    });
+
+    return customer.id;
+  }
+
+  /**
+   * Create a checkout session for subscription
+   */
+  async createCheckoutSession(params: {
+    condominiumId: string;
+    planId: string;
+    billingPeriod: 'monthly' | 'annual';
+    customerEmail: string;
+    customerName: string;
+    successUrl: string;
+    cancelUrl: string;
+  }) {
+    const { condominiumId, planId, billingPeriod, customerEmail, customerName, successUrl, cancelUrl } = params;
+
+    // Get plan with Stripe price IDs
+    const plan = await prisma.subscriptionPlan.findUnique({
+      where: { id: planId },
+    });
+
+    if (!plan) {
+      throw new Error('Plano não encontrado');
+    }
+
+    const priceId = billingPeriod === 'annual' ? plan.stripeAnnualPriceId : plan.stripeMonthlyPriceId;
+
+    if (!priceId) {
+      throw new Error('Plano não sincronizado com Stripe. Sincronize o plano primeiro.');
+    }
+
+    // Get or create customer
+    const customerId = await this.getOrCreateCustomer(condominiumId, customerEmail, customerName);
+
+    // Create checkout session
+    const session = await stripe.checkout.sessions.create({
+      customer: customerId,
+      mode: 'subscription',
+      payment_method_types: ['card', 'boleto'],
+      line_items: [
+        {
+          price: priceId,
+          quantity: 1,
+        },
+      ],
+      success_url: `${successUrl}?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: cancelUrl,
+      metadata: {
+        condominiumId,
+        planId,
+        billingPeriod,
+      },
+      subscription_data: {
+        metadata: {
+          condominiumId,
+          planId,
+          billingPeriod,
+        },
+      },
+      locale: 'pt-BR',
+      allow_promotion_codes: true,
+      billing_address_collection: 'required',
+    });
+
+    return {
+      sessionId: session.id,
+      url: session.url,
+    };
+  }
+
+  /**
+   * Create subscription directly (for manual creation by master admin)
+   */
+  async createSubscription(params: {
+    condominiumId: string;
+    planId: string;
+    billingPeriod: 'monthly' | 'annual';
+    customerEmail: string;
+    customerName: string;
+    trialDays?: number;
+  }) {
+    const { condominiumId, planId, billingPeriod, customerEmail, customerName, trialDays } = params;
+
+    // Get plan
+    const plan = await prisma.subscriptionPlan.findUnique({
+      where: { id: planId },
+    });
+
+    if (!plan) {
+      throw new Error('Plano não encontrado');
+    }
+
+    const priceId = billingPeriod === 'annual' ? plan.stripeAnnualPriceId : plan.stripeMonthlyPriceId;
+
+    if (!priceId) {
+      throw new Error('Plano não sincronizado com Stripe');
+    }
+
+    // Get or create customer
+    const customerId = await this.getOrCreateCustomer(condominiumId, customerEmail, customerName);
+
+    // Create subscription in Stripe
+    const stripeSubscriptionResponse = await stripe.subscriptions.create({
+      customer: customerId,
+      items: [{ price: priceId }],
+      metadata: { condominiumId, planId, billingPeriod },
+      trial_period_days: trialDays,
+      payment_behavior: 'default_incomplete',
+      payment_settings: {
+        save_default_payment_method: 'on_subscription',
+      },
+      expand: ['latest_invoice.payment_intent'],
+    });
+
+    // Access subscription data from response
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const subData = stripeSubscriptionResponse as any;
+
+    // Calculate renewal date (30 days default if not available)
+    const currentPeriodEnd = subData.current_period_end || Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
+    const currentPeriodStart = subData.current_period_start || Math.floor(Date.now() / 1000);
+    const renewalDate = new Date(currentPeriodEnd * 1000);
+
+    // Create or update local subscription
+    const subscription = await prisma.subscription.upsert({
+      where: { condominiumId },
+      create: {
+        condominiumId,
+        planId,
+        status: trialDays ? 'TRIAL' : 'INCOMPLETE',
+        startDate: new Date(),
+        renewalDate,
+        stripeCustomerId: customerId,
+        stripeSubscriptionId: subData.id,
+        billingPeriod,
+        currentPeriodStart: new Date(currentPeriodStart * 1000),
+        currentPeriodEnd: renewalDate,
+      },
+      update: {
+        planId,
+        status: trialDays ? 'TRIAL' : 'INCOMPLETE',
+        renewalDate,
+        stripeCustomerId: customerId,
+        stripeSubscriptionId: subData.id,
+        billingPeriod,
+        currentPeriodStart: new Date(currentPeriodStart * 1000),
+        currentPeriodEnd: renewalDate,
+      },
+    });
+
+    // Get client secret for payment
+    const latestInvoice = subData.latest_invoice;
+    const paymentIntent = latestInvoice?.payment_intent;
+
+    return {
+      subscription,
+      stripeSubscription: subData,
+      clientSecret: paymentIntent?.client_secret,
+    };
+  }
+
+  /**
+   * Cancel subscription
+   */
+  async cancelSubscription(subscriptionId: string, cancelImmediately = false) {
+    const subscription = await prisma.subscription.findUnique({
+      where: { id: subscriptionId },
+    });
+
+    if (!subscription?.stripeSubscriptionId) {
+      throw new Error('Assinatura não encontrada ou sem vínculo com Stripe');
+    }
+
+    if (cancelImmediately) {
+      await stripe.subscriptions.cancel(subscription.stripeSubscriptionId);
+
+      await prisma.subscription.update({
+        where: { id: subscriptionId },
+        data: {
+          status: 'CANCELLED',
+          cancelledAt: new Date(),
+        },
+      });
+    } else {
+      await stripe.subscriptions.update(subscription.stripeSubscriptionId, {
+        cancel_at_period_end: true,
+      });
+
+      await prisma.subscription.update({
+        where: { id: subscriptionId },
+        data: {
+          cancelAtPeriodEnd: true,
+        },
+      });
+    }
+
+    return { success: true };
+  }
+
+  /**
+   * Reactivate a subscription that was set to cancel at period end
+   */
+  async reactivateSubscription(subscriptionId: string) {
+    const subscription = await prisma.subscription.findUnique({
+      where: { id: subscriptionId },
+    });
+
+    if (!subscription?.stripeSubscriptionId) {
+      throw new Error('Assinatura não encontrada');
+    }
+
+    await stripe.subscriptions.update(subscription.stripeSubscriptionId, {
+      cancel_at_period_end: false,
+    });
+
+    await prisma.subscription.update({
+      where: { id: subscriptionId },
+      data: {
+        cancelAtPeriodEnd: false,
+      },
+    });
+
+    return { success: true };
+  }
+
+  /**
+   * Change subscription plan
+   */
+  async changePlan(subscriptionId: string, newPlanId: string, newBillingPeriod?: 'monthly' | 'annual') {
+    const subscription = await prisma.subscription.findUnique({
+      where: { id: subscriptionId },
+    });
+
+    if (!subscription?.stripeSubscriptionId) {
+      throw new Error('Assinatura não encontrada');
+    }
+
+    const newPlan = await prisma.subscriptionPlan.findUnique({
+      where: { id: newPlanId },
+    });
+
+    if (!newPlan) {
+      throw new Error('Novo plano não encontrado');
+    }
+
+    const billingPeriod = newBillingPeriod || subscription.billingPeriod;
+    const priceId = billingPeriod === 'annual' ? newPlan.stripeAnnualPriceId : newPlan.stripeMonthlyPriceId;
+
+    if (!priceId) {
+      throw new Error('Plano não sincronizado com Stripe');
+    }
+
+    // Get current Stripe subscription
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const stripeSubscription = await stripe.subscriptions.retrieve(subscription.stripeSubscriptionId) as any;
+
+    // Update subscription item
+    await stripe.subscriptions.update(subscription.stripeSubscriptionId, {
+      items: [
+        {
+          id: stripeSubscription.items?.data?.[0]?.id,
+          price: priceId,
+        },
+      ],
+      proration_behavior: 'create_prorations',
+      metadata: {
+        ...(stripeSubscription.metadata || {}),
+        planId: newPlanId,
+        billingPeriod,
+      },
+    });
+
+    await prisma.subscription.update({
+      where: { id: subscriptionId },
+      data: {
+        planId: newPlanId,
+        billingPeriod,
+      },
+    });
+
+    return { success: true };
+  }
+
+  /**
+   * Get subscription portal URL for customer self-service
+   */
+  async createPortalSession(subscriptionId: string, returnUrl: string) {
+    const subscription = await prisma.subscription.findUnique({
+      where: { id: subscriptionId },
+    });
+
+    if (!subscription?.stripeCustomerId) {
+      throw new Error('Assinatura não encontrada');
+    }
+
+    const session = await stripe.billingPortal.sessions.create({
+      customer: subscription.stripeCustomerId,
+      return_url: returnUrl,
+    });
+
+    return { url: session.url };
+  }
+}
+
+// ============================================
+// WEBHOOK HANDLER SERVICE
+// ============================================
+
+export class StripeWebhookService {
+  /**
+   * Handle subscription created/updated event
+   * Using any type due to Stripe SDK type incompatibilities
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async handleSubscriptionChange(stripeSubscription: any) {
+    const condominiumId = stripeSubscription.metadata?.condominiumId;
+    const planId = stripeSubscription.metadata?.planId;
+    const billingPeriod = stripeSubscription.metadata?.billingPeriod || 'monthly';
+
+    if (!condominiumId) {
+      console.error('Webhook: Missing condominiumId in subscription metadata');
+      return;
+    }
+
+    const status = STRIPE_STATUS_MAP[stripeSubscription.status] || 'ACTIVE';
+    const currentPeriodEnd = stripeSubscription.current_period_end || Math.floor(Date.now() / 1000);
+    const currentPeriodStart = stripeSubscription.current_period_start || Math.floor(Date.now() / 1000);
+    const startDate = stripeSubscription.start_date || Math.floor(Date.now() / 1000);
+
+    await prisma.subscription.upsert({
+      where: { stripeSubscriptionId: stripeSubscription.id },
+      create: {
+        condominiumId,
+        planId: planId || '',
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        status: status as any,
+        startDate: new Date(startDate * 1000),
+        renewalDate: new Date(currentPeriodEnd * 1000),
+        stripeCustomerId: stripeSubscription.customer as string,
+        stripeSubscriptionId: stripeSubscription.id,
+        billingPeriod,
+        currentPeriodStart: new Date(currentPeriodStart * 1000),
+        currentPeriodEnd: new Date(currentPeriodEnd * 1000),
+        cancelAtPeriodEnd: stripeSubscription.cancel_at_period_end || false,
+      },
+      update: {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        status: status as any,
+        renewalDate: new Date(currentPeriodEnd * 1000),
+        currentPeriodStart: new Date(currentPeriodStart * 1000),
+        currentPeriodEnd: new Date(currentPeriodEnd * 1000),
+        cancelAtPeriodEnd: stripeSubscription.cancel_at_period_end || false,
+        cancelledAt: stripeSubscription.canceled_at ? new Date(stripeSubscription.canceled_at * 1000) : null,
+      },
+    });
+  }
+
+  /**
+   * Handle subscription deleted event
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async handleSubscriptionDeleted(stripeSubscription: any) {
+    await prisma.subscription.updateMany({
+      where: { stripeSubscriptionId: stripeSubscription.id },
+      data: {
+        status: 'CANCELLED',
+        cancelledAt: new Date(),
+      },
+    });
+  }
+
+  /**
+   * Handle invoice paid event
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async handleInvoicePaid(stripeInvoice: any) {
+    const subscriptionId = stripeInvoice.subscription as string;
+
+    // Find local subscription
+    const subscription = await prisma.subscription.findFirst({
+      where: { stripeSubscriptionId: subscriptionId },
+    });
+
+    if (!subscription) {
+      console.error('Webhook: Subscription not found for invoice', stripeInvoice.id);
+      return;
+    }
+
+    // Generate invoice number
+    const invoiceCount = await prisma.invoice.count({
+      where: { subscriptionId: subscription.id },
+    });
+    const invoiceNumber = `INV-${subscription.id.slice(-6).toUpperCase()}-${(invoiceCount + 1).toString().padStart(4, '0')}`;
+
+    // Create or update invoice
+    await prisma.invoice.upsert({
+      where: { stripeInvoiceId: stripeInvoice.id },
+      create: {
+        subscriptionId: subscription.id,
+        invoiceNumber,
+        status: 'PAID',
+        amount: (stripeInvoice.subtotal || 0) / 100,
+        tax: (stripeInvoice.tax || 0) / 100,
+        discount: (stripeInvoice.total_discount_amounts?.reduce((sum: number, d: { amount: number }) => sum + d.amount, 0) || 0) / 100,
+        totalAmount: (stripeInvoice.amount_paid || 0) / 100,
+        dueDate: stripeInvoice.due_date ? new Date(stripeInvoice.due_date * 1000) : new Date(),
+        paidAt: new Date(),
+        stripeInvoiceId: stripeInvoice.id,
+        stripePaymentIntentId: stripeInvoice.payment_intent as string,
+        invoiceUrl: stripeInvoice.hosted_invoice_url || undefined,
+        invoicePdf: stripeInvoice.invoice_pdf || undefined,
+      },
+      update: {
+        status: 'PAID',
+        paidAt: new Date(),
+        invoiceUrl: stripeInvoice.hosted_invoice_url || undefined,
+        invoicePdf: stripeInvoice.invoice_pdf || undefined,
+      },
+    });
+
+    // Update subscription status to active if it was incomplete
+    if (subscription.status === 'INCOMPLETE' || subscription.status === 'PAST_DUE') {
+      await prisma.subscription.update({
+        where: { id: subscription.id },
+        data: { status: 'ACTIVE' },
+      });
+    }
+  }
+
+  /**
+   * Handle invoice payment failed event
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async handleInvoiceFailed(stripeInvoice: any) {
+    const existingInvoice = await prisma.invoice.findFirst({
+      where: { stripeInvoiceId: stripeInvoice.id },
+    });
+
+    if (existingInvoice) {
+      await prisma.invoice.update({
+        where: { id: existingInvoice.id },
+        data: { status: 'FAILED' },
+      });
+    }
+
+    // Update subscription status
+    const subscription = await prisma.subscription.findFirst({
+      where: { stripeSubscriptionId: stripeInvoice.subscription as string },
+    });
+
+    if (subscription) {
+      await prisma.subscription.update({
+        where: { id: subscription.id },
+        data: { status: 'PAST_DUE' },
+      });
+    }
+  }
+
+  /**
+   * Handle checkout session completed event
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async handleCheckoutCompleted(session: any) {
+    const condominiumId = session.metadata?.condominiumId;
+    const planId = session.metadata?.planId;
+    const billingPeriod = session.metadata?.billingPeriod || 'monthly';
+
+    if (!condominiumId || !planId) {
+      console.error('Webhook: Missing metadata in checkout session');
+      return;
+    }
+
+    // The subscription will be handled by subscription.created event
+    // But we can update customer ID here
+    if (session.customer && session.subscription) {
+      await prisma.subscription.upsert({
+        where: { condominiumId },
+        create: {
+          condominiumId,
+          planId,
+          status: 'ACTIVE',
+          startDate: new Date(),
+          renewalDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
+          stripeCustomerId: session.customer as string,
+          stripeSubscriptionId: session.subscription as string,
+          billingPeriod,
+        },
+        update: {
+          stripeCustomerId: session.customer as string,
+          stripeSubscriptionId: session.subscription as string,
+        },
+      });
+    }
+  }
+}
+
+// Export singleton instances
+export const stripePlanService = new StripePlanService();
+export const stripeSubscriptionService = new StripeSubscriptionService();
+export const stripeWebhookService = new StripeWebhookService();
