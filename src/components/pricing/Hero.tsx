@@ -12,7 +12,7 @@ export function Hero() {
       {/* Background Elements */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-brand-dark/10 rounded-full blur-3xl" />
       </div>
 
       <div className="container mx-auto px-4 py-16 md:py-24 relative z-10">

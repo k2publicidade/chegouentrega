@@ -14,14 +14,19 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
 
-    /* Primary Blue - Trustworthy & Modern */
-    --primary: 221 83% 53%;
-    /* #2563eb */
-    --primary-foreground: 210 40% 98%;
+    /* Primary Blue - New Brand (#037fd2) */
+    --primary: 204 97% 42%;
+    --primary-foreground: 0 0% 100%;
 
-    /* Secondary - Soft Blue-Grey */
+    /* Secondary - Light (Keep for UI balance) */
     --secondary: 214 32% 91%;
     --secondary-foreground: 222 47% 11%;
+
+    /* Custom Brand Colors for Gradients */
+    --brand-light: 204 97% 42%;
+    /* #037fd2 */
+    --brand-dark: 239 98% 38%;
+    /* #0204bf */
 
     /* Muted */
     --muted: 214 32% 91%;
@@ -38,7 +43,7 @@
     /* Borders */
     --border: 214 32% 91%;
     --input: 214 32% 91%;
-    --ring: 221 83% 53%;
+    --ring: 204 97% 42%;
 
     --radius: 0.75rem;
   }
@@ -54,11 +59,14 @@
     --popover: 222 47% 11%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
+    --primary: 204 97% 42%;
+    --primary-foreground: 0 0% 100%;
 
     --secondary: 217 19% 27%;
     --secondary-foreground: 210 40% 98%;
+
+    --brand-light: 204 97% 42%;
+    --brand-dark: 239 98% 38%;
 
     --muted: 217 19% 27%;
     --muted-foreground: 215 20% 65%;
@@ -71,7 +79,7 @@
 
     --border: 217 19% 27%;
     --input: 217 19% 27%;
-    --ring: 217 91% 60%;
+    --ring: 204 97% 42%;
   }
 }
 
@@ -231,12 +239,14 @@
   }
 
   .text-gradient {
-    background-image: linear-gradient(to right, #2563eb, #4f46e5, #2563eb);
+    /* Update to new brand colors: #037fd2 -> #0204bf */
+    background-image: linear-gradient(to right, #037fd2, #0204bf, #037fd2);
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: gradient 3s linear infinite;
+    animation: gradient 5s linear infinite;
+    /* Slower animation for elegance */
   }
 
   .bg-premium-gradient {

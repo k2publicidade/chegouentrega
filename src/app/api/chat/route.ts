@@ -4,6 +4,12 @@ import { systemPrompt, AssistantMessage } from '@/config/assistant-knowledge';
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
+// Best free models for Portuguese customer support (in order of preference)
+// Meta Llama 3.3 70B - Supports Portuguese, optimized for dialogue
+// Google Gemma 3 27B - Good instruction following
+// Mistral Small 3.1 - Fast and capable
+const FREE_MODEL = 'meta-llama/llama-3.3-70b-instruct:free';
+
 export async function POST(request: NextRequest) {
   try {
     const { messages } = await request.json() as { messages: AssistantMessage[] };
@@ -16,8 +22,9 @@ export async function POST(request: NextRequest) {
     }
 
     if (!OPENROUTER_API_KEY) {
+      console.error('OPENROUTER_API_KEY not configured');
       return NextResponse.json(
-        { error: 'OpenRouter API key not configured' },
+        { error: 'OpenRouter API key not configured. Please add OPENROUTER_API_KEY to your .env file.' },
         { status: 500 }
       );
     }
@@ -40,7 +47,7 @@ export async function POST(request: NextRequest) {
         'X-Title': 'Chegou Entrega - Assistente Luna'
       },
       body: JSON.stringify({
-        model: 'openai/gpt-4o-mini-2024-07-18',
+        model: FREE_MODEL,
         messages: fullMessages,
         max_tokens: 1000,
         temperature: 0.7,
@@ -50,11 +57,24 @@ export async function POST(request: NextRequest) {
 
     if (!response.ok) {
       const errorData = await response.text();
-      console.error('OpenRouter API Error:', errorData);
-      return NextResponse.json(
-        { error: 'Failed to get response from AI' },
-        { status: response.status }
-      );
+      console.error('OpenRouter API Error:', response.status, errorData);
+
+      // Try to parse error for more details
+      try {
+        const errorJson = JSON.parse(errorData);
+        return NextResponse.json(
+          {
+            error: errorJson.error?.message || 'Failed to get response from AI',
+            details: errorJson.error
+          },
+          { status: response.status }
+        );
+      } catch {
+        return NextResponse.json(
+          { error: 'Failed to get response from AI', details: errorData },
+          { status: response.status }
+        );
+      }
     }
 
     const data = await response.json();
@@ -63,13 +83,14 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       message: assistantMessage,
-      usage: data.usage
+      usage: data.usage,
+      model: FREE_MODEL
     });
 
   } catch (error) {
     console.error('Chat API Error:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: 'Internal server error', details: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
     );
   }
