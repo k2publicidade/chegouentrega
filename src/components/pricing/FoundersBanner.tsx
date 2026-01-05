@@ -72,7 +72,7 @@ export function FoundersBanner() {
                 <motion.div
                   animate={{ scale: [1, 1.02, 1] }}
                   transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                  className="inline-block bg-white rounded-2xl p-6 shadow-xl"
+                  className="inline-block bg-white rounded-2xl p-6 shadow-xl text-center"
                 >
                   <div className="flex items-center justify-center gap-2 text-[#037fd2] mb-2">
                     <Clock className="w-5 h-5" />
