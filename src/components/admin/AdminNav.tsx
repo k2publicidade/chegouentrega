@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
@@ -49,10 +50,13 @@ export default function AdminNav({ user }: AdminNavProps) {
     <div className="flex flex-col h-full bg-white">
       <div className="p-8">
         <Link href="/admin" className="flex items-center gap-2 tap-feedback">
-          <img
-            src="https://i.imgur.com/TO8zwZd.png"
-            alt="Chegou Entrega"
-            className="h-9 w-auto object-contain"
+          <Image
+            src="/logo.webp"
+            alt="CondomTrack"
+            width={140}
+            height={35}
+            priority
+            className="h-9 w-auto"
           />
         </Link>
       </div>
@@ -121,10 +125,13 @@ export default function AdminNav({ user }: AdminNavProps) {
           <Menu className="h-6 w-6" />
         </button>
 
-        <img
-          src="https://i.imgur.com/TO8zwZd.png"
-          alt="Chegou Entrega"
-          className="h-7 w-auto object-contain"
+        <Image
+          src="/logo.webp"
+          alt="CondomTrack"
+          width={140}
+          height={35}
+          priority
+          className="h-7 w-auto"
         />
 
         <div className="flex items-center gap-2">

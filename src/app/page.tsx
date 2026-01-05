@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState, useEffect } from "react";
 import { Check, Shield, Clock, Users, ChevronRight, Star, ArrowRight, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -45,13 +46,20 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link href="/" className="flex items-center gap-2 tap-feedback">
-              <motion.img
+              <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                src="https://i.imgur.com/TO8zwZd.png"
-                alt="Chegou Entrega"
-                className="max-w-[130px] md:max-w-[160px] h-auto object-contain"
-              />
+              >
+                <Image
+                  src="/logo.webp"
+                  alt="Chegou Entrega"
+                  width={160}
+                  height={40}
+                  priority
+                  quality={90}
+                  className="max-w-[130px] md:max-w-[160px] h-auto w-auto"
+                />
+              </motion.div>
             </Link>
 
             <div className="hidden md:flex items-center space-x-8">
@@ -116,7 +124,13 @@ export default function LandingPage() {
                 className="fixed top-0 right-0 h-full w-[280px] bg-white z-[70] shadow-2xl md:hidden flex flex-col"
               >
                 <div className="p-6 flex justify-between items-center border-b border-slate-100">
-                  <img src="https://i.imgur.com/TO8zwZd.png" alt="Logo" className="h-8 object-contain" />
+                  <Image
+                    src="/logo.webp"
+                    alt="Chegou Entrega"
+                    width={140}
+                    height={35}
+                    className="h-8 w-auto"
+                  />
                   <button onClick={() => setIsMenuOpen(false)} className="p-2 text-slate-400 hover:text-slate-600 tap-feedback">
                     <X className="w-6 h-6" />
                   </button>
@@ -412,7 +426,13 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-12 mb-20 text-center md:text-left">
             <div className="col-span-1 md:col-span-2 flex flex-col items-center md:items-start">
-              <img src="https://i.imgur.com/TO8zwZd.png" alt="Logo" className="h-10 mb-8 grayscale opacity-50 contrast-125" />
+              <Image
+                src="/logo.webp"
+                alt="Chegou Entrega"
+                width={140}
+                height={35}
+                className="h-10 mb-8 w-auto grayscale opacity-50 contrast-125"
+              />
               <p className="text-slate-500 font-medium leading-relaxed max-w-xs">
                 Transformando portarias em hubs de logística eficientes e seguros para o morador moderno.
               </p>

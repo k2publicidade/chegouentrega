@@ -13,6 +13,7 @@ import {
   AlertCircle,
   CheckCircle2,
 } from 'lucide-react';
+import { AnimatedLogo } from '@/components/ui/AnimatedLogo';
 import { compressImage, COMPRESSION_TIERS } from '@/lib/image-optimizer';
 
 interface ScanResult {
@@ -242,15 +243,9 @@ export function LabelScanner({ onScanComplete, onClose }: LabelScannerProps) {
             {isScanning && (
               <div className="py-12 flex flex-col items-center justify-center space-y-8 animate-in fade-in duration-500">
                 {/* Magic Pulsing Animation */}
-                <div className="relative">
-                  {/* Outer glow rings */}
-                  <div className="absolute inset-0 bg-blue-500 rounded-full opacity-20 animate-ping duration-[2000ms]" />
-                  <div className="absolute inset-0 bg-indigo-500 rounded-full opacity-10 animate-ping delay-300 duration-[2500ms]" />
-
-                  {/* Core Icon */}
-                  <div className="relative w-20 h-20 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30 transform transition-transform animate-pulse">
-                    <Sparkles className="h-8 w-8 text-white" />
-                  </div>
+                {/* Custom Animated Logo */}
+                <div className="relative w-48 h-48 md:w-64 md:h-64 flex items-center justify-center">
+                  <AnimatedLogo className="w-full h-full" />
                 </div>
 
                 <div className="space-y-3 text-center max-w-xs mx-auto">

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -788,10 +789,13 @@ export default function ResidentDashboardPage() {
             {/* Bottom Credit - Hide on mobile to avoid overlap */}
             <footer className="hidden md:block py-12 text-center space-y-4">
                 <div className="flex justify-center">
-                    <img
-                        src="https://i.imgur.com/TO8zwZd.png"
+                    <Image
+                        src="/logo.webp"
                         alt="Chegou Entrega"
-                        className="h-10 opacity-30 grayscale hover:opacity-50 hover:grayscale-0 transition-all duration-500"
+                        width={140}
+                        height={35}
+                        quality={90}
+                        className="h-10 w-auto opacity-30 grayscale hover:opacity-50 hover:grayscale-0 transition-all duration-500"
                     />
                 </div>
                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">

@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/shared/FormField';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { UserPlus, CheckCircle } from 'lucide-react';
+import Image from 'next/image';
 
 const completeRegistrationSchema = z.object({
     condominiumName: z.string().min(3, 'Nome do condominio deve ter no minimo 3 caracteres'),
@@ -156,10 +157,14 @@ export default function CompleteRegistrationPage() {
                 {/* Logo Header */}
                 <div className="text-center space-y-2 animate-slide-down">
                     <div className="flex justify-center">
-                        <img
-                            src="https://i.imgur.com/TO8zwZd.png"
+                        <Image
+                            src="/logo.webp"
                             alt="Chegou Entrega"
-                            className="max-w-[160px] h-auto object-contain"
+                            width={160}
+                            height={40}
+                            priority
+                            quality={90}
+                            className="max-w-[160px] h-auto w-auto"
                         />
                     </div>
                     <p className="text-sm text-muted-foreground">

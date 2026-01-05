@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -168,10 +169,14 @@ export default function RegisterPage() {
         {/* Logo Header */}
         <div className="text-center space-y-2 animate-slide-down">
           <div className="flex justify-center mb-4">
-            <img
-              src="https://i.imgur.com/TO8zwZd.png"
+            <Image
+              src="/logo.webp"
               alt="Chegou Entrega"
-              className="max-w-[140px] h-auto object-contain"
+              width={140}
+              height={35}
+              priority
+              quality={90}
+              className="max-w-[140px] h-auto w-auto"
             />
           </div>
         </div>

@@ -12,6 +12,7 @@ import { FormField } from '@/components/shared/FormField';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Lock, CheckCircle, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 const resetPasswordSchema = z.object({
     password: z.string().min(6, 'Senha deve ter no minimo 6 caracteres'),
@@ -176,10 +177,14 @@ function ResetPasswordContent() {
                 {/* Logo Header */}
                 <div className="text-center space-y-2 animate-slide-down">
                     <div className="flex justify-center">
-                        <img
-                            src="https://i.imgur.com/TO8zwZd.png"
+                        <Image
+                            src="/logo.webp"
                             alt="Chegou Entrega"
-                            className="max-w-[160px] h-auto object-contain"
+                            width={160}
+                            height={40}
+                            priority
+                            quality={90}
+                            className="max-w-[160px] h-auto w-auto"
                         />
                     </div>
                     <p className="text-sm text-muted-foreground">
