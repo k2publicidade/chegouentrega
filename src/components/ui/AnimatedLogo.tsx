@@ -7,7 +7,7 @@ interface AnimatedLogoProps {
     className?: string;
     fillColor?: 'gradient' | 'white' | 'brand';
     animated?: boolean;
-    size?: 'sm' | 'md' | 'lg' | 'xl';
+    size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 }
 
 export function AnimatedLogo({
@@ -37,7 +37,9 @@ export function AnimatedLogo({
         sm: 'w-6 h-6',
         md: 'w-10 h-10',
         lg: 'w-16 h-16',
-        xl: 'w-24 h-24'
+        xl: 'w-24 h-24',
+        '2xl': 'w-32 h-32',
+        '3xl': 'w-40 h-40'
     };
 
     return (
