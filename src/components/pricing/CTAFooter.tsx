@@ -52,13 +52,13 @@ export function CTAFooter() {
 
             <Button
               size="lg"
-              variant="outline"
-              className="w-full sm:w-auto border-[#037fd2]/50 text-white hover:bg-[#037fd2]/20 hover:border-[#037fd2] font-semibold transition-all"
+              className="w-full sm:w-auto bg-white hover:bg-white/90 text-[#037fd2] font-bold shadow-lg shadow-white/20 tap-feedback px-8"
               onClick={() => {
                 document.getElementById('tiers')?.scrollIntoView({ behavior: 'smooth' });
               }}
             >
               Ver planos detalhados
+              <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </div>
 
