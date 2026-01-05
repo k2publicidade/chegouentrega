@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { apartmentSchema, type ApartmentInput } from '@/lib/validators';
+import { formatPhoneNumber, formatCEP, fetchAddressFromCEP, extractNumbers } from '@/lib/address';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/shared/FormField';
@@ -29,14 +30,80 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
   const [showAccessCode, setShowAccessCode] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // State for CEP lookup
+  const [cepLoading, setCepLoading] = useState(false);
+  const [cepError, setCepError] = useState<string | null>(null);
+
   const {
     register,
     handleSubmit,
     formState: { errors },
+    control,
+    setValue,
   } = useForm<ApartmentInput>({
     resolver: zodResolver(apartmentSchema),
     defaultValues: initialValues,
   });
+
+  // Watch CEP field changes for auto-fill
+  const cepValue = useWatch({ control, name: 'cep' });
+
+  // Auto-fill address when CEP is complete
+  useEffect(() => {
+    const fetchAddress = async () => {
+      if (!cepValue) {
+        setCepError(null);
+        return;
+      }
+
+      const cleanCEP = extractNumbers(cepValue);
+
+      // Only fetch when CEP has exactly 8 digits
+      if (cleanCEP.length !== 8) {
+        setCepError(null);
+        return;
+      }
+
+      setCepLoading(true);
+      setCepError(null);
+
+      try {
+        const addressData = await fetchAddressFromCEP(cepValue);
+
+        if (!addressData) {
+          setCepError('CEP não encontrado. Verifique o valor digitado.');
+          return;
+        }
+
+        // Auto-fill address fields
+        setValue('street', addressData.street, { shouldValidate: true });
+        setValue('neighborhood', addressData.neighborhood, { shouldValidate: true });
+        if (!apartmentId) {
+          // Only set city/state if creating new (they might differ on edit)
+          // For now, we don't have city/state fields, but neighborhood is being filled
+        }
+      } catch (err) {
+        setCepError('Erro ao buscar endereço. Tente novamente.');
+        console.error('CEP lookup error:', err);
+      } finally {
+        setCepLoading(false);
+      }
+    };
+
+    fetchAddress();
+  }, [cepValue, setValue, apartmentId]);
+
+  // Handle phone number masking
+  const handlePhoneChange = (value: string) => {
+    const masked = formatPhoneNumber(value);
+    setValue('residentPhone', masked, { shouldValidate: false });
+  };
+
+  // Handle CEP masking
+  const handleCepChange = (value: string) => {
+    const masked = formatCEP(value);
+    setValue('cep', masked, { shouldValidate: false });
+  };
 
   const onSubmit = async (data: ApartmentInput) => {
     setIsLoading(true);
@@ -185,12 +252,14 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
               label="Telefone do Morador"
               error={errors.residentPhone?.message}
               htmlFor="residentPhone"
+              description="Formato: (XX) XXXXX-XXXX - A máscara será aplicada automaticamente"
             >
               <Input
                 id="residentPhone"
                 type="tel"
                 placeholder="(11) 98765-4321"
                 {...register('residentPhone')}
+                onChange={(e) => handlePhoneChange(e.target.value)}
                 error={!!errors.residentPhone}
                 disabled={isLoading}
               />
@@ -253,17 +322,26 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
 
                 <FormField
                   label="CEP"
-                  error={errors.cep?.message}
+                  error={errors.cep?.message || cepError || undefined}
                   htmlFor="cep"
+                  description={cepLoading ? '🔍 Buscando endereço...' : 'Formato: XXXXX-XXX - A máscara será aplicada automaticamente'}
                 >
-                  <Input
-                    id="cep"
-                    placeholder="12345-678"
-                    {...register('cep')}
-                    error={!!errors.cep}
-                    disabled={isLoading}
-                    maxLength={9}
-                  />
+                  <div className="relative">
+                    <Input
+                      id="cep"
+                      placeholder="12345-678"
+                      {...register('cep')}
+                      onChange={(e) => handleCepChange(e.target.value)}
+                      error={!!errors.cep || !!cepError}
+                      disabled={isLoading}
+                      maxLength={9}
+                    />
+                    {cepLoading && (
+                      <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                        <div className="animate-spin h-4 w-4 border-2 border-slate-300 border-t-blue-600 rounded-full" />
+                      </div>
+                    )}
+                  </div>
                 </FormField>
               </div>
 
