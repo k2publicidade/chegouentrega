@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { LogOut, User, ChevronDown } from "lucide-react";
-import { AnimatedLogo } from "@/components/ui/AnimatedLogo";
+import { PremiumAnimatedLogo } from "@/components/ui/PremiumAnimatedLogo";
 
 interface MasterUser {
   id: string;
@@ -57,7 +57,7 @@ export function MasterHeader({ user }: MasterHeaderProps) {
     <header className="sticky top-0 z-50 w-full border-b bg-gradient-to-r from-[#037fd2] to-[#0204bf]">
       <div className="flex h-16 items-center justify-between px-4 lg:px-6">
         <div className="flex items-center">
-          <AnimatedLogo size="lg" fillColor="white" />
+          <PremiumAnimatedLogo size="lg" variant="white" />
         </div>
 
         <DropdownMenu>

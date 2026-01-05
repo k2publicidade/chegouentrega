@@ -14,7 +14,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { AnimatedLogo } from "@/components/ui/AnimatedLogo";
+import { PremiumAnimatedLogo } from "@/components/ui/PremiumAnimatedLogo";
 
 const navItems = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
@@ -48,7 +48,7 @@ export default function AdminNav({ user }: AdminNavProps) {
         <div className="flex flex-col h-full bg-white">
           <div className="p-6">
             <Link href="/admin" className="flex items-center tap-feedback">
-              <AnimatedLogo size="lg" />
+              <PremiumAnimatedLogo size="lg" />
             </Link>
           </div>
 

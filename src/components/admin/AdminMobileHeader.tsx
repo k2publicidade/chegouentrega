@@ -2,7 +2,7 @@
 
 import { memo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AnimatedLogo } from "@/components/ui/AnimatedLogo";
+import { PremiumAnimatedLogo } from "@/components/ui/PremiumAnimatedLogo";
 import { Bell, Search, X, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
@@ -61,7 +61,7 @@ export const AdminMobileHeader = memo(function AdminMobileHeader({
             </motion.button>
           ) : (
             <div className="flex items-center">
-              <AnimatedLogo size="md" />
+              <PremiumAnimatedLogo size="md" />
             </div>
           )}
 
