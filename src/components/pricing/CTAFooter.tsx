@@ -53,7 +53,7 @@ export function CTAFooter() {
             <Button
               size="lg"
               variant="outline"
-              className="w-full sm:w-auto border-white/20 text-white hover:bg-white/10 font-semibold"
+              className="w-full sm:w-auto border-[#037fd2]/50 text-white hover:bg-[#037fd2]/20 hover:border-[#037fd2] font-semibold transition-all"
               onClick={() => {
                 document.getElementById('tiers')?.scrollIntoView({ behavior: 'smooth' });
               }}

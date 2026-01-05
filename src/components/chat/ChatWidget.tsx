@@ -108,7 +108,7 @@ export function ChatWidget({ position = 'bottom-right', initialOpen = false }: C
             )}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-violet-500 to-purple-600 text-white">
+            <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#037fd2] to-[#0204bf] text-white">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
                   <span className="text-lg">🌙</span>
@@ -195,10 +195,10 @@ export function ChatWidget({ position = 'bottom-right', initialOpen = false }: C
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
           'w-14 h-14 rounded-full shadow-lg',
-          'bg-gradient-to-r from-violet-500 to-purple-600',
+          'bg-gradient-to-r from-[#037fd2] to-[#0204bf]',
           'text-white flex items-center justify-center',
           'hover:shadow-xl transition-shadow',
-          'focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2'
+          'focus:outline-none focus:ring-2 focus:ring-[#037fd2] focus:ring-offset-2'
         )}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}

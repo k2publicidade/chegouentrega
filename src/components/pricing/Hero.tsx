@@ -153,7 +153,7 @@ export function Hero() {
               <motion.div
                 animate={{ y: [0, -10, 0] }}
                 transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute -top-4 -right-4 bg-amber-400 text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg"
+                className="absolute -top-4 -right-4 bg-gradient-to-r from-[#037fd2] to-[#0204bf] text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg"
               >
                 7 dias grátis
               </motion.div>

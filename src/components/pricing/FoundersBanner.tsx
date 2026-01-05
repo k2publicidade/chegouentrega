@@ -8,7 +8,7 @@ import { pricingConfig } from '@/config/pricing';
 
 export function FoundersBanner() {
   return (
-    <section className="py-12 md:py-16 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400">
+    <section className="py-12 md:py-16 bg-gradient-to-r from-[#037fd2] via-[#0356a8] to-[#0204bf]">
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -48,7 +48,7 @@ export function FoundersBanner() {
                       className="flex items-center gap-3"
                     >
                       <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center shrink-0">
-                        <Check className="w-4 h-4 text-amber-500" />
+                        <Check className="w-4 h-4 text-[#037fd2]" />
                       </div>
                       <span className="text-white font-medium">{benefit}</span>
                     </motion.li>
@@ -59,7 +59,7 @@ export function FoundersBanner() {
                 <Link href="/register">
                   <Button
                     size="lg"
-                    className="w-full md:w-auto bg-white text-amber-600 hover:bg-white/90 font-bold shadow-xl tap-feedback"
+                    className="w-full md:w-auto bg-white text-[#037fd2] hover:bg-white/90 font-bold shadow-xl tap-feedback"
                   >
                     {pricingConfig.founders.cta}
                     <ArrowRight className="ml-2 h-5 w-5" />
@@ -74,7 +74,7 @@ export function FoundersBanner() {
                   transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
                   className="inline-block bg-white rounded-2xl p-6 shadow-xl"
                 >
-                  <div className="flex items-center justify-center gap-2 text-amber-600 mb-2">
+                  <div className="flex items-center justify-center gap-2 text-[#037fd2] mb-2">
                     <Clock className="w-5 h-5" />
                     <span className="font-bold text-sm uppercase tracking-wide">Vagas Limitadas</span>
                   </div>
