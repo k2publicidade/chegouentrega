@@ -7,7 +7,6 @@ import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import {
-  Bell,
   Search,
   LogOut,
   Settings,
@@ -27,6 +26,8 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchOverlay } from "@/components/shared/SearchOverlay";
+import { NotificationDropdown } from "@/components/shared/NotificationDropdown";
 
 interface MasterUser {
   id: string;
@@ -43,6 +44,7 @@ interface MasterTopBarProps {
 export function MasterTopBar({ user, sidebarCollapsed }: MasterTopBarProps) {
   const router = useRouter();
   const [isSearchFocused, setIsSearchFocused] = React.useState(false);
+  const [isSearchOpen, setIsSearchOpen] = React.useState(false);
 
   const handleLogout = async () => {
     const supabase = createClient();
@@ -118,8 +120,10 @@ export function MasterTopBar({ user, sidebarCollapsed }: MasterTopBarProps) {
               className={cn(
                 "w-full pl-10 pr-4 py-2 bg-white/5 border-white/10 text-white placeholder:text-white/60",
                 "focus:bg-white/10 focus:border-blue-500/50 focus:ring-blue-500/20",
-                "transition-all duration-300"
+                "transition-all duration-300 cursor-pointer"
               )}
+              readOnly
+              onClick={() => setIsSearchOpen(true)}
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setIsSearchFocused(false)}
             />
@@ -129,20 +133,11 @@ export function MasterTopBar({ user, sidebarCollapsed }: MasterTopBarProps) {
         {/* Right Section - Actions & User */}
         <div className="flex items-center gap-2">
           {/* Notifications */}
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative text-white/60 hover:text-white hover:bg-white/10"
-            >
-              <Bell className="h-5 w-5" />
-              {/* Notification Badge */}
-              <span className="absolute top-1.5 right-1.5 flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500" />
-              </span>
-            </Button>
-          </motion.div>
+          <NotificationDropdown
+            panel="master"
+            variant="dark"
+            triggerClassName="p-2.5 rounded-xl"
+          />
 
           {/* User Menu */}
           <DropdownMenu>
@@ -201,6 +196,15 @@ export function MasterTopBar({ user, sidebarCollapsed }: MasterTopBarProps) {
           </DropdownMenu>
         </div>
       </div>
+
+      {/* Search Overlay */}
+      <SearchOverlay
+        panel="master"
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        variant="dark"
+        placeholder="Buscar condominios, planos, faturas..."
+      />
     </motion.header>
   );
 }
