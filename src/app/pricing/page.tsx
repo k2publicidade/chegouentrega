@@ -14,6 +14,7 @@ import {
   FAQ,
   CTAFooter,
 } from '@/components/pricing';
+import { ChatWidget } from '@/components/chat';
 
 // Navigation Links
 const navLinks = [
@@ -213,6 +214,9 @@ export default function PricingPage() {
           </div>
         </div>
       </footer>
+
+      {/* Chat Widget */}
+      <ChatWidget />
     </div>
   );
 }

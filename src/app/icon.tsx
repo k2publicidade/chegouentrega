@@ -1,5 +1,9 @@
 import { ImageResponse } from 'next/og';
 
+// Force dynamic rendering to avoid static generation issues
+export const dynamic = 'force-dynamic';
+export const runtime = 'edge';
+
 // Image metadata
 export const size = {
     width: 32,
