@@ -332,8 +332,8 @@ export default function ResidentDashboardPage() {
 
     return (
         <DashboardEntrance className="min-h-screen bg-[#F8FAFC] selection:bg-primary/10">
-            {/* Header - Refined Glassmorphism */}
-            <DashboardEntranceItem className="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-gray-100/50">
+            {/* Desktop Header - Hidden on mobile (using ResidentMobileHeader) */}
+            <DashboardEntranceItem className="hidden lg:block sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-gray-100/50">
                 <div className="max-w-5xl mx-auto px-6 md:px-6 py-4 md:py-5">
                     <div className="flex justify-between items-center">
                         <div className="flex items-center gap-4">
@@ -365,14 +365,14 @@ export default function ResidentDashboardPage() {
                                 onClick={fetchDeliveries}
                                 variant="ghost"
                                 size="icon"
-                                className="md:hidden bg-slate-50 hover:bg-slate-100 rounded-xl tap-feedback"
+                                className="bg-slate-50 hover:bg-slate-100 rounded-xl tap-feedback"
                             >
                                 <RefreshCw className={`h-5 w-5 text-slate-600 ${processingScan ? 'animate-spin' : ''}`} />
                             </Button>
                             <Button
                                 onClick={handleLogout}
                                 variant="ghost"
-                                className="hidden md:flex bg-slate-50 hover:bg-red-50 hover:text-red-600 rounded-xl px-4 font-bold transition-all tap-feedback"
+                                className="bg-slate-50 hover:bg-red-50 hover:text-red-600 rounded-xl px-4 font-bold transition-all tap-feedback"
                             >
                                 <LogOut className="h-4 w-4 mr-2" />
                                 Sair
@@ -382,7 +382,7 @@ export default function ResidentDashboardPage() {
                 </div>
             </DashboardEntranceItem>
 
-            <main className="max-w-5xl mx-auto px-6 md:px-6 py-6 md:py-10 space-y-8 pb-32">
+            <main className="max-w-5xl mx-auto px-6 md:px-6 py-6 md:py-10 space-y-8 lg:pb-32">
                 {/* Status Notifications - Stacked for mobile */}
                 <AnimatePresence>
                     {(successMessage || error) && (
@@ -764,46 +764,8 @@ export default function ResidentDashboardPage() {
                 </AnimatePresence>
             </main>
 
-            {/* Premium Bottom Navigation Mobile */}
-            <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden pb-safe-bottom">
-                {/* Visual Blur background */}
-                <div className="absolute inset-0 bg-white/80 backdrop-blur-2xl border-t border-slate-100 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]" />
-
-                <div className="relative flex items-center justify-around h-20 px-4">
-                    <button
-                        onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); fetchDeliveries(); }}
-                        className="flex flex-col items-center gap-1.5 px-6 tap-feedback group"
-                    >
-                        <div className="p-1 rounded-xl group-active:bg-slate-100 transition-colors">
-                            <Home className="h-6 w-6 text-primary" />
-                        </div>
-                        <span className="text-[10px] font-black uppercase tracking-widest text-primary">Início</span>
-                    </button>
-
-                    {/* Scan Center Button */}
-                    <div className="relative -mt-10">
-                        <button
-                            onClick={() => setShowScanner(true)}
-                            className="bg-primary text-white p-4 rounded-3xl shadow-uplift shadow-primary/30 active:scale-90 transition-all tap-feedback"
-                        >
-                            <ScanLine className="h-8 w-8" />
-                        </button>
-                    </div>
-
-                    <button
-                        onClick={() => { document.getElementById('histórico')?.scrollIntoView({ behavior: 'smooth' }) }}
-                        className="flex flex-col items-center gap-1.5 px-6 tap-feedback group"
-                    >
-                        <div className="p-1 rounded-xl group-active:bg-slate-100 transition-colors">
-                            <Clock className="h-6 w-6 text-slate-400" />
-                        </div>
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Histórico</span>
-                    </button>
-                </div>
-            </div>
-
-            {/* Bottom Credit - Hide on mobile to avoid overlap */}
-            <footer className="hidden md:block py-12 text-center space-y-4">
+            {/* Bottom Credit - Desktop only */}
+            <footer className="hidden lg:block py-12 text-center space-y-4">
                 <div className="flex justify-center">
                     <Image
                         src="/logo.webp"
