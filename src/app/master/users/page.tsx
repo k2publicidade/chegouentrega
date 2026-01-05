@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, memo } from "react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -91,6 +92,99 @@ const permissionLabels: Record<string, string> = {
   "view:reports": "Ver Relatórios",
   "view:audit": "Ver Auditoria",
 };
+
+// Mobile Card Component
+const UserCard = memo(function UserCard({
+  user,
+  onEdit,
+  onDelete,
+}: {
+  user: User;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const role = roleConfig[user.role] || roleConfig.VIEWER;
+  const RoleIcon = role.icon;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3"
+    >
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold text-white truncate">{user.name}</h3>
+          <p className="text-sm text-white/60 truncate">{user.email}</p>
+        </div>
+        <Badge
+          className={cn(
+            user.active
+              ? "bg-green-500/20 text-green-400 border-green-500/30"
+              : "bg-red-500/20 text-red-400 border-red-500/30"
+          )}
+        >
+          {user.active ? "Ativo" : "Inativo"}
+        </Badge>
+      </div>
+
+      {/* Role and Permissions */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge className={cn("gap-1", role.color)}>
+          <RoleIcon className="h-3 w-3" />
+          {role.label}
+        </Badge>
+        {user.permissions.slice(0, 2).map((perm) => (
+          <Badge
+            key={perm}
+            variant="outline"
+            className="text-xs border-white/20 text-white/70"
+          >
+            {permissionLabels[perm] || perm}
+          </Badge>
+        ))}
+        {user.permissions.length > 2 && (
+          <Badge
+            variant="outline"
+            className="text-xs border-white/20 text-white/70"
+          >
+            +{user.permissions.length - 2}
+          </Badge>
+        )}
+      </div>
+
+      {/* Last Access */}
+      <p className="text-xs text-white/50">
+        Último acesso:{" "}
+        {user.lastLoginAt
+          ? format(new Date(user.lastLoginAt), "dd/MM/yyyy HH:mm", { locale: ptBR })
+          : "Nunca"}
+      </p>
+
+      {/* Actions */}
+      <div className="flex items-center gap-2 pt-2 border-t border-white/10">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onEdit}
+          className="flex-1 text-white/70 hover:text-white hover:bg-white/10"
+        >
+          <Pencil className="h-4 w-4 mr-2" />
+          Editar
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onDelete}
+          className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </div>
+    </motion.div>
+  );
+});
 
 export default function UsersPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -286,114 +380,131 @@ export default function UsersPage() {
             <p className="text-white/70">Nenhum usuário encontrado</p>
           </div>
         ) : (
-          <div className="border border-white/10 rounded-lg overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-white/10 hover:bg-white/5">
-                  <TableHead className="text-white/80">Usuário</TableHead>
-                  <TableHead className="text-white/80">Função</TableHead>
-                  <TableHead className="text-white/80">Permissões</TableHead>
-                  <TableHead className="text-white/80">Último Acesso</TableHead>
-                  <TableHead className="text-white/80">Status</TableHead>
-                  <TableHead className="text-white/80 text-right">Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredUsers.map((user) => {
-                  const role = roleConfig[user.role] || roleConfig.VIEWER;
-                  const RoleIcon = role.icon;
+          <>
+            {/* Mobile Cards View */}
+            <div className="lg:hidden space-y-3">
+              {filteredUsers.map((user) => (
+                <UserCard
+                  key={user.id}
+                  user={user}
+                  onEdit={() => openEditDialog(user)}
+                  onDelete={() => setDeletingUser(user)}
+                />
+              ))}
+            </div>
 
-                  return (
-                    <TableRow key={user.id} className="border-white/10 hover:bg-white/5">
-                      <TableCell>
-                        <div>
-                          <p className="font-medium text-white">{user.name}</p>
-                          <p className="text-sm text-white/60">{user.email}</p>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={`gap-1 ${role.color}`}>
-                          <RoleIcon className="h-3 w-3" />
-                          {role.label}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap gap-1 max-w-[200px]">
-                          {user.permissions.slice(0, 2).map((perm) => (
-                            <Badge
-                              key={perm}
-                              variant="outline"
-                              className="text-xs border-white/20 text-white/70"
-                            >
-                              {permissionLabels[perm] || perm}
-                            </Badge>
-                          ))}
-                          {user.permissions.length > 2 && (
-                            <Badge
-                              variant="outline"
-                              className="text-xs border-white/20 text-white/70"
-                            >
-                              +{user.permissions.length - 2}
-                            </Badge>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        {user.lastLoginAt ? (
-                          <span className="text-white/70">
-                            {format(new Date(user.lastLoginAt), "dd/MM/yyyy HH:mm", { locale: ptBR })}
-                          </span>
-                        ) : (
-                          <span className="text-white/50">Nunca</span>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          className={
-                            user.active
-                              ? "bg-green-500/20 text-green-400 border-green-500/30"
-                              : "bg-red-500/20 text-red-400 border-red-500/30"
-                          }
-                        >
-                          {user.active ? "Ativo" : "Inativo"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-white/70 hover:text-white hover:bg-white/10"
-                            >
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="bg-slate-900 border-white/10">
-                            <DropdownMenuItem
-                              className="text-white/80 focus:text-white focus:bg-white/10"
-                              onClick={() => openEditDialog(user)}
-                            >
-                              <Pencil className="h-4 w-4 mr-2" />
-                              Editar
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator className="bg-white/10" />
-                            <DropdownMenuItem
-                              className="text-red-400 focus:text-red-300 focus:bg-white/10"
-                              onClick={() => setDeletingUser(user)}
-                            >
-                              <Trash2 className="h-4 w-4 mr-2" />
-                              Desativar
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
+            {/* Desktop Table View */}
+            <div className="hidden lg:block border border-white/10 rounded-lg overflow-hidden">
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-white/10 hover:bg-white/5">
+                      <TableHead className="text-white/80">Usuário</TableHead>
+                      <TableHead className="text-white/80">Função</TableHead>
+                      <TableHead className="text-white/80">Permissões</TableHead>
+                      <TableHead className="text-white/80">Último Acesso</TableHead>
+                      <TableHead className="text-white/80">Status</TableHead>
+                      <TableHead className="text-white/80 text-right">Ações</TableHead>
                     </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredUsers.map((user) => {
+                      const role = roleConfig[user.role] || roleConfig.VIEWER;
+                      const RoleIcon = role.icon;
+
+                      return (
+                        <TableRow key={user.id} className="border-white/10 hover:bg-white/5">
+                          <TableCell>
+                            <div>
+                              <p className="font-medium text-white">{user.name}</p>
+                              <p className="text-sm text-white/60">{user.email}</p>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={cn("gap-1", role.color)}>
+                              <RoleIcon className="h-3 w-3" />
+                              {role.label}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex flex-wrap gap-1 max-w-[200px]">
+                              {user.permissions.slice(0, 2).map((perm) => (
+                                <Badge
+                                  key={perm}
+                                  variant="outline"
+                                  className="text-xs border-white/20 text-white/70"
+                                >
+                                  {permissionLabels[perm] || perm}
+                                </Badge>
+                              ))}
+                              {user.permissions.length > 2 && (
+                                <Badge
+                                  variant="outline"
+                                  className="text-xs border-white/20 text-white/70"
+                                >
+                                  +{user.permissions.length - 2}
+                                </Badge>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            {user.lastLoginAt ? (
+                              <span className="text-white/70">
+                                {format(new Date(user.lastLoginAt), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+                              </span>
+                            ) : (
+                              <span className="text-white/50">Nunca</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              className={
+                                user.active
+                                  ? "bg-green-500/20 text-green-400 border-green-500/30"
+                                  : "bg-red-500/20 text-red-400 border-red-500/30"
+                              }
+                            >
+                              {user.active ? "Ativo" : "Inativo"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="text-white/70 hover:text-white hover:bg-white/10"
+                                >
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="bg-slate-900 border-white/10">
+                                <DropdownMenuItem
+                                  className="text-white/80 focus:text-white focus:bg-white/10"
+                                  onClick={() => openEditDialog(user)}
+                                >
+                                  <Pencil className="h-4 w-4 mr-2" />
+                                  Editar
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator className="bg-white/10" />
+                                <DropdownMenuItem
+                                  className="text-red-400 focus:text-red-300 focus:bg-white/10"
+                                  onClick={() => setDeletingUser(user)}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                  Desativar
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          </>
         )}
       </motion.div>
 

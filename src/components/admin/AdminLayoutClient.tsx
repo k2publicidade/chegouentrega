@@ -1,0 +1,39 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { AdminMobileNav } from "./AdminMobileNav";
+import { AdminMobileHeader } from "./AdminMobileHeader";
+
+interface AdminLayoutClientProps {
+  user?: {
+    id?: string;
+    name: string | null;
+    email: string | null;
+  };
+  children: React.ReactNode;
+}
+
+export function AdminLayoutClient({ user, children }: AdminLayoutClientProps) {
+  const pathname = usePathname();
+
+  // Determine if we're on a detail page (show back button)
+  const isDetailPage = pathname.split("/").length > 3 && !pathname.endsWith("/new");
+
+  return (
+    <>
+      {/* Mobile Header */}
+      <AdminMobileHeader
+        showBack={isDetailPage}
+        notificationCount={2}
+      />
+
+      {/* Main Content */}
+      <div className="pt-16 pb-20 lg:pt-0 lg:pb-0">
+        {children}
+      </div>
+
+      {/* Mobile Bottom Navigation */}
+      <AdminMobileNav user={user} />
+    </>
+  );
+}

@@ -1,6 +1,6 @@
-import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import AdminNav from '@/components/admin/AdminNav';
+import { AdminLayoutClient } from '@/components/admin/AdminLayoutClient';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Toaster } from '@/components/ui/toaster';
@@ -40,13 +40,21 @@ export default async function AdminDashboardLayout({
   }
 
   return (
-    <div className="flex h-screen">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50/30">
+      {/* Desktop Sidebar */}
       <AdminNav user={administrator} />
-      <main className="flex-1 overflow-y-auto bg-background lg:pl-72">
-        <div className="container mx-auto p-6 px-6">
-          {children}
-        </div>
-      </main>
+
+      {/* Main Container */}
+      <div className="lg:pl-72">
+        <AdminLayoutClient user={administrator}>
+          <main className="min-h-screen">
+            <div className="container mx-auto p-4 lg:p-6">
+              {children}
+            </div>
+          </main>
+        </AdminLayoutClient>
+      </div>
+
       <Toaster />
     </div>
   );
