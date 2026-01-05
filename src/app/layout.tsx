@@ -5,8 +5,43 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://chegou-entrega.com"),
   title: "Chegou Entrega - Sistema de Gerenciamento de Entregas",
-  description: "Sistema completo de gerenciamento de entregas em condomínios",
+  description: "Sistema completo de gerenciamento de entregas em condomínios com suporte para administradores e moradores. Rastreie, confirme e gerencie suas entregas com facilidade.",
+  keywords: ["entrega", "condomínio", "gerenciamento", "rastreamento", "QR code"],
+  authors: [{ name: "Chegou Entrega", url: "https://chegou-entrega.com" }],
+  creator: "Chegou Entrega",
+  publisher: "Chegou Entrega",
+
+  // Open Graph
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: "https://chegou-entrega.com",
+    siteName: "Chegou Entrega",
+    title: "Chegou Entrega - Sistema de Gerenciamento de Entregas",
+    description: "Sistema completo de gerenciamento de entregas em condomínios",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Chegou Entrega",
+        type: "image/png",
+      },
+    ],
+  },
+
+  // Twitter
+  twitter: {
+    card: "summary_large_image",
+    site: "@chegouEntrega",
+    creator: "@chegouEntrega",
+    title: "Chegou Entrega - Sistema de Gerenciamento de Entregas",
+    description: "Sistema completo de gerenciamento de entregas em condomínios",
+    images: ["/og-image.png"],
+  },
+
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -32,6 +67,16 @@ export const metadata: Metadata = {
       sizes: "512x512",
     },
   ],
+  robots: {
+    index: true,
+    follow: true,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+    "max-video-preview": -1,
+  },
+  alternates: {
+    canonical: "https://chegou-entrega.com",
+  },
 };
 
 export default function RootLayout({
