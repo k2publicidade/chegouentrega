@@ -25,7 +25,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { SearchOverlay } from "@/components/shared/SearchOverlay";
 import { NotificationDropdown } from "@/components/shared/NotificationDropdown";
 
@@ -43,7 +42,6 @@ interface MasterTopBarProps {
 
 export function MasterTopBar({ user, sidebarCollapsed }: MasterTopBarProps) {
   const router = useRouter();
-  const [isSearchFocused, setIsSearchFocused] = React.useState(false);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
 
   const handleLogout = async () => {
@@ -101,33 +99,20 @@ export function MasterTopBar({ user, sidebarCollapsed }: MasterTopBarProps) {
 
         {/* Center Section - Search */}
         <div className="hidden md:flex flex-1 max-w-md mx-8">
-          <motion.div
-            className="relative w-full"
-            animate={{
-              scale: isSearchFocused ? 1.02 : 1,
-            }}
-            transition={{ duration: 0.2 }}
+          <motion.button
+            className={cn(
+              "relative w-full flex items-center gap-2 pl-10 pr-4 py-2 rounded-md",
+              "bg-white/5 border border-white/10 text-white/60",
+              "hover:bg-white/10 hover:border-blue-500/50",
+              "transition-all duration-300 cursor-pointer text-left"
+            )}
+            onClick={() => setIsSearchOpen(true)}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
           >
-            <Search
-              className={cn(
-                "absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-colors",
-                isSearchFocused ? "text-blue-400" : "text-white/60"
-              )}
-            />
-            <Input
-              type="search"
-              placeholder="Buscar condomínios, planos..."
-              className={cn(
-                "w-full pl-10 pr-4 py-2 bg-white/5 border-white/10 text-white placeholder:text-white/60",
-                "focus:bg-white/10 focus:border-blue-500/50 focus:ring-blue-500/20",
-                "transition-all duration-300 cursor-pointer"
-              )}
-              readOnly
-              onClick={() => setIsSearchOpen(true)}
-              onFocus={() => setIsSearchFocused(true)}
-              onBlur={() => setIsSearchFocused(false)}
-            />
-          </motion.div>
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/60" />
+            <span>Buscar condominios, planos...</span>
+          </motion.button>
         </div>
 
         {/* Right Section - Actions & User */}
