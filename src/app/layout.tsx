@@ -7,6 +7,31 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Chegou Entrega - Sistema de Gerenciamento de Entregas",
   description: "Sistema completo de gerenciamento de entregas em condomínios",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Chegou Entrega",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  icons: [
+    {
+      rel: "icon",
+      url: "/favicon.ico",
+    },
+    {
+      rel: "apple-touch-icon",
+      url: "/icon-192x192.png",
+      sizes: "192x192",
+    },
+    {
+      rel: "apple-touch-icon",
+      url: "/icon-512x512.png",
+      sizes: "512x512",
+    },
+  ],
 };
 
 export default function RootLayout({
