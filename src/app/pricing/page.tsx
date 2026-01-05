@@ -1,11 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import {
   Hero,
   FoundersBanner,
@@ -16,119 +15,141 @@ import {
 } from '@/components/pricing';
 import { ChatWidget } from '@/components/chat';
 
-// Navigation Links
-const navLinks = [
-  { label: 'Funcionalidades', href: '/#features' },
-  { label: 'Preços', href: '/pricing' },
-  { label: 'Soluções', href: '/#solutions' },
-];
-
 export default function PricingPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-premium-gradient overflow-x-hidden selection:bg-blue-200 selection:text-blue-900">
       {/* Navigation */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
-        <div className="container mx-auto px-4">
-          <nav className="flex items-center justify-between h-16 md:h-20">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-2">
-              <Image
-                src="/logo.webp"
-                alt="Chegou Entrega"
-                width={160}
-                height={40}
-                priority
-                quality={90}
-                className="max-w-[130px] md:max-w-[160px] h-auto w-auto"
-              />
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? "glass-premium py-2" : "bg-transparent py-4"}`}>
+        <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <Link href="/" className="flex items-center gap-2 tap-feedback">
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+              >
+                <Image
+                  src="/logo.webp"
+                  alt="Chegou Entrega"
+                  width={160}
+                  height={40}
+                  priority
+                  quality={90}
+                  className="max-w-[130px] md:max-w-[160px] h-auto w-auto"
+                />
+              </motion.div>
             </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-8">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`text-sm font-medium transition-colors ${
-                    link.href === '/pricing'
-                      ? 'text-primary'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+            <div className="hidden md:flex items-center space-x-8">
+              {[
+                { label: "Funcionalidades", href: "/#features" },
+                { label: "Preços", href: "/pricing" },
+                { label: "Soluções", href: "/#solutions" },
+                { label: "Depoimentos", href: "/#depoimentos" },
+              ].map((item, i) => (
+                <motion.div
+                  key={item.label}
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 * i }}
                 >
-                  {link.label}
-                </Link>
+                  <Link
+                    href={item.href}
+                    className={`font-semibold transition-colors ${
+                      item.href === '/pricing'
+                        ? 'text-blue-600'
+                        : 'text-slate-600 hover:text-blue-600'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                </motion.div>
               ))}
             </div>
 
-            {/* Desktop CTAs */}
-            <div className="hidden md:flex items-center gap-4">
-              <Link href="/resident/login">
-                <Button variant="ghost" size="sm">
-                  Entrar
-                </Button>
+            <div className="flex items-center gap-4">
+              <Link href="/resident/login" className="hidden md:block text-slate-600 hover:text-blue-600 font-semibold transition-colors">
+                Entrar
               </Link>
-              <Link href="/register">
-                <Button size="sm" className="bg-primary hover:bg-primary/90 text-white">
-                  Começar grátis
-                </Button>
-              </Link>
-            </div>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ type: "spring", damping: 15 }}
+              >
+                <Link
+                  href="/register"
+                  className="px-6 py-2.5 bg-blue-600 text-white rounded-full font-bold shadow-premium hover:bg-blue-700 hover:shadow-uplift transition-all tap-feedback"
+                >
+                  Começar
+                </Link>
+              </motion.div>
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 text-slate-600"
-              aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-            >
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </nav>
+              {/* Mobile Menu Toggle */}
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="md:hidden p-2 text-slate-600 hover:text-blue-600 transition-colors tap-feedback"
+              >
+                {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Mobile Menu */}
+        {/* Mobile Sidebar Navigation */}
         <AnimatePresence>
           {isMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="md:hidden bg-white border-t border-slate-100"
-            >
-              <div className="container mx-auto px-4 py-4 space-y-4">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setIsMenuOpen(false)}
-                    className={`block py-2 text-sm font-medium ${
-                      link.href === '/pricing'
-                        ? 'text-primary'
-                        : 'text-slate-600'
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-                <div className="pt-4 border-t border-slate-100 space-y-3">
-                  <Link href="/resident/login" className="block">
-                    <Button variant="outline" className="w-full">
-                      Entrar
-                    </Button>
-                  </Link>
-                  <Link href="/register" className="block">
-                    <Button className="w-full bg-primary hover:bg-primary/90 text-white">
-                      Começar grátis
-                    </Button>
-                  </Link>
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] md:hidden"
+                onClick={() => setIsMenuOpen(false)}
+              />
+              <motion.div
+                initial={{ x: "100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "100%" }}
+                transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                className="fixed top-0 right-0 h-full w-[280px] bg-white z-[70] shadow-2xl md:hidden flex flex-col"
+              >
+                <div className="p-6 flex justify-between items-center border-b border-slate-100">
+                  <Image
+                    src="/logo.webp"
+                    alt="Chegou Entrega"
+                    width={140}
+                    height={35}
+                    className="h-8 w-auto"
+                  />
+                  <button onClick={() => setIsMenuOpen(false)} className="p-2 text-slate-400 hover:text-slate-600 tap-feedback">
+                    <X className="w-6 h-6" />
+                  </button>
                 </div>
-              </div>
-            </motion.div>
+                <div className="flex-1 py-8 px-6 space-y-6">
+                  <Link onClick={() => setIsMenuOpen(false)} href="/#features" className="block text-lg font-bold text-slate-900 hover:text-blue-600 transition-colors">Funcionalidades</Link>
+                  <Link onClick={() => setIsMenuOpen(false)} href="/pricing" className="block text-lg font-bold text-blue-600 transition-colors">Preços</Link>
+                  <Link onClick={() => setIsMenuOpen(false)} href="/#solutions" className="block text-lg font-bold text-slate-900 hover:text-blue-600 transition-colors">Soluções</Link>
+                  <Link onClick={() => setIsMenuOpen(false)} href="/#depoimentos" className="block text-lg font-bold text-slate-900 hover:text-blue-600 transition-colors">Depoimentos</Link>
+                  <div className="pt-6 border-t border-slate-100 space-y-4">
+                    <Link onClick={() => setIsMenuOpen(false)} href="/resident/login" className="block text-lg font-bold text-slate-600">Entrar</Link>
+                    <Link onClick={() => setIsMenuOpen(false)} href="/register" className="w-full py-4 bg-blue-600 text-white rounded-2xl font-black text-center block shadow-xl shadow-blue-100 tap-feedback">Começar Agora</Link>
+                  </div>
+                </div>
+              </motion.div>
+            </>
           )}
         </AnimatePresence>
-      </header>
+      </nav>
 
       {/* Main Content */}
       <main className="pt-16 md:pt-20">
