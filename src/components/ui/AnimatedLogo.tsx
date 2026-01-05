@@ -15,16 +15,16 @@ export function AnimatedLogo({ className }: AnimatedLogoProps) {
                 id="Camada_1"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 375.92 328.55"
-                className="w-full h-full drop-shadow-[0_0_15px_rgba(46,85,162,0.3)]"
+                className="w-full h-full drop-shadow-[0_0_15px_rgba(3,127,210,0.3)]"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.8, ease: "easeOut" }}
             >
                 <defs>
                     <linearGradient id="premiumGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#2e55a2" />
-                        <stop offset="50%" stopColor="#3b82f6" />
-                        <stop offset="100%" stopColor="#60a5fa" />
+                        <stop offset="0%" stopColor="#037fd2" />
+                        <stop offset="50%" stopColor="#0356a8" />
+                        <stop offset="100%" stopColor="#0204bf" />
                     </linearGradient>
                     <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
                         <feGaussianBlur stdDeviation="3.5" result="coloredBlur" />
