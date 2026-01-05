@@ -22,35 +22,37 @@ export const assistantKnowledge = {
       "Notificações automáticas por email"
     ],
     planos: {
-      comecar: {
-        preco: 199,
-        descricao: "Para testar ou condomínios pequenos",
+      basico: {
+        preco: 0,
+        descricao: "Para experimentar o sistema sem compromisso",
         recursos: [
-          "Gestão de entregas com QR code",
+          "Até 10 entregas por mês",
+          "Gestão básica com QR code",
+          "Histórico de 30 dias",
+          "Suporte por email"
+        ]
+      },
+      avancado: {
+        preco: 129.99,
+        descricao: "Para condomínios de pequeno e médio porte (MAIS POPULAR)",
+        recursos: [
+          "Entregas ilimitadas",
+          "Notificações automáticas por email",
           "Histórico completo",
-          "Suporte WhatsApp (até 4h)"
-        ]
-      },
-      crescer: {
-        preco: 449,
-        descricao: "Para condomínios 50-100 unidades (RECOMENDADO)",
-        recursos: [
-          "Tudo do COMEÇAR",
-          "Notificações automáticas (SMS + app)",
           "Relatórios mensais",
-          "Suporte prioritário (até 2h)",
-          "Setup gratuito"
+          "Suporte prioritário por WhatsApp"
         ]
       },
-      dominar: {
-        preco: 899,
-        descricao: "Para redes de condomínios ou máxima automação",
+      completo: {
+        preco: 200,
+        descricao: "Para grandes condomínios e redes",
         recursos: [
-          "Tudo do CRESCER",
+          "Tudo do AVANÇADO",
+          "Notificações por SMS",
           "Suporte 24/7",
-          "Integração com outros sistemas",
-          "Acompanhamento de 4 semanas",
-          "Relatórios avançados + analytics"
+          "Integração com portaria eletrônica",
+          "Relatórios avançados + analytics",
+          "Treinamento personalizado"
         ]
       }
     }
@@ -82,7 +84,7 @@ export const assistantKnowledge = {
     },
     {
       pergunta: "Qual plano devo escolher?",
-      resposta: "Para a maioria dos condomínios (50-100 unidades), recomendamos o plano CRESCER por R$449/mês. Ele oferece o melhor custo-benefício com notificações automáticas e suporte prioritário. Se quiser testar primeiro, pode começar pelo plano COMEÇAR (R$199) e fazer upgrade depois."
+      resposta: "A maioria dos condomínios escolhe o plano AVANÇADO por R$129,99/mês. Ele oferece o melhor custo-benefício com entregas ilimitadas, notificações automáticas e suporte prioritário. Se quiser testar primeiro, comece pelo plano BÁSICO (gratuito) e faça upgrade quando quiser."
     },
     {
       pergunta: "Vocês têm referências ou casos de sucesso?",

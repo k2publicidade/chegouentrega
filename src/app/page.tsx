@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { Check, Shield, Clock, Users, ChevronRight, Star, ArrowRight, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChatWidget } from "@/components/chat";
+import { TiersSection } from "@/components/pricing";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -394,6 +395,45 @@ export default function LandingPage() {
               </div>
             </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* Pricing Preview Section */}
+      <section id="pricing" className="py-20 md:py-32 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            className="text-center mb-16 md:mb-20"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-50 border border-blue-100 rounded-full text-blue-600 text-xs font-black uppercase tracking-widest mb-6">
+              Planos e Preços
+            </div>
+            <h2 className="text-3xl md:text-5xl font-black text-slate-900 mb-6 font-display">
+              Planos que cabem no seu bolso
+            </h2>
+            <p className="text-lg md:text-xl text-slate-500 font-medium max-w-2xl mx-auto">
+              Comece grátis e evolua conforme a necessidade do seu condomínio
+            </p>
+          </motion.div>
+
+          <TiersSection />
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mt-12"
+          >
+            <Link
+              href="/pricing"
+              className="inline-flex items-center gap-2 text-blue-600 font-bold hover:text-blue-700 transition-colors group"
+            >
+              Ver detalhes completos dos planos
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </motion.div>
         </div>
       </section>
 

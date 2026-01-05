@@ -34,7 +34,7 @@ export function TierCard({ tier, index }: TierCardProps) {
           isHighlighted
             ? 'border-2 border-primary shadow-xl ring-2 ring-primary/20 bg-gradient-to-b from-primary/5 to-transparent'
             : 'border border-slate-200 shadow-md hover:-translate-y-1',
-          tier.id === 'dominate' && 'bg-slate-900 text-white border-slate-800'
+          tier.id === 'complete' && 'bg-slate-900 text-white border-slate-800'
         )}
       >
         {/* Badge */}
@@ -47,8 +47,8 @@ export function TierCard({ tier, index }: TierCardProps) {
           </div>
         )}
 
-        {/* Premium Icon for DOMINAR */}
-        {tier.id === 'dominate' && (
+        {/* Premium Icon for COMPLETO */}
+        {tier.id === 'complete' && (
           <div className="absolute top-4 right-4">
             <Zap className="w-6 h-6 text-amber-400 fill-amber-400" />
           </div>
@@ -58,7 +58,7 @@ export function TierCard({ tier, index }: TierCardProps) {
           <CardTitle
             className={cn(
               'text-xl font-black tracking-tight',
-              tier.id === 'dominate' ? 'text-white' : 'text-slate-900'
+              tier.id === 'complete' ? 'text-white' : 'text-slate-900'
             )}
           >
             {tier.name}
@@ -66,7 +66,7 @@ export function TierCard({ tier, index }: TierCardProps) {
           <CardDescription
             className={cn(
               'text-sm',
-              tier.id === 'dominate' ? 'text-slate-400' : 'text-slate-500'
+              tier.id === 'complete' ? 'text-slate-400' : 'text-slate-500'
             )}
           >
             {tier.description}
@@ -81,28 +81,37 @@ export function TierCard({ tier, index }: TierCardProps) {
                 className={cn(
                   'text-4xl font-black',
                   isHighlighted && 'text-primary',
-                  tier.id === 'dominate' && 'text-white'
+                  tier.id === 'complete' && 'text-white'
                 )}
               >
                 {formatPrice(tier.price)}
               </span>
-              <span
+              {tier.price > 0 && (
+                <span
+                  className={cn(
+                    'text-sm font-medium',
+                    tier.id === 'complete' ? 'text-slate-400' : 'text-slate-500'
+                  )}
+                >
+                  /mês
+                </span>
+              )}
+            </div>
+            {tier.price > 0 && (
+              <p
                 className={cn(
-                  'text-sm font-medium',
-                  tier.id === 'dominate' ? 'text-slate-400' : 'text-slate-500'
+                  'text-xs',
+                  tier.id === 'complete' ? 'text-slate-500' : 'text-slate-400'
                 )}
               >
-                /mês
-              </span>
-            </div>
-            <p
-              className={cn(
-                'text-xs',
-                tier.id === 'dominate' ? 'text-slate-500' : 'text-slate-400'
-              )}
-            >
-              ou {formatPrice(tier.quarterlyPrice)} trimestral
-            </p>
+                ou {formatPrice(tier.quarterlyPrice)} trimestral
+              </p>
+            )}
+            {tier.price === 0 && (
+              <p className="text-xs text-emerald-600 font-medium">
+                Sem compromisso, comece agora
+              </p>
+            )}
           </div>
 
           {/* Features */}
@@ -114,7 +123,7 @@ export function TierCard({ tier, index }: TierCardProps) {
                     'w-5 h-5 mt-0.5 shrink-0',
                     isHighlighted
                       ? 'text-primary'
-                      : tier.id === 'dominate'
+                      : tier.id === 'complete'
                       ? 'text-emerald-400'
                       : 'text-emerald-500'
                   )}
@@ -122,7 +131,7 @@ export function TierCard({ tier, index }: TierCardProps) {
                 <span
                   className={cn(
                     'text-sm',
-                    tier.id === 'dominate' ? 'text-slate-300' : 'text-slate-600'
+                    tier.id === 'complete' ? 'text-slate-300' : 'text-slate-600'
                   )}
                 >
                   {feature}
@@ -138,7 +147,7 @@ export function TierCard({ tier, index }: TierCardProps) {
                 'w-full font-bold transition-all',
                 isHighlighted
                   ? 'bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/30'
-                  : tier.id === 'dominate'
+                  : tier.id === 'complete'
                   ? 'bg-white text-slate-900 hover:bg-slate-100'
                   : 'bg-slate-900 hover:bg-slate-800 text-white'
               )}

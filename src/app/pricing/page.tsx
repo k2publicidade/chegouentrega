@@ -35,15 +35,14 @@ export default function PricingPage() {
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2">
               <Image
-                src="https://i.imgur.com/tGbfUvu.png"
+                src="/logo.webp"
                 alt="Chegou Entrega"
-                width={40}
+                width={160}
                 height={40}
-                className="w-8 h-8 md:w-10 md:h-10"
+                priority
+                quality={90}
+                className="max-w-[130px] md:max-w-[160px] h-auto w-auto"
               />
-              <span className="text-lg md:text-xl font-black text-slate-900">
-                Chegou<span className="text-primary">Entrega</span>
-              </span>
             </Link>
 
             {/* Desktop Navigation */}
@@ -147,17 +146,14 @@ export default function PricingPage() {
           <div className="grid md:grid-cols-4 gap-8 md:gap-12">
             {/* Brand */}
             <div className="md:col-span-2">
-              <Link href="/" className="flex items-center gap-2 mb-4">
+              <Link href="/" className="inline-block mb-4">
                 <Image
-                  src="https://i.imgur.com/tGbfUvu.png"
+                  src="/logo.webp"
                   alt="Chegou Entrega"
-                  width={40}
-                  height={40}
-                  className="w-10 h-10 brightness-0 invert"
+                  width={140}
+                  height={35}
+                  className="h-10 w-auto grayscale opacity-50 contrast-125"
                 />
-                <span className="text-xl font-black">
-                  Chegou<span className="text-primary">Entrega</span>
-                </span>
               </Link>
               <p className="text-slate-400 text-sm max-w-md">
                 Sistema de gestão de entregas para condomínios. Economize tempo,

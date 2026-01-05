@@ -46,51 +46,53 @@ export const pricingConfig: PricingConfig = {
 
   tiers: [
     {
-      id: "start",
-      name: "COMEÇAR",
-      price: 199,
-      quarterlyPrice: 519,
-      description: "Para testar a solução ou condomínios com poucas entregas",
+      id: "basic",
+      name: "BÁSICO",
+      price: 0,
+      quarterlyPrice: 0,
+      description: "Para experimentar o sistema sem compromisso",
       features: [
-        "Gestão de entregas com QR code",
-        "Histórico completo (quem recebeu, quando)",
-        "Suporte por WhatsApp (resposta até 4h)",
+        "Até 10 entregas por mês",
+        "Gestão básica com QR code",
+        "Histórico de 30 dias",
+        "Suporte por email",
       ],
-      cta: "Assinar por R$ 199/mês",
+      cta: "Começar Grátis",
       badge: null,
       highlight: false,
     },
     {
-      id: "grow",
-      name: "CRESCER",
-      price: 449,
-      quarterlyPrice: 1199,
-      description: "Para condomínios 50–100 unidades (seu caso típico)",
+      id: "advanced",
+      name: "AVANÇADO",
+      price: 129.99,
+      quarterlyPrice: 350,
+      description: "Para condomínios de pequeno e médio porte",
       features: [
-        "Tudo do COMEÇAR, mais:",
-        "Notificações automáticas (SMS + app para morador)",
+        "Entregas ilimitadas",
+        "Notificações automáticas por email",
+        "Histórico completo",
         "Relatórios mensais",
-        "Suporte prioritário (resposta até 2h)",
-        "Setup gratuito (a gente ativa para você)",
+        "Suporte prioritário por WhatsApp",
       ],
-      cta: "Assinar por R$ 449/mês",
-      badge: "RECOMENDADO",
+      cta: "Assinar por R$ 129,99/mês",
+      badge: "MAIS POPULAR",
       highlight: true,
     },
     {
-      id: "dominate",
-      name: "DOMINAR",
-      price: 899,
-      quarterlyPrice: 2399,
-      description: "Para redes de condomínios ou quem quer máxima automação",
+      id: "complete",
+      name: "COMPLETO",
+      price: 200,
+      quarterlyPrice: 540,
+      description: "Para grandes condomínios e redes",
       features: [
-        "Tudo do CRESCER, mais:",
-        "Suporte 24/7 (telefone + WhatsApp + email)",
-        "Integração com outros sistemas",
-        "Acompanhamento de 4 semanas",
+        "Tudo do Avançado, mais:",
+        "Notificações por SMS",
+        "Suporte 24/7",
+        "Integração com portaria eletrônica",
         "Relatórios avançados + analytics",
+        "Treinamento personalizado",
       ],
-      cta: "Assinar por R$ 899/mês",
+      cta: "Assinar por R$ 200/mês",
       badge: null,
       highlight: false,
     },
@@ -123,8 +125,8 @@ export const pricingConfig: PricingConfig = {
       answer: "Sem problema. Porteiro avisa pessoalmente (como faz hoje), mas tudo fica registrado no app. Zero risco de 'sumiu a entrega'.",
     },
     {
-      question: "Qual é o ponto de partida — qual tier escolho?",
-      answer: "90% dos condomínios escolhe CRESCER (R$ 449/mês). É o melhor custo-benefício. Mas se quer testar antes, começa por COMEÇAR (R$ 199).",
+      question: "Qual plano devo escolher?",
+      answer: "A maioria dos condomínios escolhe o AVANÇADO (R$ 129,99/mês). É o melhor custo-benefício com entregas ilimitadas. Se quer testar primeiro, comece pelo BÁSICO (gratuito).",
     },
     {
       question: "Vocês têm referências?",
@@ -141,10 +143,17 @@ export const pricingConfig: PricingConfig = {
 
 // Helper to format price in BRL
 export function formatPrice(price: number): string {
+  if (price === 0) {
+    return 'Grátis';
+  }
+
+  // Check if price has decimals
+  const hasDecimals = price % 1 !== 0;
+
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: hasDecimals ? 2 : 0,
+    maximumFractionDigits: hasDecimals ? 2 : 0,
   }).format(price);
 }
