@@ -1,0 +1,504 @@
+SISTEMA DE GERENCIAMENTO MASTER
+# SISTEMA DE GERENCIAMENTO MASTER - CondomTrack
+## Documento de Especificação Técnica e Arquitetura
+
+---
+
+## 1. VISÃO GERAL & OBJETIVOS
+
+Implementar uma **camada administrativa MASTER (Super Admin)** que permita gerenciamento centralizado 
+de TODOS os condomínios, planos, usuários e métricas do sistema CondomTrack.
+
+### Objetivos Principais:
+- ✅ Gerenciamento de planos de subscrição e modelos de precificação
+- ✅ Controle de status e ativação de condomínios
+- ✅ Monitoramento de usuários (admins e residentes)
+- ✅ Dashboard executivo com métricas consolidadas
+- ✅ Auditoria e logs de ações administrativas
+- ✅ Relatórios e exportação de dados
+- ✅ Gerenciamento de faturas e pagamentos (base para future)
+
+---
+
+## 2. ARQUITETURA DE DADOS
+
+### 2.1 NOVOS MODELOS PRISMA
+
+```prisma
+# Usuário Master/Super Admin
+model MasterAdmin {
+  id                String   @id @default(cuid())
+  authUserId        String   @unique          # Referência ao auth system
+  email             String   @unique
+  name              String
+  role              String   @default("SUPER_ADMIN")  # SUPER_ADMIN, MASTER_ANALYST
+  lastLoginAt       DateTime?
+  passwordChangedAt DateTime?
+  active            Boolean  @default(true)
+  permissions       String[] @default(["manage:all"])  # Array de permissões granulares
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  auditLogs         AuditLog[]
+
+  @@index([email, active])
+  @@map("master_admins")
+}
+
+# Planos de Subscrição
+model SubscriptionPlan {
+  id                String      @id @default(cuid())
+  name              String      @unique         # Ex: "Plano Básico", "Plano Premium"
+  description       String      @db.Text
+  monthlyPrice      Float
+  annualPrice       Float
+  
+  # Limites de features
+  maxApartments     Int         @default(100)
+  maxAdmins         Int         @default(2)
+  maxResidents      Int         @default(-1)    # -1 = unlimited
+  maxDeliveriesPerMonth Int     @default(-1)
+  
+  # Features incluídas
+  features          String[]    # Ex: ["qr_scanning", "email_notifications", "analytics_basic"]
+  
+  # Metadata
+  isActive          Boolean     @default(true)
+  displayOrder      Int         @default(0)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  
+  subscriptions     Subscription[]
+
+  @@index([isActive])
+  @@map("subscription_plans")
+}
+
+# Subscrições de Condomínios
+model Subscription {
+  id                String            @id @default(cuid())
+  condominiumId     String            @unique
+  planId            String
+  status            SubscriptionStatus @default(ACTIVE)  # ACTIVE, CANCELLED, SUSPENDED, EXPIRED
+  
+  # Datas
+  startDate         DateTime          @default(now())
+  renewalDate       DateTime
+  cancelledAt       DateTime?
+  
+  # Limites
+  currentUsageApartments    Int       @default(0)
+  currentUsageAdmins        Int       @default(0)
+  currentDeliveriesThisMonth Int      @default(0)
+  
+  # Controle
+  autoRenew         Boolean           @default(true)
+  notificationSent  Boolean           @default(false)
+  
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  
+  condominium       Condominium       @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
+  plan              SubscriptionPlan  @relation(fields: [planId], references: [id])
+  invoices          Invoice[]
+  usageHistory      UsageHistory[]
+
+  @@index([status, renewalDate])
+  @@index([condominiumId])
+  @@map("subscriptions")
+}
+
+# Histórico de uso
+model UsageHistory {
+  id                String          @id @default(cuid())
+  subscriptionId    String
+  metric            String          # Ex: "apartments_created", "deliveries_processed"
+  value             Int
+  quotaLimit        Int?
+  percentageUsed    Float
+  recordedAt        DateTime        @default(now())
+  
+  subscription      Subscription    @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId, recordedAt])
+  @@map("usage_history")
+}
+
+# Invoices/Faturas
+model Invoice {
+  id                String          @id @default(cuid())
+  subscriptionId    String
+  invoiceNumber     String          @unique
+  status            InvoiceStatus   @default(PENDING)  # PENDING, PAID, FAILED, CANCELLED
+  
+  # Valores
+  amount            Float
+  tax               Float           @default(0)
+  discount          Float           @default(0)
+  totalAmount       Float
+  
+  # Datas
+  issuedAt          DateTime        @default(now())
+  dueDate           DateTime
+  paidAt            DateTime?
+  
+  paymentMethod     String?         # Ex: "credit_card", "bank_transfer"
+  notes             String?         @db.Text
+  
+  subscription      Subscription    @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([status, dueDate])
+  @@index([subscriptionId])
+  @@map("invoices")
+}
+
+# Logs de Auditoria Master
+model AuditLog {
+  id                String          @id @default(cuid())
+  masterAdminId     String?         # Quem fez
+  action            String          # Ex: "SUBSCRIPTION_CREATED", "PLAN_UPDATED"
+  entityType        String          # Ex: "Condominium", "SubscriptionPlan"
+  entityId          String
+  description       String          @db.Text
+  
+  # Mudanças
+  beforeValue       String?         @db.Json
+  afterValue        String?         @db.Json
+  
+  ipAddress         String?
+  userAgent         String?
+  status            String          @default("SUCCESS")  # SUCCESS, FAILED, ATTEMPTED
+  
+  createdAt         DateTime        @default(now())
+  masterAdmin       MasterAdmin?    @relation(fields: [masterAdminId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt, action])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+# Enums
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  SUSPENDED
+  EXPIRED
+  TRIAL
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+3. ESTRUTURA DE ROTAS & APIs
+3.1 ROTAS MASTER ADMIN
+/master/
+├── dashboard/                    # Dashboard principal
+│   ├── page.tsx                 # Overview geral
+│   ├── analytics/               # Gráficos e métricas
+│   └── layout.tsx
+│
+├── condominiums/                # Gerenciamento de condomínios
+│   ├── page.tsx                 # Lista com filtros/busca
+│   ├── [id]/                    # Detalhes de condomínio
+│   │   ├── page.tsx
+│   │   ├── subscription/        # Subscrição do condomínio
+│   │   ├── users/               # Usuários (admins/residentes)
+│   │   └── analytics/           # Métricas específicas
+│   └── new/                     # Criar novo condomínio
+│
+├── plans/                       # Gerenciamento de planos
+│   ├── page.tsx                 # Lista de planos
+│   ├── new/                     # Criar plano
+│   └── [id]/                    # Editar plano
+│
+├── subscriptions/               # Gerenciamento de subscrições
+│   ├── page.tsx                 # Lista com filtros
+│   ├── [id]/                    # Detalhes
+│   └── reports/                 # Relatórios de subscrição
+│
+├── invoices/                    # Gerenciamento de faturas
+│   ├── page.tsx                 # Lista
+│   ├── [id]/                    # Detalhes
+│   └── reports/                 # Relatórios de receita
+│
+├── users/                       # Gerenciamento de master admins
+│   ├── page.tsx                 # Lista
+│   ├── new/                     # Criar novo
+│   └── [id]/                    # Editar/Details
+│
+├── audit-logs/                  # Auditoria
+│   ├── page.tsx                 # Logs com filtros
+│   └── export/                  # Exportar relatórios
+│
+└── settings/                    # Configurações master
+    └── page.tsx                 # Geral, integrações, etc
+
+3.2 ENDPOINTS API
+// Subscrições
+GET    /api/master/subscriptions              # Lista com filtros
+GET    /api/master/subscriptions/:id          # Detalhes
+POST   /api/master/subscriptions              # Criar
+PATCH  /api/master/subscriptions/:id          # Atualizar
+DELETE /api/master/subscriptions/:id          # Cancelar
+POST   /api/master/subscriptions/:id/suspend  # Suspender
+POST   /api/master/subscriptions/:id/renew    # Renovar
+GET    /api/master/subscriptions/:id/usage    # Uso atual
+
+// Planos
+GET    /api/master/plans                      # Lista
+POST   /api/master/plans                      # Criar
+PATCH  /api/master/plans/:id                  # Atualizar
+DELETE /api/master/plans/:id                  # Deletar
+
+// Condomínios (Master)
+GET    /api/master/condominiums               # Lista + status
+PATCH  /api/master/condominiums/:id/status    # Ativar/Desativar
+
+// Invoices
+GET    /api/master/invoices                   # Lista com filtros
+GET    /api/master/invoices/:id               # Detalhes
+POST   /api/master/invoices/:id/send          # Enviar por email
+GET    /api/master/invoices/export/csv        # Exportar CSV
+
+// Dashboard
+GET    /api/master/dashboard/metrics          # Métricas consolidadas
+GET    /api/master/dashboard/revenue          # Receita/MRR
+GET    /api/master/dashboard/churn            # Dados de churn
+GET    /api/master/dashboard/forecast         # Previsões
+
+// Auditoria
+GET    /api/master/audit-logs                 # Logs com filtros
+GET    /api/master/audit-logs/export          # Exportar
+
+// Master Admins
+GET    /api/master/users                      # Lista
+POST   /api/master/users                      # Criar
+PATCH  /api/master/users/:id                  # Atualizar
+DELETE /api/master/users/:id                  # Deletar
+
+4. COMPONENTES UI (Shadcn/Tailwind)
+4.1 Dashboard Master
+Header com MasterNav: Logo + condominiums counter + revenue KPI + alerts
+Stats Cards:
+Total Revenue (MRR/ARR)
+Active Subscriptions
+Churn Rate
+New Signups (mês)
+Charts:
+Revenue Trend (últimos 12 meses)
+Subscriptions by Plan (pizza)
+Usage vs Quota (por condomínio)
+Churn Timeline
+Tables:
+Recent Subscriptions
+Upcoming Renewals
+Failed Invoices
+4.2 Gerenciamento de Planos
+Plano Cards: Nome, preço, features, editar, deletar
+Plan Creator Form: Inputs para name, price, features (checkboxes), limites
+Feature Matrix: Visualização comparativa de plans
+4.3 Gerenciamento de Subscrições
+Subscription List Table:
+Condominium Name, Plan, Status, Renewal Date, Actions
+Filtros: Status, Plan, Renewal Range
+Search por nome condomínio
+Subscription Detail Modal/Page:
+Info geral
+Usage gauge (apartamentos, admins, etc)
+Histórico de mudanças
+Ações: Upgrade, Downgrade, Suspend, Renew
+4.4 Gerenciamento de Invoices
+Invoice List Table: Invoice #, Condominium, Amount, Status, Due Date
+Invoice PDF Generator: Template profissional
+Bulk Actions: Send, Resend, Mark as Paid
+4.5 Audit Trail
+Filtrable Log Table: User, Action, Entity, Timestamp, Status
+Log Detail Modal: Antes/Depois (diff visualizer)
+5. FLUXOS DE NEGÓCIO
+5.1 Onboarding de Novo Condomínio
+1. Master Admin cria Condominium
+2. Master Admin seleciona Plan
+3. Sistema cria Subscription com startDate
+4. Sistema gera Invoice (se plano pago)
+5. Email enviado ao admin do condomínio com welcome
+6. AuditLog registrado
+
+5.2 Upgrade/Downgrade de Plano
+1. Master Admin acessa subscription detail
+2. Clica "Change Plan"
+3. Seleciona novo plan
+4. Sistema calcula proration (pro-rata)
+5. Cria nova Invoice
+6. Atualiza Subscription com nova data de renovação
+7. Email notification ao condomínio
+8. AuditLog registrado
+
+5.3 Monitoramento de Quota
+1. Quando condomínio cria apartment/admin/delivery:
+   - Prisma trigger ou app logic incrementa UsageHistory
+   - Se atingir limite do plan: 
+     * Envia email de aviso
+     * Pode bloquear criação de novos (configurable)
+   - Master dashboard mostra % de uso
+
+5.4 Renovação Automática
+1. Cron job verifica Subscriptions com renewalDate próxima
+2. Se autoRenew = true:
+   - Gera nova Invoice
+   - Atualiza Subscription.renewalDate (+30/365 dias)
+   - Envia email
+3. Se falhar:
+   - Status muda para EXPIRED
+   - Desativa Condominium.active = false
+   - Notifica master e condomínio
+
+6. MIDDLEWARE & AUTENTICAÇÃO MASTER
+6.1 Camadas de Autenticação
+// middleware.ts - modificado
+if (path.startsWith('/master')) {
+  // Validar JWT master admin
+  // Verificar MasterAdmin.active = true
+  // Injetar headers: x-master-admin-id, x-master-role
+  // Log de acesso
+}
+
+6.2 Permissions Model
+// Master Admin pode ter diferentes níveis:
+- SUPER_ADMIN: Acesso total
+- FINANCE_ADMIN: Apenas invoices e subscriptions
+- ANALYST: Apenas read-only ao dashboard
+- SUPPORT_ADMIN: Gerenciar users e condominiums, sem financeiro
+
+// Validação em cada endpoint:
+if (!hasPermission(masterAdminId, 'manage:subscriptions')) {
+  return 401
+}
+
+7. MÉTRICAS & ANALYTICS
+7.1 Dashboard KPIs
+📊 Monthly Recurring Revenue (MRR)
+📈 Annual Recurring Revenue (ARR)
+🆕 New Subscriptions (mês/ano)
+❌ Churn Rate (%)
+💰 Average Revenue Per User (ARPU)
+🎯 Customer Lifetime Value (CLV)
+📦 Total Deliveries Processed (período)
+👥 Total Users (admins + residentes)
+⚠️  Overdue Invoices
+📅 Upcoming Renewals (próx. 30 dias)
+
+7.2 Relatórios Exportáveis
+Revenue Report: CSV com invoices, filtros por período
+Subscription Report: CSV com status de cada condomínio
+Usage Report: CSV de utilização de features por plan
+Churn Analysis: CSV com datas de cancelamento + motivos
+8. SEGURANÇA & CONFORMIDADE
+8.1 Proteções Obrigatórias
+✅ Master Admin senha com requisitos (12+ chars, numbers, symbols)
+✅ 2FA para login master (TOTP)
+✅ Todos os endpoints requerem x-master-admin-id validado
+✅ Rate limiting em login (5 tentativas/15 min)
+✅ AuditLog de TUDO: criação, edição, deleção
+✅ Soft deletes onde faz sentido (não deletar dados historicamente)
+✅ Hash de senhas com bcrypt (12 rounds)
+✅ JWT com expiração 1h (access), 7d (refresh)
+8.2 Data Privacy
+✅ Criptografia de dados sensíveis em repouso
+✅ Mascarar números de cartão em invoices
+✅ GDPR compliant exports
+✅ Right to be forgotten para condomínios deletados
+9. INTEGRATIONS (Future/Nice-to-Have)
+ Stripe/PagSeguro para pagamentos automáticos
+ Webhook para notificar condomínios de status changes
+ Slack integration para alerts críticos
+ Google Analytics integração
+ API pública para parceiros
+10. PRIORIZAÇÃO DE IMPLEMENTAÇÃO
+FASE 1 (MVP - Core):
+✅ Models Prisma (MasterAdmin, SubscriptionPlan, Subscription, AuditLog)
+✅ Auth Master Admin (JWT modificado)
+✅ Dashboard básico (stats cards, recent subs table)
+✅ Manage Plans (CRUD)
+✅ Manage Subscriptions (CRUD + status change)
+✅ AuditLog automation
+✅ Conditional Condominium activation by subscription
+FASE 2 (Essential):
+📊 Dashboard charts avançados
+💰 Invoice management (CRUD, send, mark paid)
+📋 Usage tracking e alerts
+📈 Detailed analytics/reports
+🔐 2FA para Master Admin
+📧 Email templates para notifications
+FASE 3 (Enhancement):
+🤖 Auto-renewal cron job
+💳 Stripe integration
+📝 PDF invoice generator
+📥 Bulk import de condomínios
+🔔 Slack/SMS alerts
+📊 Advanced forecasting
+11. VALIDAÇÕES & REGRAS DE NEGÓCIO
+Subscrição
+Plan não pode ser deletado se tem subscrições ativas
+Não pode downgrade se usage > novo plan limit
+Renewal date deve ser no futuro
+autoRenew só funciona se Invoice status = PAID
+Invoices
+Due date deve ser 7-30 dias após issue
+Total deve ser amount + tax - discount
+Status PAID só se amount recebido
+Não pode deletar paid invoices (soft delete)
+Master Admin
+Mínimo 1 SUPER_ADMIN sempre ativo
+Não pode deletar próprio usuário
+Password reset requer confirmação por email
+2FA activation requer TOTP seed backup
+12. BANCO DE DADOS - MIGRATIONS
+npx prisma migrate dev --name "add_master_system"
+npx prisma db push
+npx prisma generate
+
+13. VARIÁVEIS DE AMBIENTE NECESSÁRIAS
+# Master Admin
+NEXT_PUBLIC_MASTER_ENABLED=true
+MASTER_ADMIN_DEFAULT_EMAIL=admin@example.com
+MASTER_2FA_ISSUER=CondomTrack
+
+# Features
+FEATURE_AUTO_RENEWAL=true
+FEATURE_STRIPE_INTEGRATION=false
+FEATURE_USAGE_LIMITS=true
+
+# Notifications
+INVOICE_DUE_EMAIL_DAYS=3
+RENEWAL_REMINDER_DAYS=7
+
+14. TESTES
+Unit Tests
+Plan creation, validation
+Subscription status transitions
+Usage calculation
+Quota validation
+Integration Tests
+Full onboarding flow
+Upgrade/downgrade flow
+Invoice generation
+Auto-renewal
+E2E Tests (Cypress/Playwright)
+Master login
+Create condominium flow
+Change plan workflow
+View analytics
+RESUMO TÉCNICO
+Aspecto	Detalhes
+Models	6 novos (MasterAdmin, Plan, Subscription, UsageHistory, Invoice, AuditLog)
+Rotas	~25 novas rotas em /master/*
+APIs	~30 endpoints
+Componentes	~15 novos componentes
+Auth	JWT + 2FA (Phase 2)
+DB	PostgreSQL (existente)
+Escopo	~200-300 horas desenvolvimento
+Stack	Next.js 14, Prisma, Shadcn/UI, Tailwind, Recharts

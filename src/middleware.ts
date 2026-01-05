@@ -61,9 +61,18 @@ export async function middleware(request: NextRequest) {
     !path.includes("/register") &&
     !path.includes("/forgot-code");
 
+  // Protected master routes (excluding login)
+  const isProtectedMasterRoute =
+    path.startsWith("/master") &&
+    !path.includes("/login");
+
   // 1. Redirect unauthenticated users trying to access protected routes
   if (isProtectedAdminRoute && !user) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
+  }
+
+  if (isProtectedMasterRoute && !user) {
+    return NextResponse.redirect(new URL("/master/login", request.url));
   }
 
   // Residents use a custom cookie session properly, verify it exists

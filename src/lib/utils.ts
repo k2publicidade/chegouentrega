@@ -167,3 +167,13 @@ export function sanitizeFilename(filename: string): string {
     .replace(/[^a-z0-9]/gi, '_')
     .toLowerCase();
 }
+
+/**
+ * Format currency to Brazilian Real (BRL)
+ */
+export function formatCurrency(value: number): string {
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  }).format(value);
+}

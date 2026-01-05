@@ -9,18 +9,19 @@ datasource db {
 }
 
 model Condominium {
-  id             String          @id @default(cuid())
+  id             String               @id @default(cuid())
   name           String
   address        String?
   phone          String?
   adminEmail     String
-  active         Boolean         @default(true)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  active         Boolean              @default(true)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
   administrators Administrator[]
   apartments     Apartment[]
   deliveries     Delivery[]
   settings       CondominiumSettings?
+  subscription   Subscription?
 
   @@index([active])
   @@map("condominiums")
@@ -184,4 +185,143 @@ model CondominiumSettings {
   condominium             Condominium @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
 
   @@map("condominium_settings")
+}
+
+// ========================================
+// SISTEMA MASTER - SUPER ADMIN
+// ========================================
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  SUSPENDED
+  EXPIRED
+  TRIAL
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+model MasterAdmin {
+  id                String     @id @default(cuid())
+  authUserId        String     @unique
+  email             String     @unique
+  name              String
+  role              String     @default("SUPER_ADMIN")
+  lastLoginAt       DateTime?
+  passwordChangedAt DateTime?
+  active            Boolean    @default(true)
+  permissions       String[]   @default(["manage:all"])
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  auditLogs         AuditLog[]
+
+  @@index([email, active])
+  @@map("master_admins")
+}
+
+model SubscriptionPlan {
+  id                    String         @id @default(cuid())
+  name                  String         @unique
+  description           String         @db.Text
+  monthlyPrice          Float
+  annualPrice           Float
+  maxApartments         Int            @default(100)
+  maxAdmins             Int            @default(2)
+  maxResidents          Int            @default(-1)
+  maxDeliveriesPerMonth Int            @default(-1)
+  features              String[]
+  isActive              Boolean        @default(true)
+  displayOrder          Int            @default(0)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  subscriptions         Subscription[]
+
+  @@index([isActive])
+  @@map("subscription_plans")
+}
+
+model Subscription {
+  id                         String             @id @default(cuid())
+  condominiumId              String             @unique
+  planId                     String
+  status                     SubscriptionStatus @default(ACTIVE)
+  startDate                  DateTime           @default(now())
+  renewalDate                DateTime
+  cancelledAt                DateTime?
+  currentUsageApartments     Int                @default(0)
+  currentUsageAdmins         Int                @default(0)
+  currentDeliveriesThisMonth Int                @default(0)
+  autoRenew                  Boolean            @default(true)
+  notificationSent           Boolean            @default(false)
+  createdAt                  DateTime           @default(now())
+  updatedAt                  DateTime           @updatedAt
+  condominium                Condominium        @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
+  plan                       SubscriptionPlan   @relation(fields: [planId], references: [id])
+  invoices                   Invoice[]
+  usageHistory               UsageHistory[]
+
+  @@index([status, renewalDate])
+  @@index([condominiumId])
+  @@map("subscriptions")
+}
+
+model UsageHistory {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  metric         String
+  value          Int
+  quotaLimit     Int?
+  percentageUsed Float
+  recordedAt     DateTime     @default(now())
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId, recordedAt])
+  @@map("usage_history")
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  subscriptionId String
+  invoiceNumber  String        @unique
+  status         InvoiceStatus @default(PENDING)
+  amount         Float
+  tax            Float         @default(0)
+  discount       Float         @default(0)
+  totalAmount    Float
+  issuedAt       DateTime      @default(now())
+  dueDate        DateTime
+  paidAt         DateTime?
+  paymentMethod  String?
+  notes          String?       @db.Text
+  subscription   Subscription  @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([status, dueDate])
+  @@index([subscriptionId])
+  @@map("invoices")
+}
+
+model AuditLog {
+  id            String       @id @default(cuid())
+  masterAdminId String?
+  action        String
+  entityType    String
+  entityId      String
+  description   String       @db.Text
+  beforeValue   Json?
+  afterValue    Json?
+  ipAddress     String?
+  userAgent     String?
+  status        String       @default("SUCCESS")
+  createdAt     DateTime     @default(now())
+  masterAdmin   MasterAdmin? @relation(fields: [masterAdminId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt, action])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
 }
