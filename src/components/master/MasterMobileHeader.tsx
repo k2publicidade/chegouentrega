@@ -1,12 +1,13 @@
 "use client";
 
 import { memo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { PremiumAnimatedLogo } from "@/components/ui/PremiumAnimatedLogo";
-import { Search, X, ChevronLeft } from "lucide-react";
+import { Search, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { NotificationDropdown } from "@/components/shared/NotificationDropdown";
+import { SearchOverlay } from "@/components/shared/SearchOverlay";
 
 interface MasterMobileHeaderProps {
   title?: string;
@@ -14,7 +15,6 @@ interface MasterMobileHeaderProps {
   showBack?: boolean;
   showSearch?: boolean;
   showNotifications?: boolean;
-  onSearch?: (query: string) => void;
   className?: string;
 }
 
@@ -24,19 +24,10 @@ export const MasterMobileHeader = memo(function MasterMobileHeader({
   showBack = false,
   showSearch = true,
   showNotifications = true,
-  onSearch,
   className,
 }: MasterMobileHeaderProps) {
   const router = useRouter();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const handleSearchSubmit = () => {
-    if (onSearch && searchQuery.trim()) {
-      onSearch(searchQuery.trim());
-    }
-    setIsSearchOpen(false);
-  };
 
   return (
     <header
@@ -102,52 +93,13 @@ export const MasterMobileHeader = memo(function MasterMobileHeader({
       </div>
 
       {/* Search Overlay */}
-      <AnimatePresence>
-        {isSearchOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-slate-900/95 backdrop-blur-xl z-10"
-          >
-            <div className="flex items-center h-16 px-4 pt-safe gap-3">
-              {/* Search Input */}
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
-                <motion.input
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleSearchSubmit()}
-                  placeholder="Buscar..."
-                  autoFocus
-                  className={cn(
-                    "w-full h-11 pl-10 pr-4 rounded-xl",
-                    "bg-white/5 border border-white/10",
-                    "text-white placeholder:text-white/40",
-                    "focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20",
-                    "transition-all duration-200"
-                  )}
-                />
-              </div>
-
-              {/* Cancel Button */}
-              <motion.button
-                onClick={() => {
-                  setIsSearchOpen(false);
-                  setSearchQuery("");
-                }}
-                className="p-2.5 rounded-xl hover:bg-white/5 active:bg-white/10 transition-colors"
-                whileTap={{ scale: 0.9 }}
-              >
-                <X className="h-5 w-5 text-white/70" />
-              </motion.button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <SearchOverlay
+        panel="master"
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        variant="dark"
+        placeholder="Buscar condominios, planos, faturas..."
+      />
     </header>
   );
 });
