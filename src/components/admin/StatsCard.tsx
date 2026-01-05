@@ -1,10 +1,20 @@
 "use client";
 
-import { MiniChart } from '@/components/shared/Chart';
+import dynamic from 'next/dynamic';
 import { ArrowUpIcon, ArrowDownIcon, LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, useSpring, useTransform, animate } from 'framer-motion';
 import { useEffect, useRef } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+
+// Lazy load MiniChart to reduce bundle size (recharts: ~84KB)
+const MiniChart = dynamic(
+  () => import('@/components/shared/Chart').then(mod => ({ default: mod.MiniChart })),
+  {
+    loading: () => <Skeleton className="h-16 w-full rounded-lg" />,
+    ssr: false,
+  }
+);
 
 interface StatsCardProps {
   title: string;
