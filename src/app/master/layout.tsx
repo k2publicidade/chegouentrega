@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { MasterNav } from "@/components/master/MasterNav";
 import { MasterHeader } from "@/components/master/MasterHeader";
 import { Loader2 } from "lucide-react";
@@ -19,10 +19,20 @@ export default function MasterLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [user, setUser] = useState<MasterUser | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Check if we're on the login page
+  const isLoginPage = pathname === "/master/login";
+
   useEffect(() => {
+    // Skip auth check for login page
+    if (isLoginPage) {
+      setLoading(false);
+      return;
+    }
+
     async function checkAuth() {
       try {
         const response = await fetch("/master/api/auth/check");
@@ -40,7 +50,12 @@ export default function MasterLayout({
     }
 
     checkAuth();
-  }, [router]);
+  }, [router, isLoginPage]);
+
+  // For login page, just render children without layout
+  if (isLoginPage) {
+    return <>{children}</>;
+  }
 
   if (loading) {
     return (

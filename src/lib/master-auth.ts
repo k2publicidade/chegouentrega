@@ -53,12 +53,6 @@ export async function getMasterApiContext(request: NextRequest): Promise<MasterA
         return null;
     }
 
-    // Update last login
-    await prisma.masterAdmin.update({
-        where: { id: masterAdmin.id },
-        data: { lastLoginAt: new Date() },
-    });
-
     return {
         userId: masterAdmin.id,
         authUserId: user.id,
