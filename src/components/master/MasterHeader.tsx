@@ -55,8 +55,8 @@ export function MasterHeader({ user }: MasterHeaderProps) {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-gradient-to-r from-[#037fd2] to-[#0204bf]">
-      <div className="flex h-16 items-center justify-between px-4 lg:px-6">
-        <div className="flex items-center">
+      <div className="flex h-16 items-center justify-between pr-4 lg:pr-6">
+        <div className="flex items-center ml-[7px]">
           <PremiumAnimatedLogo size="lg" variant="white" />
         </div>
 
