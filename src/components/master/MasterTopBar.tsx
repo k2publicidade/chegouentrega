@@ -60,6 +60,7 @@ export function MasterTopBar({ user, sidebarCollapsed }: MasterTopBarProps) {
   };
 
   return (
+    <>
     <motion.header
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
@@ -182,7 +183,9 @@ export function MasterTopBar({ user, sidebarCollapsed }: MasterTopBarProps) {
         </div>
       </div>
 
-      {/* Search Overlay */}
+      </motion.header>
+
+      {/* Search Overlay - outside header to avoid stacking context issues */}
       <SearchOverlay
         panel="master"
         isOpen={isSearchOpen}
@@ -190,6 +193,6 @@ export function MasterTopBar({ user, sidebarCollapsed }: MasterTopBarProps) {
         variant="dark"
         placeholder="Buscar condominios, planos, faturas..."
       />
-    </motion.header>
+    </>
   );
 }
