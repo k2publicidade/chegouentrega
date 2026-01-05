@@ -3,9 +3,10 @@
 import { memo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PremiumAnimatedLogo } from "@/components/ui/PremiumAnimatedLogo";
-import { Bell, Search, X, ChevronLeft } from "lucide-react";
+import { Search, X, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
+import { NotificationDropdown } from "@/components/shared/NotificationDropdown";
 
 interface MasterMobileHeaderProps {
   title?: string;
@@ -13,7 +14,6 @@ interface MasterMobileHeaderProps {
   showBack?: boolean;
   showSearch?: boolean;
   showNotifications?: boolean;
-  notificationCount?: number;
   onSearch?: (query: string) => void;
   className?: string;
 }
@@ -24,7 +24,6 @@ export const MasterMobileHeader = memo(function MasterMobileHeader({
   showBack = false,
   showSearch = true,
   showNotifications = true,
-  notificationCount = 0,
   onSearch,
   className,
 }: MasterMobileHeaderProps) {
@@ -93,21 +92,11 @@ export const MasterMobileHeader = memo(function MasterMobileHeader({
 
           {/* Notifications */}
           {showNotifications && (
-            <motion.button
-              className="relative p-2.5 rounded-xl hover:bg-white/5 active:bg-white/10 transition-colors"
-              whileTap={{ scale: 0.9 }}
-            >
-              <Bell className="h-5 w-5 text-white/70" />
-              {notificationCount > 0 && (
-                <motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] flex items-center justify-center bg-gradient-to-r from-blue-500 to-blue-600 text-white text-[10px] font-bold rounded-full shadow-lg shadow-blue-500/30"
-                >
-                  {notificationCount > 9 ? "9+" : notificationCount}
-                </motion.span>
-              )}
-            </motion.button>
+            <NotificationDropdown
+              panel="master"
+              variant="dark"
+              triggerClassName="p-2.5 rounded-xl"
+            />
           )}
         </div>
       </div>

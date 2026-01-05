@@ -15,6 +15,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { LogOut, User, ChevronDown } from "lucide-react";
 import { PremiumAnimatedLogo } from "@/components/ui/PremiumAnimatedLogo";
+import { NotificationDropdown } from "@/components/shared/NotificationDropdown";
 
 interface MasterUser {
   id: string;
@@ -60,7 +61,10 @@ export function MasterHeader({ user }: MasterHeaderProps) {
           <PremiumAnimatedLogo size="lg" variant="white" />
         </div>
 
-        <DropdownMenu>
+        <div className="flex items-center gap-2">
+          <NotificationDropdown panel="master" variant="dark" />
+
+          <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="flex items-center gap-2">
               <Avatar className="h-8 w-8">
@@ -92,7 +96,8 @@ export function MasterHeader({ user }: MasterHeaderProps) {
               {loading ? "Saindo..." : "Sair"}
             </DropdownMenuItem>
           </DropdownMenuContent>
-        </DropdownMenu>
+          </DropdownMenu>
+        </div>
       </div>
     </header>
   );

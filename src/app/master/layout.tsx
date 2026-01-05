@@ -109,7 +109,6 @@ export default function MasterLayout({
       {/* Mobile Header */}
       <MasterMobileHeader
         showBack={isDetailPage}
-        notificationCount={3}
       />
 
       {/* Main Container */}
