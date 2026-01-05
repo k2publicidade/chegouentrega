@@ -3,7 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
-import { Check, Shield, Clock, Users, ChevronRight, Star, ArrowRight, Menu, X } from "lucide-react";
+import { Check, Shield, Clock, Users, ChevronRight, Star, ArrowRight, Menu, X, Package, QrCode, Zap } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChatWidget } from "@/components/chat";
 import { TiersSection } from "@/components/pricing";
@@ -31,6 +33,25 @@ const itemVariants = {
 export default function LandingPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hoveredFeature, setHoveredFeature] = useState<number | null>(null);
+
+  const heroFeatures = [
+    {
+      icon: <Package className="w-6 h-6" />,
+      title: 'Gestão de Encomendas',
+      description: 'Sistema completo para controle de entregas',
+    },
+    {
+      icon: <QrCode className="w-6 h-6" />,
+      title: 'QR Code Inteligente',
+      description: 'Entrega rápida e segura com código único',
+    },
+    {
+      icon: <Shield className="w-6 h-6" />,
+      title: 'Segurança Total',
+      description: 'Rastreamento completo de todas as encomendas',
+    },
+  ];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -158,85 +179,211 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative pt-24 pb-16 md:pt-48 md:pb-32 overflow-hidden">
-        {/* Background Elements */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-100/50 via-transparent to-transparent" />
-        <motion.div
-          animate={{ scale: [1, 1.2, 1], opacity: [0.1, 0.2, 0.1] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-20 left-10 w-48 h-48 md:w-72 md:h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20"
-        />
-        <motion.div
-          animate={{ scale: [1, 1.3, 1], opacity: [0.1, 0.2, 0.1] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          className="absolute top-40 right-10 w-48 h-48 md:w-72 md:h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20"
-        />
-
-        <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 relative z-10 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 border border-blue-100 text-blue-700 font-bold text-xs md:text-sm mb-8"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-            </span>
-            Logística Inteligente para Condomínios
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.8 }}
-            className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tight text-slate-900 mb-6 text-balance leading-[1.1]"
-          >
-            O Fim da <span className="text-gradient">Confusão</span> nas Encomendas
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.8 }}
-            className="text-lg md:text-xl text-slate-600 mb-10 max-w-2xl mx-auto leading-relaxed text-balance px-4"
-          >
-            Digitalize sua portaria, elimine o papel e garanta segurança total com nosso sistema inteligente via QR Code.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.8 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4 px-4"
-          >
-            <Link
-              href="/register"
-              className="w-full sm:w-auto px-8 py-4 bg-blue-600 text-white rounded-2xl font-black text-lg shadow-uplift hover:bg-blue-700 transition-all tap-feedback flex items-center justify-center gap-2"
+      <section className="min-h-screen bg-gradient-to-br from-background via-background to-blue-50/20 flex items-center justify-center px-4 py-20 pt-32">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            {/* Left Content */}
+            <motion.div
+              initial={{ opacity: 0, x: -50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             >
-              Criar Conta Grátis <ArrowRight className="w-5 h-5" />
-            </Link>
-            <Link
-              href="#demo"
-              className="w-full sm:w-auto px-8 py-4 bg-white text-slate-700 border border-slate-200 rounded-2xl font-bold text-lg hover:bg-slate-50 transition-all tap-feedback flex items-center justify-center gap-2"
-            >
-              Ver Demonstração
-            </Link>
-          </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+              >
+                <Badge className="mb-6 bg-[#037fd2]/10 text-[#037fd2] border-[#037fd2]/20 hover:bg-[#037fd2]/20">
+                  <Package className="w-3 h-3 mr-1" />
+                  Solução Completa para Condomínios
+                </Badge>
+              </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5, duration: 1 }}
-            className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-slate-500 font-medium"
-          >
-            <div className="flex items-center gap-2">
-              <Check className="w-4 h-4 text-green-500" /> Instalação Expressa
-            </div>
-            <span className="hidden sm:block h-1 w-1 bg-slate-300 rounded-full" />
-            <div className="flex items-center gap-2">
-              <Check className="w-4 h-4 text-green-500" /> 14 dias grátis
-            </div>
-          </motion.div>
+              <motion.h1
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="text-5xl md:text-7xl font-bold mb-6 leading-tight"
+              >
+                <span className="bg-gradient-to-r from-[#0204bf] via-[#037fd2] to-[#0204bf] bg-clip-text text-transparent">
+                  Logística Inteligente
+                </span>
+                <br />
+                <span className="text-foreground">para Condomínios</span>
+              </motion.h1>
+
+              <motion.h2
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="text-2xl md:text-3xl font-semibold mb-6 text-foreground"
+              >
+                O Fim da Confusão nas Encomendas
+              </motion.h2>
+
+              <motion.p
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="text-lg text-muted-foreground mb-8 max-w-xl"
+              >
+                Digitalize sua portaria, elimine o papel e garanta segurança total com nosso
+                sistema inteligente via QR Code.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6 }}
+                className="flex flex-col sm:flex-row gap-4 mb-8"
+              >
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Link href="/register">
+                    <button className="w-full sm:w-auto bg-gradient-to-r from-[#037fd2] to-[#0204bf] hover:from-[#0204bf] hover:to-[#037fd2] text-white shadow-lg shadow-[#037fd2]/30 h-14 px-8 text-lg font-semibold rounded-lg transition-all">
+                      Criar Conta Grátis
+                    </button>
+                  </Link>
+                </motion.div>
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <button
+                    onClick={() => document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' })}
+                    className="w-full sm:w-auto border-2 border-[#037fd2] text-[#037fd2] hover:bg-[#037fd2] hover:text-white h-14 px-8 text-lg font-semibold rounded-lg transition-all"
+                  >
+                    Ver Demonstração
+                  </button>
+                </motion.div>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.7 }}
+                className="flex items-center gap-6 flex-wrap"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-10 h-10 rounded-full bg-[#037fd2]/10 flex items-center justify-center">
+                    <Zap className="w-5 h-5 text-[#037fd2]" />
+                  </div>
+                  <span className="text-sm font-medium text-foreground">Instalação Expressa</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-10 h-10 rounded-full bg-[#037fd2]/10 flex items-center justify-center">
+                    <Clock className="w-5 h-5 text-[#037fd2]" />
+                  </div>
+                  <span className="text-sm font-medium text-foreground">14 dias grátis</span>
+                </div>
+              </motion.div>
+            </motion.div>
+
+            {/* Right Content - Feature Cards */}
+            <motion.div
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className="relative"
+            >
+              {/* Decorative gradient background */}
+              <motion.div
+                animate={{
+                  scale: [1, 1.2, 1],
+                  rotate: [0, 90, 0],
+                }}
+                transition={{
+                  duration: 20,
+                  repeat: Infinity,
+                  ease: 'linear',
+                }}
+                className="absolute inset-0 bg-gradient-to-r from-[#037fd2]/20 to-[#0204bf]/20 blur-3xl"
+              />
+
+              <div className="relative space-y-4">
+                {heroFeatures.map((feature, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, x: 50 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.3 + index * 0.1 }}
+                    onHoverStart={() => setHoveredFeature(index)}
+                    onHoverEnd={() => setHoveredFeature(null)}
+                  >
+                    <motion.div
+                      animate={{
+                        scale: hoveredFeature === index ? 1.05 : 1,
+                        x: hoveredFeature === index ? 10 : 0,
+                      }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <Card className="p-6 bg-white/80 backdrop-blur-sm border-border hover:border-[#037fd2]/50 transition-all duration-300 hover:shadow-lg hover:shadow-[#037fd2]/10">
+                        <div className="flex items-start gap-4">
+                          <motion.div
+                            animate={{
+                              rotate: hoveredFeature === index ? 360 : 0,
+                              scale: hoveredFeature === index ? 1.1 : 1,
+                            }}
+                            transition={{ duration: 0.6 }}
+                            className="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-[#037fd2] to-[#0204bf] flex items-center justify-center text-white shadow-lg"
+                          >
+                            {feature.icon}
+                          </motion.div>
+                          <div className="flex-1">
+                            <h3 className="text-xl font-semibold mb-2 text-foreground">
+                              {feature.title}
+                            </h3>
+                            <p className="text-muted-foreground">{feature.description}</p>
+                          </div>
+                        </div>
+                      </Card>
+                    </motion.div>
+                  </motion.div>
+                ))}
+
+                {/* Stats Card */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.8 }}
+                >
+                  <Card className="p-6 bg-gradient-to-br from-[#037fd2] to-[#0204bf] border-0 shadow-2xl shadow-[#037fd2]/30">
+                    <div className="grid grid-cols-3 gap-4 text-center text-white">
+                      <div>
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ delay: 1, type: 'spring' }}
+                          className="text-3xl font-bold mb-1"
+                        >
+                          500+
+                        </motion.div>
+                        <div className="text-sm text-white/80">Condomínios</div>
+                      </div>
+                      <div>
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ delay: 1.1, type: 'spring' }}
+                          className="text-3xl font-bold mb-1"
+                        >
+                          50k+
+                        </motion.div>
+                        <div className="text-sm text-white/80">Encomendas</div>
+                      </div>
+                      <div>
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ delay: 1.2, type: 'spring' }}
+                          className="text-3xl font-bold mb-1"
+                        >
+                          99.9%
+                        </motion.div>
+                        <div className="text-sm text-white/80">Precisão</div>
+                      </div>
+                    </div>
+                  </Card>
+                </motion.div>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
