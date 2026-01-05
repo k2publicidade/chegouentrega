@@ -63,15 +63,20 @@ export default function LandingPage() {
             </Link>
 
             <div className="hidden md:flex items-center space-x-8">
-              {["Funcionalidades", "Soluções", "Depoimentos"].map((item, i) => (
+              {[
+                { label: "Funcionalidades", href: "#funcionalidades" },
+                { label: "Preços", href: "/pricing" },
+                { label: "Soluções", href: "#soluções" },
+                { label: "Depoimentos", href: "#depoimentos" },
+              ].map((item, i) => (
                 <motion.div
-                  key={item}
+                  key={item.label}
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 * i }}
                 >
-                  <Link href={`#${item.toLowerCase()}`} className="text-slate-600 hover:text-blue-600 font-semibold transition-colors">
-                    {item}
+                  <Link href={item.href} className="text-slate-600 hover:text-blue-600 font-semibold transition-colors">
+                    {item.label}
                   </Link>
                 </motion.div>
               ))}
@@ -444,7 +449,7 @@ export default function LandingPage() {
                 <li><Link href="#" className="hover:text-blue-600 transition-colors">Funcionalidades</Link></li>
                 <li><Link href="#" className="hover:text-blue-600 transition-colors">Para Síndicos</Link></li>
                 <li><Link href="#" className="hover:text-blue-600 transition-colors">Portaria</Link></li>
-                <li><Link href="#" className="hover:text-blue-600 transition-colors">Preços</Link></li>
+                <li><Link href="/pricing" className="hover:text-blue-600 transition-colors">Preços</Link></li>
               </ul>
             </div>
 
