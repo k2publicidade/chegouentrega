@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function AdminDashboardError({
   error,
@@ -20,55 +20,77 @@ export default function AdminDashboardError({
   }, [error]);
 
   return (
-    <div className="min-h-[600px] flex items-center justify-center p-6">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4 h-14 w-14 rounded-full bg-red-100 flex items-center justify-center">
-            <AlertTriangle className="h-7 w-7 text-red-600" />
+    <div
+      className="min-h-[600px] flex items-center justify-center p-6"
+      role="alert"
+      aria-live="assertive"
+    >
+      <div className="w-full max-w-md space-y-6">
+        {/* Error Icon */}
+        <div className="flex justify-center">
+          <div className="h-14 w-14 rounded-full bg-rose-100 flex items-center justify-center">
+            <AlertTriangle
+              className="h-7 w-7 text-rose-600"
+              aria-hidden="true"
+            />
           </div>
-          <CardTitle className="text-xl text-gray-900">
+        </div>
+
+        {/* Error Content */}
+        <div className="text-center space-y-3">
+          <h1 className="text-2xl font-black text-slate-900">
             Erro no Painel Administrativo
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="text-center">
-          <p className="text-gray-600 mb-4">
+          </h1>
+          <p className="text-slate-600 font-medium">
             Ocorreu um erro inesperado. Por favor, tente novamente ou entre em contato com o suporte se o problema persistir.
           </p>
-          {process.env.NODE_ENV === 'development' && (
-            <details className="mt-4 text-left">
-              <summary className="cursor-pointer text-sm text-gray-500 hover:text-gray-700">
-                Detalhes do erro (desenvolvimento)
-              </summary>
-              <pre className="mt-2 p-3 bg-gray-100 rounded text-xs overflow-auto max-h-48 whitespace-pre-wrap">
+        </div>
+
+        {/* Development Error Details */}
+        {process.env.NODE_ENV === 'development' && (
+          <details className="rounded-lg border border-slate-200 bg-white p-4">
+            <summary className="cursor-pointer font-bold text-slate-700 hover:text-slate-900 select-none">
+              📋 Detalhes do erro (desenvolvimento)
+            </summary>
+            <div className="mt-3 space-y-2">
+              <pre className="p-3 bg-slate-50 rounded text-xs overflow-auto max-h-48 whitespace-pre-wrap font-mono text-slate-700">
                 {error.message}
                 {error.stack && `\n\n${error.stack}`}
               </pre>
               {error.digest && (
-                <p className="mt-2 text-xs text-gray-400">
+                <p className="text-xs text-slate-400 font-mono">
                   Digest: {error.digest}
                 </p>
               )}
-            </details>
-          )}
-        </CardContent>
-        <CardFooter className="flex gap-3 justify-center">
-          <Button
-            variant="outline"
-            onClick={() => window.location.href = '/admin'}
-            className="flex items-center gap-2"
-          >
-            <Home className="h-4 w-4" />
-            Dashboard
-          </Button>
+            </div>
+          </details>
+        )}
+
+        {/* Action Buttons */}
+        <div className="flex flex-col gap-3">
           <Button
             onClick={() => reset()}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700"
+            className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl flex items-center justify-center gap-2 transition-all tap-feedback"
+            aria-label="Tentar carregar o painel novamente"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw className="h-5 w-5" />
             Tentar novamente
           </Button>
-        </CardFooter>
-      </Card>
+
+          <Link href="/admin" className="w-full">
+            <Button
+              variant="outline"
+              className="w-full h-12 border-slate-200 font-bold rounded-2xl flex items-center justify-center gap-2 transition-all tap-feedback"
+              asChild
+            >
+              <span>
+                <Home className="h-5 w-5" />
+                Dashboard
+              </span>
+            </Button>
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

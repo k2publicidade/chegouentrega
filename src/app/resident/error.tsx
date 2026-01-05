@@ -3,7 +3,6 @@
 import { useEffect } from 'react';
 import { AlertTriangle, RefreshCw, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function ResidentError({
   error,
@@ -29,55 +28,81 @@ export default function ResidentError({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-blue-50 to-indigo-100">
-      <Card className="w-full max-w-md shadow-xl">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4 h-14 w-14 rounded-full bg-red-100 flex items-center justify-center">
-            <AlertTriangle className="h-7 w-7 text-red-600" />
+    <div
+      className="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-slate-50 to-slate-100"
+      role="alert"
+      aria-live="assertive"
+    >
+      <div className="w-full max-w-md space-y-6">
+        {/* Error Icon */}
+        <div className="flex justify-center">
+          <div className="h-16 w-16 rounded-full bg-rose-100 flex items-center justify-center">
+            <AlertTriangle
+              className="h-8 w-8 text-rose-600"
+              aria-hidden="true"
+            />
           </div>
-          <CardTitle className="text-xl text-gray-900">
+        </div>
+
+        {/* Error Content */}
+        <div className="text-center space-y-3">
+          <h1 className="text-3xl font-black text-slate-900">
             Ops! Algo deu errado
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="text-center">
-          <p className="text-gray-600 mb-4">
+          </h1>
+          <p className="text-slate-600 font-medium">
             Ocorreu um erro ao carregar suas informações. Tente novamente ou faça login novamente.
           </p>
-          {process.env.NODE_ENV === 'development' && (
-            <details className="mt-4 text-left">
-              <summary className="cursor-pointer text-sm text-gray-500 hover:text-gray-700">
-                Detalhes do erro (desenvolvimento)
-              </summary>
-              <pre className="mt-2 p-3 bg-gray-100 rounded text-xs overflow-auto max-h-48 whitespace-pre-wrap">
+        </div>
+
+        {/* Development Error Details */}
+        {process.env.NODE_ENV === 'development' && (
+          <details className="rounded-lg border border-slate-200 bg-white p-4">
+            <summary className="cursor-pointer font-bold text-slate-700 hover:text-slate-900 select-none">
+              📋 Detalhes do erro (desenvolvimento)
+            </summary>
+            <div className="mt-3 space-y-2">
+              <pre className="p-3 bg-slate-50 rounded text-xs overflow-auto max-h-48 whitespace-pre-wrap font-mono text-slate-700">
                 {error.message}
                 {error.stack && `\n\n${error.stack}`}
               </pre>
               {error.digest && (
-                <p className="mt-2 text-xs text-gray-400">
+                <p className="text-xs text-slate-400 font-mono">
                   Digest: {error.digest}
                 </p>
               )}
-            </details>
-          )}
-        </CardContent>
-        <CardFooter className="flex gap-3 justify-center">
+            </div>
+          </details>
+        )}
+
+        {/* Action Buttons */}
+        <div className="flex flex-col gap-3">
+          <Button
+            onClick={() => reset()}
+            className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl flex items-center justify-center gap-2 transition-all tap-feedback"
+            aria-label="Tentar carregar a página novamente"
+          >
+            <RefreshCw className="h-5 w-5" />
+            Tentar novamente
+          </Button>
+
           <Button
             variant="outline"
             onClick={handleLogout}
-            className="flex items-center gap-2"
+            className="w-full h-12 border-slate-200 font-bold rounded-2xl flex items-center justify-center gap-2 transition-all tap-feedback"
+            aria-label="Fazer logout e retornar ao login"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-5 w-5" />
             Sair
           </Button>
-          <Button
-            onClick={() => reset()}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Tentar novamente
-          </Button>
-        </CardFooter>
-      </Card>
+        </div>
+
+        {/* Support Message */}
+        <div className="text-center">
+          <p className="text-xs text-slate-500 font-medium">
+            Se o problema persistir, entre em contato com o suporte.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
