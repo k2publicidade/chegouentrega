@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { deliverySchema, type DeliveryInput } from '@/lib/validators';
@@ -17,10 +18,25 @@ import {
 import { FormField } from '@/components/shared/FormField';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatApartment } from '@/lib/utils';
-import { LabelScanner } from './LabelScanner';
 import { ScanPreview } from './ScanPreview';
 import { Camera, Sparkles } from 'lucide-react';
 import type { Apartment, SizeType } from '@prisma/client';
+
+// Lazy load LabelScanner - heavy component with tesseract.js (2.3MB)
+const LabelScanner = dynamic(
+  () => import('./LabelScanner').then(mod => ({ default: mod.LabelScanner })),
+  {
+    loading: () => (
+      <div className="flex items-center justify-center w-full h-96 bg-slate-100 rounded-lg">
+        <div className="text-center space-y-3">
+          <div className="h-8 w-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" />
+          <p className="text-slate-600 font-bold">Carregando câmera de etiqueta...</p>
+        </div>
+      </div>
+    ),
+    ssr: false
+  }
+);
 
 interface ScanResult {
   trackingNumber: string | null;

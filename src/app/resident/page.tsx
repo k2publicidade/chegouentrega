@@ -2,13 +2,29 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { StatusBadge } from '@/components/shared/StatusBadge';
-import { QRScanner } from '@/components/resident/QRScanner';
 import { DeliveryCard } from '@/components/resident/DeliveryCard';
+
+// Lazy load QRScanner - heavy component with html5-qrcode
+const QRScanner = dynamic(
+  () => import('@/components/resident/QRScanner').then(mod => ({ default: mod.QRScanner })),
+  {
+    loading: () => (
+      <div className="flex items-center justify-center w-full h-96 bg-slate-100 rounded-lg">
+        <div className="text-center space-y-3">
+          <div className="h-8 w-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto" />
+          <p className="text-slate-600 font-bold">Carregando câmera...</p>
+        </div>
+      </div>
+    ),
+    ssr: false
+  }
+);
 import { UrgencyBanner } from '@/components/resident/UrgencyBanner';
 import { GamificationCard } from '@/components/resident/GamificationCard';
 import { EmptyState } from '@/components/resident/EmptyState';
