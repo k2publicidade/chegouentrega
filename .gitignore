@@ -42,3 +42,7 @@ nul
 
 # Auto Claude data directory
 .auto-claude/
+
+# Claude Code settings
+.claude/settings.local.json
+.claude_settings.json
