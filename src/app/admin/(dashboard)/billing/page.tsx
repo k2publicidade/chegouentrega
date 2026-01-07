@@ -99,7 +99,9 @@ export default async function BillingPage() {
         {/* Right Column - Usage Stats */}
         <DashboardEntranceItem className="lg:col-span-4 space-y-8">
           <UsageCard
-            planType={subscription?.plan.planType}
+            planName={subscription?.plan.name || 'Basic'}
+            maxApartments={subscription?.plan.maxApartments || 50}
+            maxAdmins={subscription?.plan.maxAdmins || 2}
             apartmentCount={apartmentCount}
             adminCount={adminCount}
           />

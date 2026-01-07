@@ -1,20 +1,28 @@
 'use client';
 
-import { PlanType, PLAN_LIMITS } from '@/config/plans';
 import { Progress } from '@/components/ui/progress';
 import { Building2, Users, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 
 interface UsageCardProps {
-  planType?: PlanType;
+  planName: string;
+  maxApartments: number;
+  maxAdmins: number;
   apartmentCount: number;
   adminCount: number;
 }
 
-export function UsageCard({ planType = 'BASIC', apartmentCount, adminCount }: UsageCardProps) {
+export function UsageCard({ planName, maxApartments, maxAdmins, apartmentCount, adminCount }: UsageCardProps) {
   const router = useRouter();
-  const limits = PLAN_LIMITS[planType];
+
+  // Convert -1 (unlimited) to null
+  const limits = {
+    apartments: maxApartments > 0 ? maxApartments : null,
+    administrators: maxAdmins > 0 ? maxAdmins : null,
+    name: planName,
+    description: '',
+  };
 
   const getUsagePercentage = (current: number, limit: number | null): number => {
     if (limit === null) return 0; // Ilimitado
@@ -108,7 +116,7 @@ export function UsageCard({ planType = 'BASIC', apartmentCount, adminCount }: Us
         </div>
 
         {/* Upgrade CTA */}
-        {(apartmentPercentage >= 75 || adminPercentage >= 75) && planType !== 'ENTERPRISE' && (
+        {(apartmentPercentage >= 75 || adminPercentage >= 75) && limits.apartments !== null && (
           <div className="pt-4 border-t border-slate-100">
             <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl space-y-3">
               <p className="text-sm font-black text-slate-900">
