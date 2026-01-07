@@ -117,9 +117,16 @@ async function createUsageHistoryRecord(condominiumId: string) {
     const subscription = await prisma.subscription.findUnique({
       where: { condominiumId },
       select: {
+        id: true,
         currentUsageApartments: true,
         currentUsageAdmins: true,
         currentDeliveriesThisMonth: true,
+        plan: {
+          select: {
+            maxApartments: true,
+            maxAdmins: true,
+          },
+        },
       },
     });
 
@@ -127,15 +134,41 @@ async function createUsageHistoryRecord(condominiumId: string) {
       return;
     }
 
-    await prisma.usageHistory.create({
-      data: {
-        condominiumId,
-        apartmentCount: subscription.currentUsageApartments,
-        adminCount: subscription.currentUsageAdmins,
-        deliveryCount: subscription.currentDeliveriesThisMonth,
-        recordedAt: new Date(),
+    // Create separate records for each metric
+    const metrics = [
+      {
+        metric: 'apartments',
+        value: subscription.currentUsageApartments,
+        quotaLimit: subscription.plan.maxApartments > 0 ? subscription.plan.maxApartments : null,
       },
-    });
+      {
+        metric: 'administrators',
+        value: subscription.currentUsageAdmins,
+        quotaLimit: subscription.plan.maxAdmins > 0 ? subscription.plan.maxAdmins : null,
+      },
+      {
+        metric: 'deliveries_monthly',
+        value: subscription.currentDeliveriesThisMonth,
+        quotaLimit: null,
+      },
+    ];
+
+    for (const metric of metrics) {
+      const percentageUsed = metric.quotaLimit
+        ? (metric.value / metric.quotaLimit) * 100
+        : 0;
+
+      await prisma.usageHistory.create({
+        data: {
+          subscriptionId: subscription.id,
+          metric: metric.metric,
+          value: metric.value,
+          quotaLimit: metric.quotaLimit,
+          percentageUsed,
+          recordedAt: new Date(),
+        },
+      });
+    }
   } catch (error) {
     console.error('Error creating usage history record:', error);
   }

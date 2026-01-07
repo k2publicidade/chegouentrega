@@ -53,10 +53,12 @@ export default async function BillingPage() {
     : [];
 
   // Fetch usage data
-  const usageHistory = await prisma.usageHistory.findFirst({
-    where: { condominiumId },
-    orderBy: { recordedAt: 'desc' },
-  });
+  const usageHistory = subscription
+    ? await prisma.usageHistory.findFirst({
+        where: { subscriptionId: subscription.id },
+        orderBy: { recordedAt: 'desc' },
+      })
+    : null;
 
   // Count current usage
   const db = createTenantPrisma(condominiumId);
