@@ -43,12 +43,14 @@ export default async function BillingPage() {
     },
   });
 
-  // Fetch invoices
-  const invoices = await prisma.invoice.findMany({
-    where: { condominiumId },
-    orderBy: { createdAt: 'desc' },
-    take: 10,
-  });
+  // Fetch invoices through subscription
+  const invoices = subscription
+    ? await prisma.invoice.findMany({
+        where: { subscriptionId: subscription.id },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+      })
+    : [];
 
   // Fetch usage data
   const usageHistory = await prisma.usageHistory.findFirst({
