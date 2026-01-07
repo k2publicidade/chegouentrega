@@ -140,6 +140,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create portal session
+    const stripe = getStripe();
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: subscription.stripeCustomerId,
       return_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/admin/billing`,
