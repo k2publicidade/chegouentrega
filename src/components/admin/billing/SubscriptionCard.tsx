@@ -71,7 +71,7 @@ export function SubscriptionCard({ subscription, condominiumName }: Subscription
   };
 
   const isTrialOrSuspended = subscription.status === 'TRIAL' || subscription.status === 'SUSPENDED';
-  const canUpgrade = subscription.plan.planType !== 'ENTERPRISE';
+  const canUpgrade = subscription.plan.name !== 'Enterprise' && subscription.plan.name !== 'Completo';
 
   return (
     <div className="bg-white border border-slate-100 shadow-premium rounded-[2.5rem] overflow-hidden">
@@ -92,7 +92,7 @@ export function SubscriptionCard({ subscription, condominiumName }: Subscription
               {new Intl.NumberFormat('pt-BR', {
                 style: 'currency',
                 currency: 'BRL'
-              }).format(subscription.plan.price)}
+              }).format(subscription.plan.monthlyPrice)}
             </div>
             <div className="text-sm text-slate-500 font-bold uppercase tracking-wider">
               por mês

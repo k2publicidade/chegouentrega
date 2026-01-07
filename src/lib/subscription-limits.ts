@@ -1,6 +1,5 @@
 import { prisma, createTenantPrisma } from '@/lib/prisma';
-import { PLAN_LIMITS, checkLimit, type LimitedResource, LimitStatus, type LimitCheckResult } from '@/config/plans';
-import type { PlanType } from '@prisma/client';
+import { checkLimit, type LimitedResource, LimitStatus, type LimitCheckResult } from '@/config/plans';
 
 /**
  * Obtém os limites e uso atual da assinatura de um condomínio
@@ -23,15 +22,16 @@ export async function getSubscriptionLimits(condominiumId: string) {
     prisma.administrator.count({ where: { condominiumId } }),
   ]);
 
-  const planLimits = PLAN_LIMITS[subscription.plan.planType as PlanType];
+  // Convert database limits to proper format (0 or negative = unlimited)
+  const maxApartments = subscription.plan.maxApartments > 0 ? subscription.plan.maxApartments : null;
+  const maxAdmins = subscription.plan.maxAdmins > 0 ? subscription.plan.maxAdmins : null;
 
   return {
-    planType: subscription.plan.planType,
     planName: subscription.plan.name,
     status: subscription.status,
     limits: {
-      apartments: planLimits.apartments,
-      administrators: planLimits.administrators,
+      apartments: maxApartments,
+      administrators: maxAdmins,
     },
     usage: {
       apartments: apartmentCount,
@@ -139,24 +139,8 @@ export async function hasFeature(
     return false;
   }
 
-  const planType = subscription.plan.planType;
-
-  // Features por plano (pode ser expandido)
-  const features: Record<string, PlanType[]> = {
-    // Exemplos de features premium
-    'advanced_analytics': ['PRO', 'ENTERPRISE'],
-    'api_access': ['ENTERPRISE'],
-    'priority_support': ['PRO', 'ENTERPRISE'],
-    'custom_branding': ['ENTERPRISE'],
-  };
-
-  const allowedPlans = features[feature];
-  if (!allowedPlans) {
-    // Feature não definida = disponível para todos
-    return true;
-  }
-
-  return allowedPlans.includes(planType as PlanType);
+  // Check if feature is in plan's features array
+  return subscription.plan.features.includes(feature);
 }
 
 /**
@@ -187,40 +171,42 @@ export async function checkMultipleResources(
  */
 export async function getUpgradeInfo(condominiumId: string) {
   const data = await getSubscriptionLimits(condominiumId);
-  const planType = data.planType as PlanType;
+  const currentPlanName = data.planName;
 
-  // Definir próximo plano
-  const upgradePath: Record<PlanType, PlanType | null> = {
-    BASIC: 'PRO',
-    PRO: 'ENTERPRISE',
-    ENTERPRISE: null,
-  };
+  // Get all active plans from database
+  const plans = await prisma.subscriptionPlan.findMany({
+    where: { isActive: true },
+    orderBy: { displayOrder: 'asc' },
+  });
 
-  const nextPlan = upgradePath[planType];
+  // Find current plan index
+  const currentIndex = plans.findIndex(p => p.name === currentPlanName);
 
-  if (!nextPlan) {
-    return null; // Já está no plano máximo
+  if (currentIndex === -1 || currentIndex === plans.length - 1) {
+    return null; // Plan not found or already at max plan
   }
 
-  const nextPlanLimits = PLAN_LIMITS[nextPlan];
+  const nextPlan = plans[currentIndex + 1];
+  const nextMaxApartments = nextPlan.maxApartments > 0 ? nextPlan.maxApartments : null;
+  const nextMaxAdmins = nextPlan.maxAdmins > 0 ? nextPlan.maxAdmins : null;
 
   return {
-    currentPlan: planType,
-    nextPlan,
+    currentPlan: currentPlanName,
+    nextPlan: nextPlan.name,
     benefits: {
       apartments: {
         current: data.limits.apartments,
-        next: nextPlanLimits.apartments,
-        increase: nextPlanLimits.apartments === null
+        next: nextMaxApartments,
+        increase: nextMaxApartments === null
           ? 'Ilimitado'
-          : `+${(nextPlanLimits.apartments || 0) - (data.limits.apartments || 0)}`,
+          : `+${(nextMaxApartments || 0) - (data.limits.apartments || 0)}`,
       },
       administrators: {
         current: data.limits.administrators,
-        next: nextPlanLimits.administrators,
-        increase: nextPlanLimits.administrators === null
+        next: nextMaxAdmins,
+        increase: nextMaxAdmins === null
           ? 'Ilimitado'
-          : `+${(nextPlanLimits.administrators || 0) - (data.limits.administrators || 0)}`,
+          : `+${(nextMaxAdmins || 0) - (data.limits.administrators || 0)}`,
       },
     },
   };

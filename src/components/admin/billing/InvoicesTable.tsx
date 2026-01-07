@@ -101,7 +101,7 @@ export function InvoicesTable({ invoices }: InvoicesTableProps) {
                 </td>
                 <td className="px-6 py-4">
                   <div className="text-sm font-semibold text-slate-700">
-                    {invoice.description || 'Assinatura Mensal'}
+                    Assinatura Mensal
                   </div>
                   {invoice.stripeInvoiceId && (
                     <div className="text-xs text-slate-400 font-mono mt-1">

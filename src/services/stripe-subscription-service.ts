@@ -609,11 +609,12 @@ export class StripeWebhookService {
       for (const admin of admins) {
         await prisma.notification.create({
           data: {
-            userId: admin.id,
+            recipientType: 'ADMIN',
+            recipientId: admin.id,
             type: 'INVOICE_PAID',
             title: 'Pagamento Confirmado',
             message: `Seu pagamento de ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format((stripeInvoice.amount_paid || 0) / 100)} foi processado com sucesso.`,
-            read: false,
+            isRead: false,
           },
         });
       }
@@ -662,11 +663,12 @@ export class StripeWebhookService {
         for (const admin of admins) {
           await prisma.notification.create({
             data: {
-              userId: admin.id,
+              recipientType: 'ADMIN',
+              recipientId: admin.id,
               type: 'INVOICE_FAILED',
               title: 'Falha no Pagamento',
               message: `Houve um problema ao processar seu pagamento de ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format((stripeInvoice.amount_due || 0) / 100)}. Por favor, atualize suas informações de pagamento.`,
-              read: false,
+              isRead: false,
             },
           });
         }
