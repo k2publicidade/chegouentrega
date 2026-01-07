@@ -59,6 +59,24 @@ export class StripePlanService {
       await stripe.prices.update(plan.stripeMonthlyPriceId, { active: false });
     }
 
+    // Create semiannual price (if exists)
+    let semiannualPriceId = plan.stripeSemiannualPriceId;
+    if (plan.semiannualPrice) {
+      const semiannualPrice = await stripe.prices.create({
+        product: productId,
+        unit_amount: formatPriceForStripe(plan.semiannualPrice),
+        currency: 'brl',
+        recurring: { interval: 'month', interval_count: 6 }, // 6 months
+        metadata: { planId: plan.id, billingPeriod: 'semiannual' },
+      });
+      semiannualPriceId = semiannualPrice.id;
+
+      // Archive old semiannual price if exists
+      if (plan.stripeSemiannualPriceId) {
+        await stripe.prices.update(plan.stripeSemiannualPriceId, { active: false });
+      }
+    }
+
     // Create annual price
     const annualPrice = await stripe.prices.create({
       product: productId,
@@ -79,6 +97,7 @@ export class StripePlanService {
       data: {
         stripeProductId: productId,
         stripeMonthlyPriceId: monthlyPrice.id,
+        stripeSemiannualPriceId: semiannualPriceId || undefined,
         stripeAnnualPriceId: annualPrice.id,
       },
     });
@@ -87,6 +106,7 @@ export class StripePlanService {
       plan: updatedPlan,
       stripeProductId: productId,
       stripeMonthlyPriceId: monthlyPrice.id,
+      stripeSemiannualPriceId: semiannualPriceId,
       stripeAnnualPriceId: annualPrice.id,
     };
   }

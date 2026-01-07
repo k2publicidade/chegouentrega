@@ -230,25 +230,27 @@ model MasterAdmin {
 }
 
 model SubscriptionPlan {
-  id                    String         @id @default(cuid())
-  name                  String         @unique
-  description           String         @db.Text
-  monthlyPrice          Float
-  annualPrice           Float
-  maxApartments         Int            @default(100)
-  maxAdmins             Int            @default(2)
-  maxResidents          Int            @default(-1)
-  maxDeliveriesPerMonth Int            @default(-1)
-  features              String[]
-  isActive              Boolean        @default(true)
-  displayOrder          Int            @default(0)
+  id                      String         @id @default(cuid())
+  name                    String         @unique
+  description             String         @db.Text
+  monthlyPrice            Float
+  semiannualPrice         Float?
+  annualPrice             Float
+  maxApartments           Int            @default(100)
+  maxAdmins               Int            @default(2)
+  maxResidents            Int            @default(-1)
+  maxDeliveriesPerMonth   Int            @default(-1)
+  features                String[]
+  isActive                Boolean        @default(true)
+  displayOrder            Int            @default(0)
   // Stripe integration fields
-  stripeProductId       String?        @unique
-  stripeMonthlyPriceId  String?        @unique
-  stripeAnnualPriceId   String?        @unique
-  createdAt             DateTime       @default(now())
-  updatedAt             DateTime       @updatedAt
-  subscriptions         Subscription[]
+  stripeProductId         String?        @unique
+  stripeMonthlyPriceId    String?        @unique
+  stripeSemiannualPriceId String?        @unique
+  stripeAnnualPriceId     String?        @unique
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+  subscriptions           Subscription[]
 
   @@index([isActive])
   @@map("subscription_plans")
@@ -270,7 +272,7 @@ model Subscription {
   // Stripe integration fields
   stripeCustomerId           String?            @unique
   stripeSubscriptionId       String?            @unique
-  billingPeriod              String             @default("monthly") // monthly or annual
+  billingPeriod              String             @default("monthly") // monthly, semiannual or annual
   currentPeriodStart         DateTime?
   currentPeriodEnd           DateTime?
   cancelAtPeriodEnd          Boolean            @default(false)
