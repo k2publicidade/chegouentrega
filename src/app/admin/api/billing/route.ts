@@ -56,10 +56,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Fetch invoices
+    // Fetch invoices through subscription
     const invoices = await prisma.invoice.findMany({
-      where: { condominiumId },
-      orderBy: { createdAt: 'desc' },
+      where: { subscriptionId: subscription.id },
+      orderBy: { issuedAt: 'desc' },
       take: 10,
     });
 
