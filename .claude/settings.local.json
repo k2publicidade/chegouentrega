@@ -34,7 +34,8 @@
       "Bash(})",
       "Bash(xargs file:*)",
       "Bash(git rm:*)",
-      "Bash(tee:*)"
+      "Bash(tee:*)",
+      "Bash(curl:*)"
     ]
   }
 }

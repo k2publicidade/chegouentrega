@@ -3,9 +3,15 @@ import { createTenantPrisma, prisma } from '@/lib/prisma';
 import { createClient } from '@/lib/supabase/server';
 import Stripe from 'stripe';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-12-15.clover',
-});
+// Force dynamic rendering
+export const dynamic = 'force-dynamic';
+
+// Lazy initialize Stripe to avoid build-time errors
+function getStripe() {
+  return new Stripe(process.env.STRIPE_SECRET_KEY!, {
+    apiVersion: '2025-12-15.clover',
+  });
+}
 
 /**
  * GET /admin/api/billing

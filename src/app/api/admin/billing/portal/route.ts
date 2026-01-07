@@ -3,9 +3,15 @@ import { prisma } from '@/lib/prisma';
 import { createClient } from '@/lib/supabase/server';
 import Stripe from 'stripe';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-12-15.clover',
-});
+// Force dynamic rendering
+export const dynamic = 'force-dynamic';
+
+// Lazy initialize Stripe
+function getStripe() {
+  return new Stripe(process.env.STRIPE_SECRET_KEY!, {
+    apiVersion: '2025-12-15.clover',
+  });
+}
 
 /**
  * POST /api/admin/billing/portal
@@ -54,6 +60,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create portal session
+    const stripe = getStripe();
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: subscription.stripeCustomerId,
       return_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/admin/billing`,
