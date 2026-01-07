@@ -8,6 +8,9 @@ import { sendAccessCodeEmail } from '@/lib/email';
 import { canCreateApartment } from '@/lib/subscription-limits';
 import { trackApartmentCreated } from '@/services/usage-tracking-service';
 
+// Force dynamic rendering - don't pre-render during build
+export const dynamic = 'force-dynamic';
+
 // Admin client for user management (optional - only if service role key is provided)
 const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
   ? createClient(

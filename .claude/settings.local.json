@@ -19,7 +19,19 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(git push:*)",
-      "Bash(npm run build:*)"
+      "Bash(npm run build:*)",
+      "Bash(vercel --version:*)",
+      "Bash(if [ -d \".vercel\" ])",
+      "Bash(then echo \"Project is linked to Vercel\")",
+      "Bash(else echo \"Project NOT linked to Vercel\")",
+      "Bash(fi)",
+      "Bash(vercel:*)",
+      "Bash(test:*)",
+      "Bash(bash:*)",
+      "Bash(source:*)",
+      "Bash(echo:*)",
+      "Bash({)",
+      "Bash(})"
     ]
   }
 }

@@ -46,3 +46,5 @@ nul
 # Claude Code settings
 .claude/settings.local.json
 .claude_settings.json
+
+.vercel
