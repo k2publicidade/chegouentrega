@@ -31,7 +31,8 @@
       "Bash(source:*)",
       "Bash(echo:*)",
       "Bash({)",
-      "Bash(})"
+      "Bash(})",
+      "Bash(xargs file:*)"
     ]
   }
 }
