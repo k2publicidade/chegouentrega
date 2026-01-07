@@ -16,7 +16,9 @@
       "Bash(C:/Users/ksinh/scoop/shims/stripe.exe --version)",
       "Bash(C:/Users/ksinh/scoop/shims/stripe.exe listen --api-key sk_test_51RgRQCGhQXvMnXY75g0wp9FxHun3hgJgyby6LOoQnhXswkPAg3jRnxAyOaGuGDbQAyRNC1aCe2gX6FFlGDQQu1ES00NelyiKmS --forward-to localhost:3000/api/webhooks/stripe --print-secret)",
       "Bash(dir /s \"C:\\\\Users\\\\ksinh\\\\Documents\\\\TRABALHOS 2026\\\\CLAUDE\\\\condomtrack\\\\src\\\\app\\\\admin\" /b)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)"
     ]
   }
 }

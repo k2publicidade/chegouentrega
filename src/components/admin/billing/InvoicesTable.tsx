@@ -96,7 +96,7 @@ export function InvoicesTable({ invoices }: InvoicesTableProps) {
               <tr key={invoice.id} className="hover:bg-slate-50/30 transition-colors">
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="text-sm font-bold text-slate-900">
-                    {formatDateBR(invoice.createdAt)}
+                    {formatDateBR(invoice.issuedAt)}
                   </div>
                 </td>
                 <td className="px-6 py-4">

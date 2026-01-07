@@ -47,7 +47,7 @@ export default async function BillingPage() {
   const invoices = subscription
     ? await prisma.invoice.findMany({
         where: { subscriptionId: subscription.id },
-        orderBy: { createdAt: 'desc' },
+        orderBy: { issuedAt: 'desc' },
         take: 10,
       })
     : [];
