@@ -32,7 +32,9 @@
       "Bash(echo:*)",
       "Bash({)",
       "Bash(})",
-      "Bash(xargs file:*)"
+      "Bash(xargs file:*)",
+      "Bash(git rm:*)",
+      "Bash(tee:*)"
     ]
   }
 }
