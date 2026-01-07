@@ -576,6 +576,31 @@ export class StripeWebhookService {
         data: { status: 'ACTIVE' },
       });
     }
+
+    // Create notification for invoice paid
+    try {
+      // Get all admins for this condominium
+      const admins = await prisma.administrator.findMany({
+        where: { condominiumId: subscription.condominiumId },
+        select: { id: true },
+      });
+
+      // Create notifications for all admins
+      for (const admin of admins) {
+        await prisma.notification.create({
+          data: {
+            userId: admin.id,
+            type: 'INVOICE_PAID',
+            title: 'Pagamento Confirmado',
+            message: `Seu pagamento de ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format((stripeInvoice.amount_paid || 0) / 100)} foi processado com sucesso.`,
+            read: false,
+          },
+        });
+      }
+    } catch (error) {
+      console.error('Error creating invoice paid notification:', error);
+      // Não falha o webhook se a notificação falhar
+    }
   }
 
   /**
@@ -604,6 +629,31 @@ export class StripeWebhookService {
         where: { id: subscription.id },
         data: { status: 'PAST_DUE' },
       });
+
+      // Create notification for invoice failed
+      try {
+        // Get all admins for this condominium
+        const admins = await prisma.administrator.findMany({
+          where: { condominiumId: subscription.condominiumId },
+          select: { id: true },
+        });
+
+        // Create notifications for all admins
+        for (const admin of admins) {
+          await prisma.notification.create({
+            data: {
+              userId: admin.id,
+              type: 'INVOICE_FAILED',
+              title: 'Falha no Pagamento',
+              message: `Houve um problema ao processar seu pagamento de ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format((stripeInvoice.amount_due || 0) / 100)}. Por favor, atualize suas informações de pagamento.`,
+              read: false,
+            },
+          });
+        }
+      } catch (error) {
+        console.error('Error creating invoice failed notification:', error);
+        // Não falha o webhook se a notificação falhar
+      }
     }
   }
 

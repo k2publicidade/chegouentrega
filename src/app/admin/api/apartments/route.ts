@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { getAdminApiContext } from '@/lib/auth-api-context';
 import { createClient } from '@supabase/supabase-js';
 import { sendAccessCodeEmail } from '@/lib/email';
+import { canCreateApartment } from '@/lib/subscription-limits';
+import { trackApartmentCreated } from '@/services/usage-tracking-service';
 
 // Admin client for user management (optional - only if service role key is provided)
 const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -94,6 +96,24 @@ export async function POST(request: NextRequest) {
     // Parse and validate request body
     const body = await request.json();
     const validated = apartmentSchema.parse(body);
+
+    // Check subscription limits
+    const limitCheck = await canCreateApartment(context.condominiumId);
+    if (!limitCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: limitCheck.message || 'Limite de apartamentos atingido',
+          code: 'LIMIT_REACHED',
+          limitInfo: {
+            current: limitCheck.current,
+            limit: limitCheck.limit,
+            status: limitCheck.status,
+          },
+        },
+        { status: 402 } // 402 Payment Required
+      );
+    }
 
     // Create tenant-scoped Prisma client
     const db = createTenantPrisma(context.condominiumId);
@@ -229,6 +249,9 @@ export async function POST(request: NextRequest) {
         // Don't fail the apartment creation if email fails
       }
     }
+
+    // Track apartment creation for usage statistics
+    await trackApartmentCreated(context.condominiumId);
 
     return NextResponse.json(
       {

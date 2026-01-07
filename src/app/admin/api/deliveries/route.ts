@@ -7,6 +7,8 @@ import { z } from 'zod';
 import { getAdminApiContext } from '@/lib/auth-api-context';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { canCreateDelivery } from '@/lib/subscription-limits';
+import { trackDeliveryCreated } from '@/services/usage-tracking-service';
 
 export async function GET(request: NextRequest) {
   try {
@@ -80,6 +82,24 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const validated = deliverySchema.parse(body);
 
+    // Check subscription limits
+    const limitCheck = await canCreateDelivery(context.condominiumId);
+    if (!limitCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: limitCheck.message || 'Limite de entregas atingido',
+          code: 'LIMIT_REACHED',
+          limitInfo: {
+            current: limitCheck.current,
+            limit: limitCheck.limit,
+            status: limitCheck.status,
+          },
+        },
+        { status: 402 } // 402 Payment Required
+      );
+    }
+
     const db = createTenantPrisma(context.condominiumId);
 
     const qrCodeUnique = await generateUniqueQRCode();
@@ -149,6 +169,9 @@ export async function POST(request: NextRequest) {
         console.error('Failed to send delivery notification email:', emailError);
       }
     }
+
+    // Track delivery creation for usage statistics
+    await trackDeliveryCreated(context.condominiumId);
 
     return NextResponse.json(
       {

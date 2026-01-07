@@ -2,7 +2,21 @@
   "permissions": {
     "allow": [
       "Bash(cat:*)",
-      "Bash(dir /s \"C:\\\\Users\\\\ksinh\\\\Documents\\\\TRABALHOS 2026\\\\CLAUDE\\\\condomtrack\\\\src\" /b)"
+      "Bash(dir /s \"C:\\\\Users\\\\ksinh\\\\Documents\\\\TRABALHOS 2026\\\\CLAUDE\\\\condomtrack\\\\src\" /b)",
+      "Bash(ls:*)",
+      "Bash(dir /s /b \"C:\\\\Users\\\\ksinh\\\\Documents\\\\TRABALHOS 2026\\\\CLAUDE\\\\condomtrack\\\\src\\\\app\\\\pricing\")",
+      "Bash(stripe --version:*)",
+      "Bash(scoop --version:*)",
+      "Bash(powershell -Command \"Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force; Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression\")",
+      "Bash(powershell -Command \"scoop bucket add stripe https://github.com/stripe/scoop-stripe-cli.git && scoop install stripe\")",
+      "Bash(powershell -Command \"scoop bucket add stripe https://github.com/stripe/scoop-stripe-cli.git; scoop install stripe\")",
+      "Bash(powershell -Command \"$env:Path = [System.Environment]::GetEnvironmentVariable\\(''Path'',''User''\\) + '';'' + [System.Environment]::GetEnvironmentVariable\\(''Path'',''Machine''\\); scoop bucket add stripe https://github.com/stripe/scoop-stripe-cli.git\")",
+      "Bash(C:/Users/ksinh/scoop/shims/scoop.cmd bucket add stripe https://github.com/stripe/scoop-stripe-cli.git)",
+      "Bash(C:/Users/ksinh/scoop/shims/scoop.cmd install stripe)",
+      "Bash(C:/Users/ksinh/scoop/shims/stripe.exe --version)",
+      "Bash(C:/Users/ksinh/scoop/shims/stripe.exe listen --api-key sk_test_51RgRQCGhQXvMnXY75g0wp9FxHun3hgJgyby6LOoQnhXswkPAg3jRnxAyOaGuGDbQAyRNC1aCe2gX6FFlGDQQu1ES00NelyiKmS --forward-to localhost:3000/api/webhooks/stripe --print-secret)",
+      "Bash(dir /s \"C:\\\\Users\\\\ksinh\\\\Documents\\\\TRABALHOS 2026\\\\CLAUDE\\\\condomtrack\\\\src\\\\app\\\\admin\" /b)",
+      "Bash(git add:*)"
     ]
   }
 }

@@ -39,3 +39,6 @@ next-env.d.ts
 # prisma
 # prisma/migrations
 nul
+
+# Auto Claude data directory
+.auto-claude/

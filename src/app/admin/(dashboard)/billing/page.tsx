@@ -1,0 +1,106 @@
+import { createTenantPrisma, prisma } from '@/lib/prisma';
+import { createClient } from '@/lib/supabase/server';
+import { redirect } from 'next/navigation';
+import { CreditCard } from 'lucide-react';
+import { DashboardEntrance, DashboardEntranceItem } from '@/components/shared/DashboardEntrance';
+import { SubscriptionCard } from '@/components/admin/billing/SubscriptionCard';
+import { InvoicesTable } from '@/components/admin/billing/InvoicesTable';
+import { UsageCard } from '@/components/admin/billing/UsageCard';
+
+export default async function BillingPage() {
+  // Authenticate user
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect('/admin/login');
+  }
+
+  // Get admin data
+  const administrator = await prisma.administrator.findUnique({
+    where: { authUserId: user.id },
+    select: {
+      condominiumId: true,
+      condominium: {
+        select: {
+          name: true,
+        }
+      }
+    },
+  });
+
+  if (!administrator) {
+    redirect('/admin/login?error=no_profile');
+  }
+
+  const condominiumId = administrator.condominiumId;
+
+  // Fetch subscription data
+  const subscription = await prisma.subscription.findUnique({
+    where: { condominiumId },
+    include: {
+      plan: true,
+    },
+  });
+
+  // Fetch invoices
+  const invoices = await prisma.invoice.findMany({
+    where: { condominiumId },
+    orderBy: { createdAt: 'desc' },
+    take: 10,
+  });
+
+  // Fetch usage data
+  const usageHistory = await prisma.usageHistory.findFirst({
+    where: { condominiumId },
+    orderBy: { recordedAt: 'desc' },
+  });
+
+  // Count current usage
+  const db = createTenantPrisma(condominiumId);
+  const [apartmentCount, adminCount] = await Promise.all([
+    db.apartment.count(),
+    prisma.administrator.count({ where: { condominiumId } }),
+  ]);
+
+  return (
+    <DashboardEntrance className="space-y-8 md:space-y-10 pb-20 pt-16 lg:pt-0">
+      {/* Header */}
+      <DashboardEntranceItem className="flex flex-col gap-2 px-6 md:px-1">
+        <div className="flex items-center gap-3 text-blue-600">
+          <CreditCard className="h-8 w-8" />
+          <h1 className="text-3xl md:text-4xl font-black tracking-tight">
+            Assinatura & Cobrança
+          </h1>
+        </div>
+        <p className="text-slate-500 font-bold text-sm md:text-base uppercase tracking-widest">
+          Gerencie sua assinatura e histórico de pagamentos
+        </p>
+      </DashboardEntranceItem>
+
+      {/* Main Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10">
+        {/* Left Column - Subscription Info */}
+        <DashboardEntranceItem className="lg:col-span-8 space-y-8">
+          {/* Subscription Card */}
+          <SubscriptionCard
+            subscription={subscription}
+            condominiumName={administrator.condominium.name}
+          />
+
+          {/* Invoices Table */}
+          <InvoicesTable invoices={invoices} />
+        </DashboardEntranceItem>
+
+        {/* Right Column - Usage Stats */}
+        <DashboardEntranceItem className="lg:col-span-4 space-y-8">
+          <UsageCard
+            planType={subscription?.plan.planType}
+            apartmentCount={apartmentCount}
+            adminCount={adminCount}
+          />
+        </DashboardEntranceItem>
+      </div>
+    </DashboardEntrance>
+  );
+}
