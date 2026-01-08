@@ -6,15 +6,45 @@ import { PricingTable } from '@/components/pricing/PricingTable';
 // Force dynamic rendering to fetch latest plans
 export const dynamic = 'force-dynamic';
 
-async function getActivePlans() {
+type PlanData = {
+  id: string;
+  name: string;
+  description: string;
+  monthlyPrice: number;
+  semiannualPrice: number | null;
+  annualPrice: number;
+  maxApartments: number;
+  maxAdmins: number;
+  features: string[];
+};
+
+async function getActivePlans(): Promise<PlanData[]> {
   try {
+    // Try to fetch from Stripe API endpoint (includes real-time prices)
+    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/public/plans`, {
+      cache: 'no-store', // Always fetch fresh prices
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      return data.plans;
+    } else {
+      throw new Error('Failed to fetch from Stripe API');
+    }
+  } catch (error) {
+    console.error('Error fetching Stripe prices, falling back to database:', error);
+
+    // Fallback to database prices if Stripe API fails
     const plans = await prisma.subscriptionPlan.findMany({
       where: {
         isActive: true,
+        OR: [
+          { stripeMonthlyPriceId: { not: null } },
+          { stripeSemiannualPriceId: { not: null } },
+          { stripeAnnualPriceId: { not: null } },
+        ],
       },
-      orderBy: {
-        displayOrder: 'asc',
-      },
+      orderBy: { displayOrder: 'asc' },
       select: {
         id: true,
         name: true,
@@ -29,9 +59,6 @@ async function getActivePlans() {
     });
 
     return plans;
-  } catch (error) {
-    console.error('Error fetching plans:', error);
-    return [];
   }
 }
 
