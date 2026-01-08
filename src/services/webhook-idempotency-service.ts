@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { webhookLogger } from '@/lib/logger';
-import { WebhookEventStatus } from '@prisma/client';
+import { WebhookEventStatus, Prisma } from '@prisma/client';
 
 /**
  * Serviço de Idempotência para Webhooks
@@ -40,7 +40,7 @@ export class WebhookIdempotencyService {
   async startProcessing(
     eventId: string,
     eventType: string,
-    payload?: Record<string, unknown>
+    payload?: Prisma.InputJsonValue
   ): Promise<boolean> {
     try {
       // Tenta criar o evento como PROCESSING
@@ -166,7 +166,7 @@ export class WebhookIdempotencyService {
     eventId: string,
     eventType: string,
     handler: () => Promise<T>,
-    payload?: Record<string, unknown>
+    payload?: Prisma.InputJsonValue
   ): Promise<WebhookProcessingResult> {
     const startTime = Date.now();
 

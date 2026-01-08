@@ -6,6 +6,7 @@ import { webhookRateLimiter, getClientIp } from '@/lib/rate-limiter';
 import { withRetry } from '@/lib/retry';
 import { webhookLogger, logDuration, logError } from '@/lib/logger';
 import Stripe from 'stripe';
+import { Prisma } from '@prisma/client';
 
 // Disable body parsing for raw body access (required for Stripe signature verification)
 export const dynamic = 'force-dynamic';
@@ -112,7 +113,7 @@ export async function POST(request: NextRequest) {
         }
       );
     },
-    event.data.object as Record<string, unknown>
+    event.data.object as unknown as Prisma.InputJsonValue
   );
 
   // 4. RESPONSE
