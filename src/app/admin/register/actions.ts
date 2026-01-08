@@ -11,33 +11,42 @@ export type RegisterResult =
     | { incompleteRegistration: true; message: string };
 
 export async function registerAdmin(formData: FormData): Promise<RegisterResult> {
+    console.log('[REGISTER ACTION] Starting registration process...');
+
     const condominiumName = formData.get('condominiumName') as string;
     const adminName = formData.get('adminName') as string;
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
 
+    console.log('[REGISTER ACTION] Form data:', { condominiumName, adminName, email, hasPassword: !!password });
+
     if (!condominiumName || !adminName || !email || !password) {
+        console.log('[REGISTER ACTION] Validation failed - missing fields');
         return { error: 'Todos os campos sao obrigatorios', errorType: 'VALIDATION' };
     }
 
     // Verificar se ja existe admin no Prisma com este email
+    console.log('[REGISTER ACTION] Checking for existing admin...');
     const existingAdmin = await prisma.administrator.findUnique({
         where: { email },
         select: { id: true, active: true }
     });
 
     if (existingAdmin) {
+        console.log('[REGISTER ACTION] Email already in use');
         return {
             error: 'Este email ja esta cadastrado como administrador. Tente fazer login.',
             errorType: 'EMAIL_IN_USE'
         };
     }
 
+    console.log('[REGISTER ACTION] Creating Supabase client...');
     const supabase = createClient();
 
     // 1. SignUp in Supabase Auth
     let authUser = null;
 
+    console.log('[REGISTER ACTION] Attempting Supabase signup...');
     const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
@@ -50,9 +59,10 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
     });
 
     if (signUpError) {
+        console.log('[REGISTER ACTION] Supabase signup error:', signUpError.message, signUpError.status);
         // Se usuario ja existe no Supabase mas NAO existe no Prisma = CADASTRO INCOMPLETO
         if (signUpError.message.includes('already registered') || signUpError.status === 400) {
-            console.log("Cadastro incompleto detectado para:", email);
+            console.log('[REGISTER ACTION] Detected incomplete registration for:', email);
 
             // Tentar fazer login para verificar se a senha e a mesma
             const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
@@ -85,9 +95,11 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
 
 
     try {
+        console.log('[REGISTER ACTION] Starting database transaction...');
         // 2. Create Condominium and Admin in DB with explicit active status
         // ALL registrations MUST be administrators with full privileges
         const result = await prisma.$transaction(async (tx) => {
+            console.log('[REGISTER ACTION] Creating condominium...');
             const condominium = await tx.condominium.create({
                 data: {
                     name: condominiumName,
@@ -96,6 +108,7 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
                 },
             });
 
+            console.log('[REGISTER ACTION] Creating administrator...');
             const admin = await tx.administrator.create({
                 data: {
                     name: adminName,
@@ -106,6 +119,7 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
                 },
             });
 
+            console.log('[REGISTER ACTION] Transaction completed successfully');
             return { condominium, admin };
         });
 
@@ -122,7 +136,10 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
         // (Don't sign out like before)
 
         revalidatePath('/admin');
-        return { success: true, condominiumId: result.condominium.id, authUserId: authUser.id };
+
+        const successResult = { success: true, condominiumId: result.condominium.id, authUserId: authUser.id };
+        console.log('[REGISTER ACTION] Returning success result:', JSON.stringify(successResult, null, 2));
+        return successResult;
     } catch (dbError: any) {
         console.error('Database Error:', dbError);
         console.error('Error Message:', dbError.message);

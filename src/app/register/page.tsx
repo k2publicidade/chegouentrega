@@ -111,15 +111,29 @@ export default function RegisterPage() {
     try {
       const result = await registerAdmin(formData);
 
+      // DIAGNÓSTICO: Log do resultado completo
+      console.log('[REGISTER DEBUG] Result from registerAdmin:', JSON.stringify(result, null, 2));
+      console.log('[REGISTER DEBUG] Result type:', typeof result);
+      console.log('[REGISTER DEBUG] Has error?', 'error' in result);
+      console.log('[REGISTER DEBUG] Has incompleteRegistration?', 'incompleteRegistration' in result);
+      console.log('[REGISTER DEBUG] Has success?', 'success' in result);
+
       if ('error' in result) {
+        console.log('[REGISTER DEBUG] Setting error:', result.error);
         setError(result.error);
       } else if ('incompleteRegistration' in result) {
+        console.log('[REGISTER DEBUG] Setting incomplete message:', result.message);
         setIncompleteMessage(result.message);
       } else if ('success' in result) {
+        console.log('[REGISTER DEBUG] Success! Moving to confirmation');
         setStep('confirmation');
+      } else {
+        // FALLBACK: Se nenhuma condição for atendida
+        console.error('[REGISTER DEBUG] UNEXPECTED: Result does not match any expected type:', result);
+        setError('Erro inesperado no processamento. Por favor, tente novamente.');
       }
     } catch (e) {
-      console.error(e);
+      console.error('[REGISTER DEBUG] Exception caught:', e);
       setError('Ocorreu um erro inesperado.');
     } finally {
       setIsLoading(false);
@@ -312,7 +326,13 @@ export default function RegisterPage() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit(handleAdminSubmit)} className="space-y-4">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSubmit(handleAdminSubmit)(e);
+                }}
+                className="space-y-4"
+              >
                 {error && (
                   <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg border border-destructive/20">
                     {error}
