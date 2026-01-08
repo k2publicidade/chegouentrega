@@ -410,3 +410,32 @@ model Notification {
   @@index([createdAt])
   @@map("notifications")
 }
+
+// ========================================
+// SISTEMA DE WEBHOOKS - IDEMPOTENCY
+// ========================================
+
+enum WebhookEventStatus {
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+model WebhookEvent {
+  id            String             @id @default(cuid())
+  eventId       String             @unique // Stripe event ID
+  eventType     String             // checkout.session.completed, invoice.paid, etc
+  status        WebhookEventStatus @default(PROCESSING)
+  attempts      Int                @default(1)
+  lastError     String?            @db.Text
+  processedAt   DateTime?
+  receivedAt    DateTime           @default(now())
+  payload       Json?              // Store full event for debugging
+  responseCode  Int?               // HTTP response code
+  processingTime Int?              // Time in milliseconds
+
+  @@index([eventId, status])
+  @@index([eventType, receivedAt])
+  @@index([status, receivedAt])
+  @@map("webhook_events")
+}

@@ -1,5 +1,7 @@
 import { stripe, formatPriceForStripe, STRIPE_STATUS_MAP, STRIPE_INVOICE_STATUS_MAP } from '@/lib/stripe';
 import { prisma } from '@/lib/prisma';
+import { subscriptionLogger, billingLogger, logError } from '@/lib/logger';
+import { withRetry } from '@/lib/retry';
 import Stripe from 'stripe';
 
 // ============================================
@@ -11,38 +13,54 @@ export class StripePlanService {
    * Sync a subscription plan to Stripe (create product and prices)
    */
   async syncPlanToStripe(planId: string) {
+    subscriptionLogger.info({ planId }, 'Starting plan sync to Stripe');
+
     const plan = await prisma.subscriptionPlan.findUnique({
       where: { id: planId },
     });
 
     if (!plan) {
+      subscriptionLogger.error({ planId }, 'Plan not found');
       throw new Error('Plano não encontrado');
     }
 
     let productId = plan.stripeProductId;
 
-    // Create or update product
+    // Create or update product with retry logic
     if (!productId) {
-      const product = await stripe.products.create({
-        name: plan.name,
-        description: plan.description,
-        metadata: {
-          planId: plan.id,
-          maxApartments: plan.maxApartments.toString(),
-          maxAdmins: plan.maxAdmins.toString(),
-        },
-      });
+      const product = await withRetry(
+        () => stripe.products.create({
+          name: plan.name,
+          description: plan.description,
+          metadata: {
+            planId: plan.id,
+            maxApartments: plan.maxApartments.toString(),
+            maxAdmins: plan.maxAdmins.toString(),
+          },
+        }),
+        {
+          maxAttempts: 3,
+          onRetry: (attempt, error) => {
+            subscriptionLogger.warn({ planId, attempt, error: error.message }, 'Retrying product creation');
+          },
+        }
+      );
       productId = product.id;
+      subscriptionLogger.info({ planId, productId }, 'Stripe product created');
     } else {
-      await stripe.products.update(productId, {
-        name: plan.name,
-        description: plan.description,
-        metadata: {
-          planId: plan.id,
-          maxApartments: plan.maxApartments.toString(),
-          maxAdmins: plan.maxAdmins.toString(),
-        },
-      });
+      await withRetry(
+        () => stripe.products.update(productId!, {
+          name: plan.name,
+          description: plan.description,
+          metadata: {
+            planId: plan.id,
+            maxApartments: plan.maxApartments.toString(),
+            maxAdmins: plan.maxAdmins.toString(),
+          },
+        }),
+        { maxAttempts: 3 }
+      );
+      subscriptionLogger.info({ planId, productId }, 'Stripe product updated');
     }
 
     // Create monthly price
