@@ -605,9 +605,9 @@ export default function RegisterPage() {
                   <p className="text-xs text-blue-600 mt-2">— Joao Silva, Sindico em SP</p>
                 </div>
 
-                <Link href="/admin/login?registered=true">
+                <Link href="/admin?firstLogin=true">
                   <Button size="lg" className="gap-2">
-                    Fazer Login
+                    Acessar Dashboard
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>

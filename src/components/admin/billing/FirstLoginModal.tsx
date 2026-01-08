@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Dialog,
   DialogContent,
@@ -20,20 +20,27 @@ interface FirstLoginModalProps {
 export function FirstLoginModal({ planName, trialEndDate }: FirstLoginModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    // Verificar se é o primeiro login
+    // Verificar se é o primeiro login via URL param
+    const isFirstLogin = searchParams.get('firstLogin') === 'true';
+
+    // Verificar se já viu o modal anteriormente
     const hasSeenWelcome = localStorage.getItem('hasSeenWelcomeModal');
 
-    if (!hasSeenWelcome) {
-      // Aguardar 1 segundo antes de mostrar o modal
-      const timer = setTimeout(() => {
-        setIsOpen(true);
-      }, 1000);
+    if (isFirstLogin || !hasSeenWelcome) {
+      // Mostrar modal imediatamente (sem delay)
+      setIsOpen(true);
 
-      return () => clearTimeout(timer);
+      // Se veio via URL, limpar o parâmetro para manter URL limpa
+      if (isFirstLogin) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('firstLogin');
+        router.replace(url.pathname + url.search);
+      }
     }
-  }, []);
+  }, [searchParams, router]);
 
   const handleClose = () => {
     localStorage.setItem('hasSeenWelcomeModal', 'true');
