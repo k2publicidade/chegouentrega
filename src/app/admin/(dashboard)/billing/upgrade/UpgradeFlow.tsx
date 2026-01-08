@@ -27,7 +27,7 @@ interface UpgradeFlowProps {
     currentPlan: Plan;
     billingPeriod: 'monthly' | 'annual';
     currentPeriodEnd: Date;
-  };
+  } | null;
   availablePlans: Plan[];
 }
 
@@ -38,21 +38,27 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
   const [step, setStep] = useState<FlowStep>('select');
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [selectedBillingPeriod, setSelectedBillingPeriod] = useState<'monthly' | 'annual'>(
-    currentSubscription.billingPeriod
+    currentSubscription?.billingPeriod || 'monthly'
   );
   const [loading, setLoading] = useState(false);
 
-  const currentPlanIndex = availablePlans.findIndex(
-    (p) => p.id === currentSubscription.planId
-  );
+  const currentPlanIndex = currentSubscription
+    ? availablePlans.findIndex((p) => p.id === currentSubscription.planId)
+    : -1;
 
   const handleSelectPlan = (plan: Plan) => {
     setSelectedPlan(plan);
-    setStep('preview');
+    // If no current subscription, go directly to checkout (no preview needed)
+    if (!currentSubscription) {
+      handleConfirmUpgrade(plan);
+    } else {
+      setStep('preview');
+    }
   };
 
-  const handleConfirmUpgrade = async () => {
-    if (!selectedPlan) return;
+  const handleConfirmUpgrade = async (planToUpgrade?: Plan) => {
+    const plan = planToUpgrade || selectedPlan;
+    if (!plan) return;
 
     setLoading(true);
     try {
@@ -60,7 +66,7 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          planId: selectedPlan.id,
+          planId: plan.id,
           billingPeriod: selectedBillingPeriod,
         }),
       });
@@ -178,8 +184,9 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
         {/* Plans Grid - Redesigned */}
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {availablePlans.map((plan, index) => {
-            const isCurrent = plan.id === currentSubscription.planId;
-            const canUpgrade = index > currentPlanIndex;
+            // When no subscription, all plans are selectable
+            const isCurrent = currentSubscription ? plan.id === currentSubscription.planId : false;
+            const canUpgrade = currentSubscription ? index > currentPlanIndex : true;
             const price = selectedBillingPeriod === 'monthly'
               ? plan.monthlyPrice
               : plan.annualPrice;
@@ -337,8 +344,8 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
     );
   }
 
-  // Preview Step
-  if (step === 'preview' && selectedPlan) {
+  // Preview Step (only shown when upgrading from existing subscription)
+  if (step === 'preview' && selectedPlan && currentSubscription) {
     return (
       <div className="max-w-4xl mx-auto">
         <Button
@@ -356,7 +363,7 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
           targetPlan={selectedPlan}
           billingPeriod={selectedBillingPeriod}
           currentPeriodEnd={currentSubscription.currentPeriodEnd}
-          onConfirm={handleConfirmUpgrade}
+          onConfirm={() => handleConfirmUpgrade()}
           onCancel={() => setStep('select')}
           loading={loading}
         />

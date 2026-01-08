@@ -27,15 +27,11 @@ export default async function UpgradePage() {
     redirect('/admin/login?error=no_profile');
   }
 
-  // Get current subscription
+  // Get current subscription (may be null for first-time users)
   const subscription = await prisma.subscription.findUnique({
     where: { condominiumId: administrator.condominiumId },
     include: { plan: true },
   });
-
-  if (!subscription) {
-    redirect('/admin/billing?error=no_subscription');
-  }
 
   // Fetch plans with real-time Stripe prices
   type PlanData = {
@@ -98,17 +94,19 @@ export default async function UpgradePage() {
           <div className="flex items-center gap-3 text-blue-600">
             <TrendingUp className="h-8 w-8" />
             <h1 className="text-3xl md:text-4xl font-black tracking-tight">
-              Upgrade de Plano
+              {subscription ? 'Upgrade de Plano' : 'Escolha seu Plano'}
             </h1>
           </div>
           <p className="text-slate-500 font-bold text-sm md:text-base uppercase tracking-widest">
-            Escolha o plano ideal para expandir seu condomínio
+            {subscription
+              ? 'Escolha o plano ideal para expandir seu condomínio'
+              : 'Selecione o plano perfeito para começar'}
           </p>
         </div>
 
         {/* Upgrade Flow Client Component */}
         <UpgradeFlow
-          currentSubscription={{
+          currentSubscription={subscription ? {
             id: subscription.id,
             planId: subscription.planId,
             planName: subscription.plan.name,
@@ -123,7 +121,7 @@ export default async function UpgradePage() {
             },
             billingPeriod: subscription.billingPeriod as 'monthly' | 'annual',
             currentPeriodEnd: subscription.currentPeriodEnd!,
-          }}
+          } : null}
           availablePlans={allPlans.map((plan) => ({
             id: plan.id,
             name: plan.name,
