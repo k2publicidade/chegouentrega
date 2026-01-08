@@ -37,10 +37,18 @@ export default async function UpgradePage() {
     redirect('/admin/billing?error=no_subscription');
   }
 
-  // Get all active plans
+  // Get all active plans with Stripe integration configured
   const allPlans = await prisma.subscriptionPlan.findMany({
-    where: { isActive: true },
-    orderBy: { monthlyPrice: 'asc' },
+    where: {
+      isActive: true,
+      // Only include plans that have at least one Stripe Price ID configured
+      OR: [
+        { stripeMonthlyPriceId: { not: null } },
+        { stripeSemiannualPriceId: { not: null } },
+        { stripeAnnualPriceId: { not: null } },
+      ],
+    },
+    orderBy: { displayOrder: 'asc' },
   });
 
   return (

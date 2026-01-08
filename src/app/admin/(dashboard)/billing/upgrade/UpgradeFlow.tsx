@@ -90,43 +90,78 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
   // Plan Selection Step
   if (step === 'select') {
     return (
-      <div className="space-y-6">
+      <div className="space-y-8">
         {/* Back Button */}
         <Button
           variant="ghost"
           onClick={() => router.push('/admin/billing')}
-          className="gap-2"
+          className="gap-2 text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="h-4 w-4" />
           Voltar para Billing
         </Button>
 
-        {/* Billing Period Toggle */}
-        <Card className="p-6 bg-blue-50 border-blue-200">
-          <h3 className="font-bold text-slate-900 mb-4">Período de Cobrança</h3>
-          <div className="flex gap-3">
-            <Button
-              variant={selectedBillingPeriod === 'monthly' ? 'default' : 'outline'}
-              onClick={() => setSelectedBillingPeriod('monthly')}
-              className="flex-1"
-            >
-              Mensal
-            </Button>
-            <Button
-              variant={selectedBillingPeriod === 'annual' ? 'default' : 'outline'}
-              onClick={() => setSelectedBillingPeriod('annual')}
-              className="flex-1"
-            >
-              Anual
-              <Badge variant="secondary" className="ml-2 bg-green-100 text-green-700">
-                Economize até 25%
-              </Badge>
-            </Button>
+        {/* Billing Period Toggle - Redesigned */}
+        <div className="bg-gradient-to-br from-blue-50 via-white to-indigo-50 rounded-3xl p-8 border border-blue-100 shadow-sm">
+          <div className="max-w-2xl mx-auto">
+            <h3 className="text-lg font-black text-slate-900 mb-2 text-center">
+              Escolha o Período de Pagamento
+            </h3>
+            <p className="text-sm text-slate-500 text-center mb-6">
+              Economize até 25% com o plano anual
+            </p>
+            <div className="flex gap-4">
+              <button
+                onClick={() => setSelectedBillingPeriod('monthly')}
+                className={`flex-1 p-5 rounded-2xl border-2 transition-all duration-200 ${
+                  selectedBillingPeriod === 'monthly'
+                    ? 'border-blue-600 bg-blue-50 shadow-md'
+                    : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm'
+                }`}
+              >
+                <div className="text-center">
+                  <div className={`text-sm font-bold uppercase tracking-wider mb-1 ${
+                    selectedBillingPeriod === 'monthly' ? 'text-blue-600' : 'text-slate-500'
+                  }`}>
+                    Mensal
+                  </div>
+                  <div className={`text-xs ${
+                    selectedBillingPeriod === 'monthly' ? 'text-blue-600' : 'text-slate-400'
+                  }`}>
+                    Pague mensalmente
+                  </div>
+                </div>
+              </button>
+              <button
+                onClick={() => setSelectedBillingPeriod('annual')}
+                className={`flex-1 p-5 rounded-2xl border-2 transition-all duration-200 relative ${
+                  selectedBillingPeriod === 'annual'
+                    ? 'border-green-600 bg-green-50 shadow-md'
+                    : 'border-slate-200 bg-white hover:border-green-300 hover:shadow-sm'
+                }`}
+              >
+                <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0">
+                  Economize 25%
+                </Badge>
+                <div className="text-center">
+                  <div className={`text-sm font-bold uppercase tracking-wider mb-1 ${
+                    selectedBillingPeriod === 'annual' ? 'text-green-600' : 'text-slate-500'
+                  }`}>
+                    Anual
+                  </div>
+                  <div className={`text-xs ${
+                    selectedBillingPeriod === 'annual' ? 'text-green-600' : 'text-slate-400'
+                  }`}>
+                    Melhor custo-benefício
+                  </div>
+                </div>
+              </button>
+            </div>
           </div>
-        </Card>
+        </div>
 
-        {/* Plans Grid */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {/* Plans Grid - Redesigned */}
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {availablePlans.map((plan, index) => {
             const isCurrent = plan.id === currentSubscription.planId;
             const canUpgrade = index > currentPlanIndex;
@@ -141,96 +176,147 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
             return (
               <Card
                 key={plan.id}
-                className={`relative p-6 ${
+                className={`relative overflow-hidden transition-all duration-300 ${
                   isCurrent
-                    ? 'border-2 border-blue-500 bg-blue-50/30'
+                    ? 'border-2 border-blue-500 shadow-xl shadow-blue-100'
                     : canUpgrade
-                    ? 'border-2 border-slate-200 hover:border-blue-300 hover:shadow-lg transition-all cursor-pointer'
-                    : 'border-2 border-slate-100 opacity-50'
-                }`}
+                    ? 'border-2 border-slate-200 hover:border-blue-400 hover:shadow-2xl hover:-translate-y-1 cursor-pointer'
+                    : 'border-2 border-slate-100 opacity-60'
+                } ${isRecommended && !isCurrent && canUpgrade ? 'ring-2 ring-orange-500/20' : ''}`}
                 onClick={() => canUpgrade && !isCurrent && handleSelectPlan(plan)}
               >
-                {/* Badges */}
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex gap-2">
-                  {isCurrent && (
-                    <Badge className="bg-blue-600">Plano Atual</Badge>
-                  )}
-                  {isRecommended && !isCurrent && canUpgrade && (
-                    <Badge className="bg-gradient-to-r from-orange-500 to-pink-500">
-                      Recomendado
-                    </Badge>
-                  )}
-                </div>
+                {/* Top Accent Bar */}
+                {(isCurrent || (isRecommended && canUpgrade && !isCurrent)) && (
+                  <div className={`h-1.5 w-full ${
+                    isCurrent
+                      ? 'bg-gradient-to-r from-blue-500 to-blue-600'
+                      : 'bg-gradient-to-r from-orange-500 to-pink-500'
+                  }`} />
+                )}
 
-                {/* Plan Info */}
-                <div className="mt-2 space-y-4">
-                  <div className="text-center">
-                    <h3 className="text-xl font-black text-slate-900 mb-1">
+                {/* Card Content */}
+                <div className="p-8 space-y-6">
+                  {/* Badges */}
+                  <div className="flex flex-wrap gap-2 min-h-[28px]">
+                    {isCurrent && (
+                      <Badge className="bg-blue-600 text-white border-0 px-3 py-1">
+                        Plano Atual
+                      </Badge>
+                    )}
+                    {isRecommended && !isCurrent && canUpgrade && (
+                      <Badge className="bg-gradient-to-r from-orange-500 to-pink-500 text-white border-0 px-3 py-1">
+                        ⭐ Recomendado
+                      </Badge>
+                    )}
+                  </div>
+
+                  {/* Plan Name */}
+                  <div>
+                    <h3 className="text-2xl font-black text-slate-900 mb-2">
                       {plan.name}
                     </h3>
-                    <div className="text-3xl font-black text-blue-600">
-                      {new Intl.NumberFormat('pt-BR', {
-                        style: 'currency',
-                        currency: 'BRL',
-                      }).format(pricePerMonth)}
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-4xl font-black text-blue-600">
+                        {new Intl.NumberFormat('pt-BR', {
+                          style: 'currency',
+                          currency: 'BRL',
+                          minimumFractionDigits: 0,
+                          maximumFractionDigits: 0,
+                        }).format(pricePerMonth)}
+                      </span>
+                      <span className="text-sm text-slate-500 font-semibold">
+                        /mês
+                      </span>
                     </div>
-                    <div className="text-xs text-slate-500 font-semibold">
-                      /mês {selectedBillingPeriod !== 'monthly' && '(cobrado anualmente)'}
-                    </div>
+                    {selectedBillingPeriod === 'annual' && (
+                      <p className="text-xs text-slate-500 mt-1">
+                        {new Intl.NumberFormat('pt-BR', {
+                          style: 'currency',
+                          currency: 'BRL',
+                        }).format(price)} cobrado anualmente
+                      </p>
+                    )}
                   </div>
 
                   {/* Limits */}
-                  <div className="space-y-2 pt-4 border-t border-slate-200">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-slate-600">Apartamentos</span>
-                      <span className="font-bold text-slate-900">
+                  <div className="space-y-3 py-4 border-y border-slate-200">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-slate-600 font-medium">Apartamentos</span>
+                      <span className="text-lg font-black text-slate-900">
                         {plan.maxApartments === -1 ? '∞' : plan.maxApartments}
                       </span>
                     </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-slate-600">Administradores</span>
-                      <span className="font-bold text-slate-900">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-slate-600 font-medium">Administradores</span>
+                      <span className="text-lg font-black text-slate-900">
                         {plan.maxAdmins === -1 ? '∞' : plan.maxAdmins}
                       </span>
                     </div>
                   </div>
 
                   {/* Features */}
-                  <div className="space-y-2">
-                    <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                      Recursos
-                    </div>
-                    <ul className="space-y-2">
-                      {plan.features.slice(0, 4).map((feature, i) => (
-                        <li key={i} className="flex items-start gap-2 text-xs">
-                          <Check className="h-3 w-3 text-green-600 mt-0.5 flex-shrink-0" />
-                          <span className="text-slate-700">{feature}</span>
+                  <div className="space-y-3">
+                    <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                      Recursos Inclusos
+                    </h4>
+                    <ul className="space-y-2.5">
+                      {plan.features.slice(0, 5).map((feature, i) => (
+                        <li key={i} className="flex items-start gap-2.5">
+                          <div className="mt-0.5 p-0.5 rounded-full bg-green-100">
+                            <Check className="h-3.5 w-3.5 text-green-600" />
+                          </div>
+                          <span className="text-sm text-slate-700 leading-snug">{feature}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  {/* Button */}
-                  {isCurrent ? (
-                    <Button variant="outline" className="w-full" disabled>
-                      Plano Atual
-                    </Button>
-                  ) : canUpgrade ? (
-                    <Button
-                      className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-                      onClick={() => handleSelectPlan(plan)}
-                    >
-                      Selecionar Plano
-                    </Button>
-                  ) : (
-                    <Button variant="outline" className="w-full" disabled>
-                      Downgrade não disponível
-                    </Button>
-                  )}
+                  {/* Action Button */}
+                  <div className="pt-2">
+                    {isCurrent ? (
+                      <Button
+                        variant="outline"
+                        className="w-full h-12 font-bold border-2"
+                        disabled
+                      >
+                        Plano Atual
+                      </Button>
+                    ) : canUpgrade ? (
+                      <Button
+                        className={`w-full h-12 font-bold text-white shadow-lg transition-all duration-200 ${
+                          isRecommended
+                            ? 'bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 shadow-orange-200'
+                            : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-blue-200'
+                        }`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectPlan(plan);
+                        }}
+                      >
+                        Selecionar Plano
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        className="w-full h-12 font-bold"
+                        disabled
+                      >
+                        Downgrade não disponível
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </Card>
             );
           })}
+        </div>
+
+        {/* Additional Info */}
+        <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200">
+          <p className="text-sm text-slate-600 text-center">
+            💡 <span className="font-semibold">Dica:</span> Todos os planos incluem suporte prioritário e atualizações gratuitas.
+            Você pode fazer upgrade a qualquer momento.
+          </p>
         </div>
       </div>
     );
