@@ -65,18 +65,55 @@ export async function POST(request: NextRequest) {
     }
 
     // Get current subscription
-    const currentSubscription = await prisma.subscription.findUnique({
+    let currentSubscription = await prisma.subscription.findUnique({
       where: { condominiumId: administrator.condominiumId },
       include: {
         plan: true,
       },
     });
 
+    // If no subscription exists (legacy condominium), create a trial subscription
     if (!currentSubscription) {
-      return NextResponse.json(
-        { error: 'Assinatura não encontrada' },
-        { status: 404 }
-      );
+      // Get the Basic plan (lowest tier) for initial subscription
+      const basicPlan = await prisma.subscriptionPlan.findFirst({
+        where: {
+          isActive: true,
+          displayOrder: 1, // Basic plan
+        },
+      });
+
+      if (!basicPlan) {
+        return NextResponse.json(
+          { error: 'Nenhum plano disponível' },
+          { status: 404 }
+        );
+      }
+
+      // Create initial trial subscription
+      const now = new Date();
+      const trialEnd = new Date(now);
+      trialEnd.setDate(trialEnd.getDate() + 7);
+
+      currentSubscription = await prisma.subscription.create({
+        data: {
+          condominiumId: administrator.condominiumId,
+          planId: basicPlan.id,
+          status: 'TRIAL',
+          startDate: now,
+          renewalDate: trialEnd,
+          billingPeriod: billingPeriod,
+          currentPeriodStart: now,
+          currentPeriodEnd: trialEnd,
+          stripeCustomerId: null,
+          stripeSubscriptionId: null,
+          currentUsageApartments: 0,
+          currentUsageAdmins: 1,
+          currentDeliveriesThisMonth: 0,
+        },
+        include: {
+          plan: true,
+        },
+      });
     }
 
     // Get new plan
