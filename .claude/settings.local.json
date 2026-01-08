@@ -38,7 +38,8 @@
       "Bash(curl:*)",
       "Bash(dir /s \"C:\\\\Users\\\\ksinh\\\\Documents\\\\TRABALHOS 2026\\\\CLAUDE\\\\condomtrack\\\\src\")",
       "Bash(find:*)",
-      "Skill(frontend-developer)"
+      "Skill(frontend-developer)",
+      "Bash(npx tsx:*)"
     ]
   }
 }
