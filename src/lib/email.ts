@@ -1,6 +1,8 @@
 import { Resend } from 'resend';
 import nodemailer from 'nodemailer';
 import DeliveryNotificationEmail from '@/emails/DeliveryNotification';
+import WelcomeEmail from '@/emails/WelcomeEmail';
+import TrialExpirationEmail from '@/emails/TrialExpirationEmail';
 import { render } from '@react-email/components';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -45,6 +47,24 @@ export interface SendCodeRecoveryParams {
   apartmentBlock?: string;
   accessCode: string;
   condominiumName: string;
+}
+
+export interface SendWelcomeEmailParams {
+  to: string;
+  adminName: string;
+  condominiumName: string;
+  planName: string;
+  trialEndDate: string;
+  email: string;
+}
+
+export interface SendTrialExpirationParams {
+  to: string;
+  adminName: string;
+  condominiumName: string;
+  planName: string;
+  daysRemaining: number;
+  trialEndDate: string;
 }
 
 // Verifica se SMTP está configurado
@@ -306,6 +326,78 @@ export async function sendCodeRecoveryEmail(params: SendCodeRecoveryParams) {
     return { success: true, data };
   } catch (error) {
     console.error('Error sending code recovery email:', error);
+    throw error;
+  }
+}
+
+export async function sendWelcomeEmail(params: SendWelcomeEmailParams) {
+  try {
+    const subject = '🎉 Bem-vindo ao Chegou Entrega!';
+    const emailComponent = WelcomeEmail(params);
+
+    // Se SMTP está configurado, usa SMTP
+    if (isSmtpConfigured()) {
+      console.log('Using SMTP to send welcome email to:', params.to);
+      const html = await render(emailComponent);
+      return await sendViaSMTP(params.to, subject, html);
+    }
+
+    // Se está usando domínio de teste do Resend, avisa no log
+    if (isResendTestDomain()) {
+      console.warn(
+        '⚠️ AVISO: Usando domínio de teste do Resend (onboarding@resend.dev).',
+        'Emails só serão enviados para o email cadastrado na conta Resend.',
+        'Para enviar para qualquer email, configure SMTP_USER e SMTP_PASSWORD no .env'
+      );
+    }
+
+    // Usa Resend
+    console.log('Using Resend to send welcome email to:', params.to);
+    return await sendViaResend(params.to, subject, emailComponent);
+  } catch (error) {
+    console.error('Error sending welcome email:', error);
+    throw error;
+  }
+}
+
+export async function sendTrialExpirationEmail(params: SendTrialExpirationParams) {
+  try {
+    const getSubject = () => {
+      if (params.daysRemaining === 0) return '⏰ Seu trial expira HOJE!';
+      if (params.daysRemaining === 1) return '⚠️ Seu trial expira AMANHÃ!';
+      return `⚠️ Faltam ${params.daysRemaining} dias para seu trial expirar`;
+    };
+
+    const subject = getSubject();
+    const billingUrl = process.env.NEXT_PUBLIC_APP_URL
+      ? `${process.env.NEXT_PUBLIC_APP_URL}/admin/billing`
+      : 'http://localhost:3000/admin/billing';
+
+    const emailComponent = TrialExpirationEmail({
+      ...params,
+      billingUrl,
+    });
+
+    // Se SMTP está configurado, usa SMTP
+    if (isSmtpConfigured()) {
+      console.log(`Using SMTP to send trial expiration email (${params.daysRemaining}d) to:`, params.to);
+      const html = await render(emailComponent);
+      return await sendViaSMTP(params.to, subject, html);
+    }
+
+    // Se está usando domínio de teste do Resend, avisa no log
+    if (isResendTestDomain()) {
+      console.warn(
+        '⚠️ AVISO: Usando domínio de teste do Resend (onboarding@resend.dev).',
+        'Emails só serão enviados para o email cadastrado na conta Resend.'
+      );
+    }
+
+    // Usa Resend
+    console.log(`Using Resend to send trial expiration email (${params.daysRemaining}d) to:`, params.to);
+    return await sendViaResend(params.to, subject, emailComponent);
+  } catch (error) {
+    console.error('Error sending trial expiration email:', error);
     throw error;
   }
 }

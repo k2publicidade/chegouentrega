@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
+import { sendWelcomeEmail } from '@/lib/email';
 
 // Tipos de retorno para melhor tratamento na UI
 export type RegisterResult =
@@ -173,6 +174,27 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
             throw new Error('Falha ao criar administrador. Por favor, tente novamente.');
         }
 
+        // 4. Send welcome email
+        console.log('[REGISTER ACTION] Sending welcome email...');
+        try {
+            await sendWelcomeEmail({
+                to: email,
+                adminName,
+                condominiumName,
+                planName: result.plan.name,
+                trialEndDate: new Date(result.subscription.currentPeriodEnd!).toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric',
+                }),
+                email,
+            });
+            console.log('[REGISTER ACTION] Welcome email sent successfully');
+        } catch (emailError) {
+            // Don't fail registration if email fails - just log it
+            console.error('[REGISTER ACTION] Failed to send welcome email:', emailError);
+        }
+
         // Keep user logged in for onboarding flow
         // (Don't sign out like before)
 
@@ -286,6 +308,25 @@ export async function completeIncompleteRegistration(formData: FormData): Promis
 
             return { condominium, admin, subscription, plan: basicPlan };
         });
+
+        // Send welcome email
+        try {
+            await sendWelcomeEmail({
+                to: email,
+                adminName,
+                condominiumName,
+                planName: result.plan.name,
+                trialEndDate: new Date(result.subscription.currentPeriodEnd!).toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric',
+                }),
+                email,
+            });
+            console.log('Welcome email sent successfully for incomplete registration');
+        } catch (emailError) {
+            console.error('Failed to send welcome email for incomplete registration:', emailError);
+        }
 
         revalidatePath('/admin');
         return {

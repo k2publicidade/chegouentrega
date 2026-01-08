@@ -17,6 +17,8 @@ import { redirect } from 'next/navigation';
 import { DashboardEntrance, DashboardEntranceItem } from '@/components/shared/DashboardEntrance';
 import { SupportCard } from '@/components/admin/SupportCard';
 import { ChatWidget } from '@/components/chat';
+import { TrialCountdown } from '@/components/admin/billing/TrialCountdown';
+import { UpgradePrompt } from '@/components/admin/billing/UpgradePrompt';
 
 export default async function AdminDashboardPage() {
   // Get authenticated user from Supabase
@@ -40,9 +42,16 @@ export default async function AdminDashboardPage() {
   const condominiumId = administrator.condominiumId;
   const db = createTenantPrisma(condominiumId);
 
+  // Fetch subscription to check for trial
+  const subscription = await prisma.subscription.findUnique({
+    where: { condominiumId },
+    include: { plan: true },
+  });
+
   // Fetch stats essentials
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
   // Fetch all deliveries for stats calculation
   const allDeliveries = await db.delivery.findMany({
@@ -63,9 +72,14 @@ export default async function AdminDashboardPage() {
   const pending = allDeliveries.filter(d => d.status === 'PENDING').length;
   const delivered = allDeliveries.filter(d => d.status === 'DELIVERED').length;
   const todayCount = allDeliveries.filter(d => d.arrivalDate >= startOfToday).length;
+  const monthCount = allDeliveries.filter(d => d.arrivalDate >= startOfMonth).length;
 
   // Get recent deliveries for display
   const recentDeliveries = allDeliveries.slice(0, 10);
+
+  // Calculate upgrade prompt parameters
+  const planLimit = subscription?.plan.maxDeliveriesPerMonth;
+  const isNearLimit = planLimit && planLimit > 0 ? monthCount >= planLimit * 0.75 : false;
 
   return (
     <DashboardEntrance className="space-y-8 md:space-y-10 pb-20 pt-16 lg:pt-0">
@@ -86,6 +100,28 @@ export default async function AdminDashboardPage() {
           </div>
         </div>
       </DashboardEntranceItem>
+
+      {/* Trial Countdown - Show if on trial */}
+      {subscription?.status === 'TRIAL' && subscription.currentPeriodEnd && (
+        <DashboardEntranceItem className="px-6 md:px-1">
+          <TrialCountdown
+            trialEndDate={subscription.currentPeriodEnd}
+            planName={subscription.plan.name}
+          />
+        </DashboardEntranceItem>
+      )}
+
+      {/* Upgrade Prompt - Show if on active subscription (not trial) */}
+      {subscription && subscription.status === 'ACTIVE' && (
+        <DashboardEntranceItem className="px-6 md:px-1">
+          <UpgradePrompt
+            planName={subscription.plan.name}
+            deliveryCount={monthCount}
+            planLimit={planLimit ?? undefined}
+            isNearLimit={isNearLimit}
+          />
+        </DashboardEntranceItem>
+      )}
 
       {/* Stats Grid - Responsive */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
