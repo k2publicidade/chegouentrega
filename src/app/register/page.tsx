@@ -65,6 +65,10 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [incompleteMessage, setIncompleteMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [registrationResult, setRegistrationResult] = useState<{
+    planName: string;
+    trialEndDate: string;
+  } | null>(null);
 
   const {
     register,
@@ -126,6 +130,10 @@ export default function RegisterPage() {
         setIncompleteMessage(result.message);
       } else if ('success' in result) {
         console.log('[REGISTER DEBUG] Success! Moving to confirmation');
+        setRegistrationResult({
+          planName: result.planName,
+          trialEndDate: result.trialEndDate,
+        });
         setStep('confirmation');
       } else {
         // FALLBACK: Se nenhuma condição for atendida
@@ -515,7 +523,7 @@ export default function RegisterPage() {
         )}
 
         {/* STEP 3: Confirmation (Admin only) */}
-        {step === 'confirmation' && (
+        {step === 'confirmation' && registrationResult && (
           <Card className="animate-slide-up">
             <CardContent className="pt-8 pb-8">
               <div className="text-center space-y-6">
@@ -526,10 +534,42 @@ export default function RegisterPage() {
                 </div>
 
                 <div>
-                  <h2 className="text-2xl font-bold text-gray-900">Conta criada com sucesso!</h2>
+                  <h2 className="text-2xl font-bold text-gray-900">🎉 Conta criada com sucesso!</h2>
                   <p className="text-muted-foreground mt-2">
                     Seu condominio <strong>{formValues.condominiumName}</strong> esta pronto
                   </p>
+                </div>
+
+                {/* Trial Info - DESTAQUE */}
+                <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-6 max-w-md mx-auto">
+                  <div className="flex items-center justify-center gap-2 mb-3">
+                    <Sparkles className="h-5 w-5 text-green-600" />
+                    <h3 className="font-bold text-green-900">Trial Gratuito Ativado!</h3>
+                  </div>
+                  <div className="space-y-2">
+                    <p className="text-sm text-green-800">
+                      <strong>Plano {registrationResult.planName}</strong> ativo por 7 dias
+                    </p>
+                    <p className="text-xs text-green-700">
+                      Termina em:{' '}
+                      <strong>
+                        {new Date(registrationResult.trialEndDate).toLocaleDateString('pt-BR', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </strong>
+                    </p>
+                    <p className="text-xs text-green-600 mt-2">
+                      ✅ Sem cartao de credito necessario
+                      <br />
+                      ✅ Cancele a qualquer momento
+                      <br />
+                      ✅ Acesso completo a todos os recursos
+                    </p>
+                  </div>
                 </div>
 
                 {/* Checklist de próximos passos */}
@@ -552,7 +592,7 @@ export default function RegisterPage() {
                       <div className="h-6 w-6 rounded border-2 border-gray-300 flex items-center justify-center flex-shrink-0 mt-0.5">
                         <span className="text-xs text-gray-400">3</span>
                       </div>
-                      <span className="text-sm">Convidar porteiro (opcional)</span>
+                      <span className="text-sm">Explorar recursos do trial</span>
                     </li>
                   </ul>
                 </div>

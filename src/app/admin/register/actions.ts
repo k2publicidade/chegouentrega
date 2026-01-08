@@ -6,7 +6,13 @@ import { revalidatePath } from 'next/cache';
 
 // Tipos de retorno para melhor tratamento na UI
 export type RegisterResult =
-    | { success: true; condominiumId: string; authUserId: string }
+    | {
+        success: true;
+        condominiumId: string;
+        authUserId: string;
+        planName: string;
+        trialEndDate: string;
+      }
     | { error: string; errorType?: 'INCOMPLETE_REGISTRATION' | 'EMAIL_IN_USE' | 'VALIDATION' | 'DATABASE' | 'UNKNOWN' }
     | { incompleteRegistration: true; message: string };
 
@@ -96,7 +102,7 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
 
     try {
         console.log('[REGISTER ACTION] Starting database transaction...');
-        // 2. Create Condominium and Admin in DB with explicit active status
+        // 2. Create Condominium, Admin, and Trial Subscription in DB
         // ALL registrations MUST be administrators with full privileges
         const result = await prisma.$transaction(async (tx) => {
             console.log('[REGISTER ACTION] Creating condominium...');
@@ -104,7 +110,7 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
                 data: {
                     name: condominiumName,
                     adminEmail: email,
-                    active: true, // Explicitly ensure condominium is active
+                    active: true,
                 },
             });
 
@@ -115,12 +121,47 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
                     email: email,
                     authUserId: authUser!.id,
                     condominiumId: condominium.id,
-                    active: true, // CRITICAL: All registrations are ACTIVE administrators
+                    active: true,
+                },
+            });
+
+            // 3. Get Basic plan (or first active plan)
+            console.log('[REGISTER ACTION] Finding Basic plan for trial...');
+            const basicPlan = await tx.subscriptionPlan.findFirst({
+                where: {
+                    isActive: true,
+                    OR: [
+                        { name: { contains: 'Basic', mode: 'insensitive' } },
+                        { name: { contains: 'Básico', mode: 'insensitive' } },
+                    ]
+                },
+                orderBy: { displayOrder: 'asc' }
+            });
+
+            if (!basicPlan) {
+                throw new Error('Nenhum plano ativo encontrado para criar trial');
+            }
+
+            // 4. Create trial subscription (7 days)
+            console.log('[REGISTER ACTION] Creating 7-day trial subscription...');
+            const now = new Date();
+            const trialEndDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 dias
+
+            const subscription = await tx.subscription.create({
+                data: {
+                    condominiumId: condominium.id,
+                    planId: basicPlan.id,
+                    status: 'TRIAL',
+                    billingPeriod: 'monthly',
+                    renewalDate: trialEndDate,
+                    currentPeriodStart: now,
+                    currentPeriodEnd: trialEndDate,
+                    autoRenew: true,
                 },
             });
 
             console.log('[REGISTER ACTION] Transaction completed successfully');
-            return { condominium, admin };
+            return { condominium, admin, subscription, plan: basicPlan };
         });
 
         // 3. Verify the administrator was created successfully
@@ -140,7 +181,9 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
         const successResult: RegisterResult = {
             success: true as const,
             condominiumId: result.condominium.id,
-            authUserId: authUser.id
+            authUserId: authUser.id,
+            planName: result.plan.name,
+            trialEndDate: result.subscription.currentPeriodEnd!.toISOString(),
         };
         console.log('[REGISTER ACTION] Returning success result:', JSON.stringify(successResult, null, 2));
         return successResult;
@@ -208,11 +251,50 @@ export async function completeIncompleteRegistration(formData: FormData): Promis
                 },
             });
 
-            return { condominium, admin };
+            // Get Basic plan for trial
+            const basicPlan = await tx.subscriptionPlan.findFirst({
+                where: {
+                    isActive: true,
+                    OR: [
+                        { name: { contains: 'Basic', mode: 'insensitive' } },
+                        { name: { contains: 'Básico', mode: 'insensitive' } },
+                    ]
+                },
+                orderBy: { displayOrder: 'asc' }
+            });
+
+            if (!basicPlan) {
+                throw new Error('Nenhum plano ativo encontrado para criar trial');
+            }
+
+            // Create trial subscription (7 days)
+            const now = new Date();
+            const trialEndDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+            const subscription = await tx.subscription.create({
+                data: {
+                    condominiumId: condominium.id,
+                    planId: basicPlan.id,
+                    status: 'TRIAL',
+                    billingPeriod: 'monthly',
+                    renewalDate: trialEndDate,
+                    currentPeriodStart: now,
+                    currentPeriodEnd: trialEndDate,
+                    autoRenew: true,
+                },
+            });
+
+            return { condominium, admin, subscription, plan: basicPlan };
         });
 
         revalidatePath('/admin');
-        return { success: true, condominiumId: result.condominium.id, authUserId };
+        return {
+            success: true as const,
+            condominiumId: result.condominium.id,
+            authUserId,
+            planName: result.plan.name,
+            trialEndDate: result.subscription.currentPeriodEnd!.toISOString(),
+        };
 
     } catch (dbError: any) {
         console.error('Complete registration error:', dbError);
