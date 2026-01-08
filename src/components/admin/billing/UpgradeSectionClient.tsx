@@ -58,11 +58,19 @@ export function UpgradeSectionClient({
 
       const data = await response.json();
 
-      // Redirect to Stripe checkout
-      if (data.url) {
-        window.location.href = data.url;
+      // Handle two different response types:
+      // 1. Immediate upgrade (existing Stripe subscription) - returns { success: true, ... }
+      // 2. New checkout session (no Stripe subscription) - returns { checkoutUrl, ... }
+
+      if (data.success) {
+        // Immediate upgrade completed successfully
+        alert(data.message || 'Upgrade realizado com sucesso!');
+        router.refresh(); // Refresh to show updated subscription
+      } else if (data.checkoutUrl) {
+        // Redirect to Stripe checkout
+        window.location.href = data.checkoutUrl;
       } else {
-        throw new Error('URL de checkout não retornada');
+        throw new Error('Resposta inesperada do servidor');
       }
     } catch (error) {
       console.error('Upgrade error:', error);
