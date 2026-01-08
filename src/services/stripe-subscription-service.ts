@@ -687,32 +687,135 @@ export class StripeWebhookService {
     const condominiumId = session.metadata?.condominiumId;
     const planId = session.metadata?.planId;
     const billingPeriod = session.metadata?.billingPeriod || 'monthly';
+    const mode = session.metadata?.mode || 'subscription';
 
     if (!condominiumId || !planId) {
       console.error('Webhook: Missing metadata in checkout session');
       return;
     }
 
+    // Fetch the full subscription details from Stripe to get trial information
+    let stripeSubscription: any = null;
+    if (session.subscription) {
+      try {
+        stripeSubscription = await stripe.subscriptions.retrieve(
+          session.subscription as string
+        );
+      } catch (error) {
+        console.error('Error fetching subscription from Stripe:', error);
+      }
+    }
+
+    // Determine if subscription is in trial
+    const isInTrial = stripeSubscription?.trial_end && stripeSubscription.trial_end > Math.floor(Date.now() / 1000);
+    const status = isInTrial ? 'TRIAL' : 'ACTIVE';
+
+    // Calculate dates
+    const startDate = stripeSubscription?.start_date
+      ? new Date(stripeSubscription.start_date * 1000)
+      : new Date();
+    const currentPeriodEnd = stripeSubscription?.current_period_end
+      ? new Date(stripeSubscription.current_period_end * 1000)
+      : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days default
+    const trialEnd = stripeSubscription?.trial_end
+      ? new Date(stripeSubscription.trial_end * 1000)
+      : null;
+
     // The subscription will be handled by subscription.created event
-    // But we can update customer ID here
+    // But we can update customer ID and trial status here
     if (session.customer && session.subscription) {
-      await prisma.subscription.upsert({
+      const subscription = await prisma.subscription.upsert({
         where: { condominiumId },
         create: {
           condominiumId,
           planId,
-          status: 'ACTIVE',
-          startDate: new Date(),
-          renewalDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          status: status as any,
+          startDate,
+          renewalDate: currentPeriodEnd,
           stripeCustomerId: session.customer as string,
           stripeSubscriptionId: session.subscription as string,
           billingPeriod,
+          currentPeriodStart: startDate,
+          currentPeriodEnd,
         },
         update: {
           stripeCustomerId: session.customer as string,
           stripeSubscriptionId: session.subscription as string,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          status: status as any,
+          currentPeriodStart: startDate,
+          currentPeriodEnd,
         },
       });
+
+      // Create welcome notification for new trial subscriptions
+      if (isInTrial && mode === 'subscription') {
+        try {
+          // Get all admins for this condominium
+          const admins = await prisma.administrator.findMany({
+            where: { condominiumId },
+            select: { id: true },
+          });
+
+          // Get plan details for message
+          const plan = await prisma.subscriptionPlan.findUnique({
+            where: { id: planId },
+            select: { name: true },
+          });
+
+          const trialDays = trialEnd
+            ? Math.ceil((trialEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+            : 7;
+
+          // Create notifications for all admins
+          for (const admin of admins) {
+            await prisma.notification.create({
+              data: {
+                recipientType: 'ADMIN',
+                recipientId: admin.id,
+                type: 'SYSTEM_ANNOUNCEMENT',
+                title: 'Trial Iniciado com Sucesso!',
+                message: `Bem-vindo ao plano ${plan?.name || 'selecionado'}! Seu trial gratuito de ${trialDays} dias começou agora. Explore todos os recursos sem custo.`,
+                isRead: false,
+              },
+            });
+          }
+        } catch (error) {
+          console.error('Error creating trial started notification:', error);
+          // Don't fail webhook if notification fails
+        }
+      }
+
+      // Create upgrade notification if mode is upgrade
+      if (mode === 'upgrade') {
+        try {
+          const admins = await prisma.administrator.findMany({
+            where: { condominiumId },
+            select: { id: true },
+          });
+
+          const plan = await prisma.subscriptionPlan.findUnique({
+            where: { id: planId },
+            select: { name: true },
+          });
+
+          for (const admin of admins) {
+            await prisma.notification.create({
+              data: {
+                recipientType: 'ADMIN',
+                recipientId: admin.id,
+                type: 'SYSTEM_ANNOUNCEMENT',
+                title: 'Plano Atualizado!',
+                message: `Seu plano foi atualizado para ${plan?.name || 'novo plano'} com sucesso. Aproveite os novos recursos!`,
+                isRead: false,
+              },
+            });
+          }
+        } catch (error) {
+          console.error('Error creating upgrade notification:', error);
+        }
+      }
     }
   }
 }

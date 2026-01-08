@@ -1,16 +1,20 @@
 'use client';
 
+import { useState } from 'react';
 import { InvoiceListItem } from '@/types/billing';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { FileText, Download, Receipt } from 'lucide-react';
+import { FileText, Download, Receipt, Loader2 } from 'lucide-react';
 import { formatDateBR } from '@/lib/utils';
+import { downloadInvoicePDF } from '@/lib/pdf-generator';
 
 interface InvoicesTableProps {
   invoices: InvoiceListItem[];
 }
 
 export function InvoicesTable({ invoices }: InvoicesTableProps) {
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
   const getStatusBadge = (status: string) => {
     const variants: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
       PAID: { label: 'Paga', variant: 'default' },
@@ -23,22 +27,35 @@ export function InvoicesTable({ invoices }: InvoicesTableProps) {
     return <Badge variant={config.variant} className="text-xs">{config.label}</Badge>;
   };
 
-  const handleDownloadInvoice = async (invoiceId: string) => {
+  const handleDownloadInvoice = async (invoice: InvoiceListItem) => {
     try {
-      const response = await fetch(`/api/admin/billing/invoices/${invoiceId}/download`);
-      if (!response.ok) throw new Error('Erro ao baixar fatura');
+      setDownloadingId(invoice.id);
 
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `fatura-${invoiceId}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
+      // Fetch full invoice data from API
+      const response = await fetch(`/api/admin/billing/invoices/${invoice.id}`);
+      if (!response.ok) throw new Error('Erro ao buscar dados da fatura');
+
+      const invoiceData = await response.json();
+
+      // Generate and download PDF
+      await downloadInvoicePDF({
+        invoiceNumber: invoiceData.stripeInvoiceId || invoice.id.substring(0, 8).toUpperCase(),
+        issuedAt: new Date(invoiceData.issuedAt),
+        dueDate: new Date(invoiceData.dueDate || invoiceData.issuedAt),
+        amount: invoiceData.amount,
+        status: invoiceData.status,
+        planName: invoiceData.subscription?.plan?.name || 'Plano',
+        billingPeriod: invoiceData.subscription?.billingPeriod || 'monthly',
+        condominium: {
+          name: invoiceData.subscription?.condominium?.name || 'Condomínio',
+          email: invoiceData.subscription?.condominium?.adminEmail || '',
+        },
+      });
     } catch (error) {
       console.error('Erro ao baixar fatura:', error);
+      alert('Erro ao gerar PDF da fatura. Por favor, tente novamente.');
+    } finally {
+      setDownloadingId(null);
     }
   };
 
@@ -121,17 +138,25 @@ export function InvoicesTable({ invoices }: InvoicesTableProps) {
                   {getStatusBadge(invoice.status)}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  {invoice.status === 'PAID' && invoice.invoiceUrl && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => window.open(invoice.invoiceUrl!, '_blank')}
-                      className="rounded-xl"
-                    >
-                      <Download className="h-4 w-4 mr-2" />
-                      Ver PDF
-                    </Button>
-                  )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDownloadInvoice(invoice)}
+                    disabled={downloadingId === invoice.id}
+                    className="rounded-xl"
+                  >
+                    {downloadingId === invoice.id ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Gerando...
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-4 w-4 mr-2" />
+                        Baixar PDF
+                      </>
+                    )}
+                  </Button>
                 </td>
               </tr>
             ))}

@@ -6,6 +6,7 @@ import { DashboardEntrance, DashboardEntranceItem } from '@/components/shared/Da
 import { SubscriptionCard } from '@/components/admin/billing/SubscriptionCard';
 import { InvoicesTable } from '@/components/admin/billing/InvoicesTable';
 import { UsageCard } from '@/components/admin/billing/UsageCard';
+import { UpgradeSectionClient } from '@/components/admin/billing/UpgradeSectionClient';
 
 export default async function BillingPage() {
   // Authenticate user
@@ -41,6 +42,12 @@ export default async function BillingPage() {
     include: {
       plan: true,
     },
+  });
+
+  // Fetch all active plans for upgrade comparison
+  const allPlans = await prisma.subscriptionPlan.findMany({
+    where: { isActive: true },
+    orderBy: { monthlyPrice: 'asc' },
   });
 
   // Fetch invoices through subscription
@@ -91,6 +98,30 @@ export default async function BillingPage() {
             subscription={subscription}
             condominiumName={administrator.condominium.name}
           />
+
+          {/* Upgrade Section */}
+          {subscription && (
+            <UpgradeSectionClient
+              currentSubscription={{
+                planId: subscription.planId,
+                planName: subscription.plan.name,
+                billingPeriod: subscription.billingPeriod as 'monthly' | 'semiannual' | 'annual',
+                status: subscription.status,
+              }}
+              plans={allPlans.map((plan) => ({
+                id: plan.id,
+                name: plan.name,
+                description: plan.description || '',
+                monthlyPrice: plan.monthlyPrice,
+                semiannualPrice: plan.semiannualPrice,
+                annualPrice: plan.annualPrice,
+                maxApartments: plan.maxApartments,
+                maxAdmins: plan.maxAdmins,
+                features: plan.features,
+                isActive: plan.isActive,
+              }))}
+            />
+          )}
 
           {/* Invoices Table */}
           <InvoicesTable invoices={invoices} />

@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { adminRegisterSchema, type AdminRegisterInput } from '@/lib/validators';
@@ -10,56 +10,149 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/shared/FormField';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building2, ArrowRight, UserPlus, AlertTriangle } from 'lucide-react';
+import { PlanSelector } from '@/components/onboarding/PlanSelector';
+import { Building2, ArrowRight, UserPlus, AlertTriangle, Check, Loader2, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import type { BillingPeriod } from '@/components/pricing/BillingPeriodToggle';
+
+type Step = 'details' | 'plan' | 'creating';
+
+interface Plan {
+  id: string;
+  name: string;
+  description: string;
+  monthlyPrice: number;
+  semiannualPrice: number | null;
+  annualPrice: number;
+  maxApartments: number;
+  maxAdmins: number;
+  features: string[];
+}
 
 export default function RegisterPage() {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const [currentStep, setCurrentStep] = useState<Step>('details');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [incompleteRegistrationMessage, setIncompleteRegistrationMessage] = useState<string | null>(null);
-    const [showRecoveryOption, setShowRecoveryOption] = useState(false);
+    const [plans, setPlans] = useState<Plan[]>([]);
+    const [selectedPlanId, setSelectedPlanId] = useState<string | undefined>();
+    const [selectedBillingPeriod, setSelectedBillingPeriod] = useState<BillingPeriod>('monthly');
+    const [condominiumId, setCondominiumId] = useState<string | null>(null);
 
     const {
         register,
         handleSubmit,
         formState: { errors },
+        getValues,
     } = useForm<AdminRegisterInput>({
         resolver: zodResolver(adminRegisterSchema),
     });
 
-    const onSubmit = async (data: AdminRegisterInput) => {
+    // Check for pre-selected plan from URL
+    useEffect(() => {
+        const planParam = searchParams?.get('plan');
+        const periodParam = searchParams?.get('period') as BillingPeriod;
+
+        if (planParam) {
+          setSelectedPlanId(planParam);
+        }
+        if (periodParam && ['monthly', 'semiannual', 'annual'].includes(periodParam)) {
+          setSelectedBillingPeriod(periodParam);
+        }
+    }, [searchParams]);
+
+    // Fetch plans when reaching plan selection step
+    useEffect(() => {
+        if (currentStep === 'plan' && plans.length === 0) {
+            fetchPlans();
+        }
+    }, [currentStep]);
+
+    const fetchPlans = async () => {
+        try {
+            const response = await fetch('/api/plans');
+            if (!response.ok) throw new Error('Failed to fetch plans');
+            const data = await response.json();
+            setPlans(data);
+
+            // Pre-select Pro plan if none selected
+            if (!selectedPlanId && data.length > 0) {
+                const middleIndex = Math.floor(data.length / 2);
+                setSelectedPlanId(data[middleIndex].id);
+            }
+        } catch (err) {
+            console.error('Error fetching plans:', err);
+            setError('Erro ao carregar planos. Por favor, recarregue a página.');
+        }
+    };
+
+    const onStepOneSubmit = async (data: AdminRegisterInput) => {
+        // Just move to next step
+        setError(null);
+        setCurrentStep('plan');
+    };
+
+    const onPlanSelect = (planId: string, billingPeriod: BillingPeriod) => {
+        setSelectedPlanId(planId);
+        setSelectedBillingPeriod(billingPeriod);
+    };
+
+    const handleStartTrial = async () => {
+        if (!selectedPlanId) {
+            setError('Por favor, selecione um plano');
+            return;
+        }
+
+        setCurrentStep('creating');
         setIsLoading(true);
         setError(null);
-        setIncompleteRegistrationMessage(null);
-        setShowRecoveryOption(false);
 
+        const formValues = getValues();
         const formData = new FormData();
-        formData.append('condominiumName', data.condominiumName);
-        formData.append('adminName', data.adminName);
-        formData.append('email', data.email);
-        formData.append('password', data.password);
+        formData.append('condominiumName', formValues.condominiumName);
+        formData.append('adminName', formValues.adminName);
+        formData.append('email', formValues.email);
+        formData.append('password', formValues.password);
 
         try {
-            const result = await registerAdmin(formData);
+            // Step 1: Register admin and create condominium
+            const registerResult = await registerAdmin(formData);
 
-            if ('error' in result) {
-                setError(result.error);
-
-                // Se for erro de banco de dados, mostrar opcao de recuperacao
-                if (result.errorType === 'DATABASE') {
-                    setShowRecoveryOption(true);
-                }
-            } else if ('incompleteRegistration' in result) {
-                // Cadastro incompleto detectado
-                setIncompleteRegistrationMessage(result.message);
-            } else if ('success' in result) {
-                // Redirect to login with success message
-                router.push('/admin/login?registered=true');
+            if ('error' in registerResult) {
+                setError(registerResult.error);
+                setCurrentStep('details');
+                return;
+            } else if ('incompleteRegistration' in registerResult) {
+                setError(registerResult.message);
+                setCurrentStep('details');
+                return;
             }
+
+            // Step 2: Start trial subscription
+            const trialResponse = await fetch('/api/admin/onboarding', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    condominiumId: registerResult.condominiumId,
+                    planId: selectedPlanId,
+                    billingPeriod: selectedBillingPeriod,
+                }),
+            });
+
+            if (!trialResponse.ok) {
+                const errorData = await trialResponse.json();
+                throw new Error(errorData.error || 'Erro ao iniciar trial');
+            }
+
+            // Success! Redirect to onboarding
+            router.push('/admin/onboarding');
         } catch (e) {
             console.error(e);
-            setError('Ocorreu um erro inesperado.');
+            setError(e instanceof Error ? e.message : 'Ocorreu um erro inesperado.');
+            setCurrentStep('plan');
         } finally {
             setIsLoading(false);
         }
@@ -67,7 +160,7 @@ export default function RegisterPage() {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 animate-fade-in">
-            <div className="w-full max-w-md space-y-6">
+            <div className="w-full max-w-4xl space-y-6">
                 {/* Logo Header */}
                 <div className="text-center space-y-2 animate-slide-down">
                     <div className="flex justify-center">
@@ -76,164 +169,200 @@ export default function RegisterPage() {
                         </div>
                     </div>
                     <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                        Chegou Entrega
+                        CondomTrack
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Configuração Inicial do Condomínio
+                        {currentStep === 'details' && 'Configuração Inicial do Condomínio'}
+                        {currentStep === 'plan' && 'Escolha seu Plano'}
+                        {currentStep === 'creating' && 'Criando sua Conta'}
                     </p>
                 </div>
 
-                {/* Register Card */}
-                <Card className="border-border/50 shadow-xl animate-slide-up">
-                    <CardHeader className="space-y-1 text-center pb-4">
-                        <div className="flex items-center justify-center gap-2 mb-2">
-                            <UserPlus className="h-5 w-5 text-primary" />
-                            <CardTitle className="text-xl font-bold">
-                                Cadastrar Condomínio
-                            </CardTitle>
+                {/* Progress Steps */}
+                <div className="flex items-center justify-center gap-4">
+                    <div className={`flex items-center gap-2 ${currentStep === 'details' ? 'text-primary' : 'text-muted-foreground'}`}>
+                        <div className={`rounded-full w-8 h-8 flex items-center justify-center ${currentStep !== 'details' ? 'bg-green-600 text-white' : 'bg-primary text-primary-foreground'}`}>
+                            {currentStep !== 'details' ? <Check className="h-5 w-5" /> : '1'}
                         </div>
-                        <CardDescription>
-                            Crie sua conta de administrador e registre seu condomínio
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        {/* Mensagem de cadastro incompleto */}
-                        {incompleteRegistrationMessage && (
-                            <div className="bg-amber-50 text-amber-800 p-4 rounded-lg border border-amber-200 mb-4 space-y-3">
-                                <div className="flex items-start gap-2">
-                                    <AlertTriangle className="h-5 w-5 mt-0.5 flex-shrink-0" />
-                                    <div>
-                                        <p className="font-medium">Cadastro Incompleto Detectado</p>
-                                        <p className="text-sm mt-1">{incompleteRegistrationMessage}</p>
+                        <span className="text-sm font-medium hidden sm:inline">Dados</span>
+                    </div>
+                    <div className="h-0.5 w-12 bg-border" />
+                    <div className={`flex items-center gap-2 ${currentStep === 'plan' ? 'text-primary' : currentStep === 'creating' ? 'text-green-600' : 'text-muted-foreground'}`}>
+                        <div className={`rounded-full w-8 h-8 flex items-center justify-center ${currentStep === 'creating' ? 'bg-green-600 text-white' : currentStep === 'plan' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                            {currentStep === 'creating' ? <Check className="h-5 w-5" /> : '2'}
+                        </div>
+                        <span className="text-sm font-medium hidden sm:inline">Plano</span>
+                    </div>
+                    <div className="h-0.5 w-12 bg-border" />
+                    <div className={`flex items-center gap-2 ${currentStep === 'creating' ? 'text-primary' : 'text-muted-foreground'}`}>
+                        <div className={`rounded-full w-8 h-8 flex items-center justify-center ${currentStep === 'creating' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                            3
+                        </div>
+                        <span className="text-sm font-medium hidden sm:inline">Trial</span>
+                    </div>
+                </div>
+
+                {/* Error Display */}
+                {error && (
+                    <div className="rounded-lg bg-red-50 border border-red-200 p-4 flex items-start gap-3">
+                        <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+                        <p className="text-sm text-red-900">{error}</p>
+                    </div>
+                )}
+
+                {/* Step 1: Registration Details */}
+                {currentStep === 'details' && (
+                    <Card className="border-border/50 shadow-xl animate-slide-up">
+                        <CardHeader className="space-y-1 text-center pb-4">
+                            <div className="flex items-center justify-center gap-2 mb-2">
+                                <UserPlus className="h-5 w-5 text-primary" />
+                                <CardTitle className="text-xl font-bold">
+                                    Cadastrar Condomínio
+                                </CardTitle>
+                            </div>
+                            <CardDescription>
+                                Crie sua conta de administrador e registre seu condomínio
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <form onSubmit={handleSubmit(onStepOneSubmit)} className="space-y-4">
+                                <FormField
+                                    label="Nome do Condomínio"
+                                    error={errors.condominiumName?.message}
+                                    required
+                                >
+                                    <Input
+                                        {...register('condominiumName')}
+                                        placeholder="Ex: Edifício Sol Nascente"
+                                        disabled={isLoading}
+                                    />
+                                </FormField>
+
+                                <FormField
+                                    label="Seu Nome"
+                                    error={errors.adminName?.message}
+                                    required
+                                >
+                                    <Input
+                                        {...register('adminName')}
+                                        placeholder="Ex: João Silva"
+                                        disabled={isLoading}
+                                    />
+                                </FormField>
+
+                                <FormField
+                                    label="Email"
+                                    error={errors.email?.message}
+                                    required
+                                >
+                                    <Input
+                                        {...register('email')}
+                                        type="email"
+                                        placeholder="seu@email.com"
+                                        disabled={isLoading}
+                                    />
+                                </FormField>
+
+                                <FormField
+                                    label="Senha"
+                                    error={errors.password?.message}
+                                    required
+                                >
+                                    <Input
+                                        {...register('password')}
+                                        type="password"
+                                        placeholder="••••••••"
+                                        disabled={isLoading}
+                                    />
+                                </FormField>
+
+                                <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
+                                    Continuar
+                                    <ArrowRight className="ml-2 h-4 w-4" />
+                                </Button>
+
+                                <p className="text-sm text-center text-muted-foreground">
+                                    Já tem uma conta?{' '}
+                                    <Link href="/admin/login" className="text-primary hover:underline font-medium">
+                                        Fazer login
+                                    </Link>
+                                </p>
+                            </form>
+                        </CardContent>
+                    </Card>
+                )}
+
+                {/* Step 2: Plan Selection */}
+                {currentStep === 'plan' && (
+                    <Card className="border-border/50 shadow-xl animate-slide-up">
+                        <CardContent className="pt-6">
+                            {plans.length > 0 ? (
+                                <PlanSelector
+                                    plans={plans}
+                                    selectedPlanId={selectedPlanId}
+                                    selectedBillingPeriod={selectedBillingPeriod}
+                                    onPlanSelect={onPlanSelect}
+                                />
+                            ) : (
+                                <div className="flex items-center justify-center py-12">
+                                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                                </div>
+                            )}
+
+                            <div className="flex gap-3 mt-6">
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setCurrentStep('details')}
+                                    disabled={isLoading}
+                                >
+                                    <ArrowLeft className="mr-2 h-4 w-4" />
+                                    Voltar
+                                </Button>
+                                <Button
+                                    className="flex-1"
+                                    onClick={handleStartTrial}
+                                    disabled={!selectedPlanId || isLoading}
+                                    size="lg"
+                                >
+                                    Começar Trial Grátis de 7 Dias
+                                    <ArrowRight className="ml-2 h-4 w-4" />
+                                </Button>
+                            </div>
+                        </CardContent>
+                    </Card>
+                )}
+
+                {/* Step 3: Creating Account */}
+                {currentStep === 'creating' && (
+                    <Card className="border-border/50 shadow-xl animate-slide-up">
+                        <CardContent className="py-12">
+                            <div className="flex flex-col items-center text-center space-y-4">
+                                <div className="relative">
+                                    <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
+                                        <Loader2 className="h-8 w-8 text-primary animate-spin" />
                                     </div>
                                 </div>
-                                <div className="flex gap-2">
-                                    <Link href="/admin/forgot-password">
-                                        <Button variant="outline" size="sm">
-                                            Recuperar Acesso
-                                        </Button>
-                                    </Link>
+                                <div className="space-y-2">
+                                    <h3 className="text-xl font-bold">Criando sua Conta...</h3>
+                                    <p className="text-muted-foreground">
+                                        Estamos configurando tudo para você. Isso levará apenas alguns segundos.
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                    <div className="flex items-center gap-2">
+                                        <Check className="h-4 w-4 text-green-600" />
+                                        <span>Conta criada</span>
+                                    </div>
+                                    <span>•</span>
+                                    <div className="flex items-center gap-2">
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                        <span>Iniciando trial...</span>
+                                    </div>
                                 </div>
                             </div>
-                        )}
-
-                        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                            {error && (
-                                <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg border border-destructive/20 animate-slide-down flex items-start gap-2">
-                                    <span className="text-base">&#9888;&#65039;</span>
-                                    <span>{error}</span>
-                                </div>
-                            )}
-
-                            {/* Opcao de recuperacao para erros de banco */}
-                            {showRecoveryOption && (
-                                <div className="text-center py-2">
-                                    <p className="text-sm text-muted-foreground mb-2">
-                                        Problemas no cadastro?
-                                    </p>
-                                    <Link href="/admin/forgot-password">
-                                        <Button variant="link" size="sm" className="text-primary">
-                                            Use a recuperacao de senha para completar
-                                        </Button>
-                                    </Link>
-                                </div>
-                            )}
-
-                            <FormField
-                                label="Nome do Condomínio"
-                                error={errors.condominiumName?.message}
-                                required
-                                htmlFor="condominiumName"
-                            >
-                                <Input
-                                    id="condominiumName"
-                                    placeholder="Ex: Condomínio Jardins"
-                                    {...register('condominiumName')}
-                                    error={!!errors.condominiumName}
-                                    disabled={isLoading}
-                                    className="transition-smooth"
-                                />
-                            </FormField>
-
-                            <FormField
-                                label="Nome do Administrador"
-                                error={errors.adminName?.message}
-                                required
-                                htmlFor="adminName"
-                            >
-                                <Input
-                                    id="adminName"
-                                    placeholder="Seu nome completo"
-                                    {...register('adminName')}
-                                    error={!!errors.adminName}
-                                    disabled={isLoading}
-                                    className="transition-smooth"
-                                />
-                            </FormField>
-
-                            <FormField
-                                label="Email"
-                                error={errors.email?.message}
-                                required
-                                htmlFor="email"
-                            >
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    placeholder="admin@condominio.com"
-                                    {...register('email')}
-                                    error={!!errors.email}
-                                    disabled={isLoading}
-                                    className="transition-smooth"
-                                />
-                            </FormField>
-
-                            <FormField
-                                label="Senha"
-                                error={errors.password?.message}
-                                required
-                                htmlFor="password"
-                            >
-                                <Input
-                                    id="password"
-                                    type="password"
-                                    placeholder="Mínimo 6 caracteres"
-                                    {...register('password')}
-                                    error={!!errors.password}
-                                    disabled={isLoading}
-                                    className="transition-smooth"
-                                />
-                            </FormField>
-
-                            <Button
-                                type="submit"
-                                className="w-full gap-2 transition-smooth hover:gap-3"
-                                disabled={isLoading}
-                            >
-                                {isLoading ? (
-                                    <>
-                                        <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                        Criando conta...
-                                    </>
-                                ) : (
-                                    <>
-                                        Criar Conta
-                                        <ArrowRight className="h-4 w-4" />
-                                    </>
-                                )}
-                            </Button>
-                        </form>
-
-                        <div className="mt-6 text-center text-sm">
-                            <Link
-                                href="/register"
-                                className="text-muted-foreground hover:text-primary transition-colors flex items-center justify-center gap-1"
-                            >
-                                ← Voltar para seleção
-                            </Link>
-                        </div>
-                    </CardContent>
-                </Card>
+                        </CardContent>
+                    </Card>
+                )}
             </div>
         </div>
     );

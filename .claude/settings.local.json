@@ -35,7 +35,8 @@
       "Bash(xargs file:*)",
       "Bash(git rm:*)",
       "Bash(tee:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(dir /s \"C:\\\\Users\\\\ksinh\\\\Documents\\\\TRABALHOS 2026\\\\CLAUDE\\\\condomtrack\\\\src\")"
     ]
   }
 }

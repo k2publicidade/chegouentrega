@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache';
 
 // Tipos de retorno para melhor tratamento na UI
 export type RegisterResult =
-    | { success: true; condominiumId: string }
+    | { success: true; condominiumId: string; authUserId: string }
     | { error: string; errorType?: 'INCOMPLETE_REGISTRATION' | 'EMAIL_IN_USE' | 'VALIDATION' | 'DATABASE' | 'UNKNOWN' }
     | { incompleteRegistration: true; message: string };
 
@@ -118,11 +118,11 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
             throw new Error('Falha ao criar administrador. Por favor, tente novamente.');
         }
 
-        // Logout user after registration to force them to login
-        await supabase.auth.signOut();
+        // Keep user logged in for onboarding flow
+        // (Don't sign out like before)
 
         revalidatePath('/admin');
-        return { success: true, condominiumId: result.condominium.id };
+        return { success: true, condominiumId: result.condominium.id, authUserId: authUser.id };
     } catch (dbError: any) {
         console.error('Database Error:', dbError);
         console.error('Error Message:', dbError.message);
@@ -191,7 +191,7 @@ export async function completeIncompleteRegistration(formData: FormData): Promis
         });
 
         revalidatePath('/admin');
-        return { success: true, condominiumId: result.condominium.id };
+        return { success: true, condominiumId: result.condominium.id, authUserId };
 
     } catch (dbError: any) {
         console.error('Complete registration error:', dbError);
