@@ -20,6 +20,7 @@ interface Plan {
   id: string;
   name: string;
   monthlyPrice: number;
+  semiannualPrice: number;
   annualPrice: number;
   maxApartments: number;
   maxAdmins: number;
@@ -29,7 +30,7 @@ interface Plan {
 interface UpgradePreviewProps {
   currentPlan: Plan;
   targetPlan: Plan;
-  billingPeriod: 'monthly' | 'annual';
+  billingPeriod: 'monthly' | 'semiannual' | 'annual';
   currentPeriodEnd: Date;
   onConfirm?: () => void;
   onCancel?: () => void;
@@ -58,8 +59,16 @@ export function UpgradePreview({
 
     setDaysRemaining(Math.max(0, daysLeft));
 
-    const currentPrice = billingPeriod === 'monthly' ? currentPlan.monthlyPrice : currentPlan.annualPrice / 12;
-    const newPrice = billingPeriod === 'monthly' ? targetPlan.monthlyPrice : targetPlan.annualPrice / 12;
+    const currentPrice = billingPeriod === 'monthly'
+      ? currentPlan.monthlyPrice
+      : billingPeriod === 'semiannual'
+      ? currentPlan.semiannualPrice / 6
+      : currentPlan.annualPrice / 12;
+    const newPrice = billingPeriod === 'monthly'
+      ? targetPlan.monthlyPrice
+      : billingPeriod === 'semiannual'
+      ? targetPlan.semiannualPrice / 6
+      : targetPlan.annualPrice / 12;
 
     const dailyCurrent = currentPrice / totalDays;
     const dailyNew = newPrice / totalDays;
@@ -71,9 +80,19 @@ export function UpgradePreview({
     setProrationAmount(proration);
   }, [currentPlan, targetPlan, billingPeriod, currentPeriodEnd]);
 
-  const currentPrice = billingPeriod === 'monthly' ? currentPlan.monthlyPrice : currentPlan.annualPrice;
-  const newPrice = billingPeriod === 'monthly' ? targetPlan.monthlyPrice : targetPlan.annualPrice;
-  const savingsPercent = billingPeriod === 'annual'
+  const currentPrice = billingPeriod === 'monthly'
+    ? currentPlan.monthlyPrice
+    : billingPeriod === 'semiannual'
+    ? currentPlan.semiannualPrice
+    : currentPlan.annualPrice;
+  const newPrice = billingPeriod === 'monthly'
+    ? targetPlan.monthlyPrice
+    : billingPeriod === 'semiannual'
+    ? targetPlan.semiannualPrice
+    : targetPlan.annualPrice;
+  const savingsPercent = billingPeriod === 'semiannual'
+    ? Math.round((1 - (targetPlan.semiannualPrice / (targetPlan.monthlyPrice * 6))) * 100)
+    : billingPeriod === 'annual'
     ? Math.round((1 - (targetPlan.annualPrice / (targetPlan.monthlyPrice * 12))) * 100)
     : 0;
 
@@ -113,7 +132,7 @@ export function UpgradePreview({
                 }).format(currentPrice)}
               </div>
               <div className="text-xs text-slate-500 font-semibold">
-                /{billingPeriod === 'monthly' ? 'mês' : 'ano'}
+                /{billingPeriod === 'monthly' ? 'mês' : billingPeriod === 'semiannual' ? 'semestre' : 'ano'}
               </div>
             </div>
           </div>
@@ -158,7 +177,7 @@ export function UpgradePreview({
                 }).format(newPrice)}
               </div>
               <div className="text-xs text-slate-500 font-semibold">
-                /{billingPeriod === 'monthly' ? 'mês' : 'ano'}
+                /{billingPeriod === 'monthly' ? 'mês' : billingPeriod === 'semiannual' ? 'semestre' : 'ano'}
               </div>
               {savingsPercent > 0 && (
                 <Badge variant="secondary" className="mt-1 bg-green-100 text-green-700">

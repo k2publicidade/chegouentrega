@@ -13,6 +13,7 @@ interface Plan {
   id: string;
   name: string;
   monthlyPrice: number;
+  semiannualPrice: number;
   annualPrice: number;
   maxApartments: number;
   maxAdmins: number;
@@ -25,7 +26,7 @@ interface UpgradeFlowProps {
     planId: string;
     planName: string;
     currentPlan: Plan;
-    billingPeriod: 'monthly' | 'annual';
+    billingPeriod: 'monthly' | 'semiannual' | 'annual';
     currentPeriodEnd: Date;
   } | null;
   availablePlans: Plan[];
@@ -37,7 +38,7 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
   const router = useRouter();
   const [step, setStep] = useState<FlowStep>('select');
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
-  const [selectedBillingPeriod, setSelectedBillingPeriod] = useState<'monthly' | 'annual'>(
+  const [selectedBillingPeriod, setSelectedBillingPeriod] = useState<'monthly' | 'semiannual' | 'annual'>(
     currentSubscription?.billingPeriod || 'monthly'
   );
   const [loading, setLoading] = useState(false);
@@ -122,19 +123,19 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
           Voltar para Billing
         </Button>
 
-        {/* Billing Period Toggle - Redesigned */}
+        {/* Billing Period Toggle - Redesigned with 3 options */}
         <div className="bg-gradient-to-br from-blue-50 via-white to-indigo-50 rounded-3xl p-8 border border-blue-100 shadow-sm">
-          <div className="max-w-2xl mx-auto">
+          <div className="max-w-3xl mx-auto">
             <h3 className="text-lg font-black text-slate-900 mb-2 text-center">
               Escolha o Período de Pagamento
             </h3>
             <p className="text-sm text-slate-500 text-center mb-6">
               Economize até 25% com o plano anual
             </p>
-            <div className="flex gap-4">
+            <div className="grid grid-cols-3 gap-4">
               <button
                 onClick={() => setSelectedBillingPeriod('monthly')}
-                className={`flex-1 p-5 rounded-2xl border-2 transition-all duration-200 ${
+                className={`p-5 rounded-2xl border-2 transition-all duration-200 ${
                   selectedBillingPeriod === 'monthly'
                     ? 'border-blue-600 bg-blue-50 shadow-md'
                     : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm'
@@ -154,14 +155,38 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
                 </div>
               </button>
               <button
+                onClick={() => setSelectedBillingPeriod('semiannual')}
+                className={`p-5 rounded-2xl border-2 transition-all duration-200 relative ${
+                  selectedBillingPeriod === 'semiannual'
+                    ? 'border-purple-600 bg-purple-50 shadow-md'
+                    : 'border-slate-200 bg-white hover:border-purple-300 hover:shadow-sm'
+                }`}
+              >
+                <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-purple-500 to-violet-500 text-white border-0 text-xs">
+                  Economize 15%
+                </Badge>
+                <div className="text-center">
+                  <div className={`text-sm font-bold uppercase tracking-wider mb-1 ${
+                    selectedBillingPeriod === 'semiannual' ? 'text-purple-600' : 'text-slate-500'
+                  }`}>
+                    Semestral
+                  </div>
+                  <div className={`text-xs ${
+                    selectedBillingPeriod === 'semiannual' ? 'text-purple-600' : 'text-slate-400'
+                  }`}>
+                    A cada 6 meses
+                  </div>
+                </div>
+              </button>
+              <button
                 onClick={() => setSelectedBillingPeriod('annual')}
-                className={`flex-1 p-5 rounded-2xl border-2 transition-all duration-200 relative ${
+                className={`p-5 rounded-2xl border-2 transition-all duration-200 relative ${
                   selectedBillingPeriod === 'annual'
                     ? 'border-green-600 bg-green-50 shadow-md'
                     : 'border-slate-200 bg-white hover:border-green-300 hover:shadow-sm'
                 }`}
               >
-                <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0">
+                <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0 text-xs">
                   Economize 25%
                 </Badge>
                 <div className="text-center">
@@ -189,9 +214,13 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
             const canUpgrade = currentSubscription ? index > currentPlanIndex : true;
             const price = selectedBillingPeriod === 'monthly'
               ? plan.monthlyPrice
+              : selectedBillingPeriod === 'semiannual'
+              ? plan.semiannualPrice
               : plan.annualPrice;
             const pricePerMonth = selectedBillingPeriod === 'monthly'
               ? price
+              : selectedBillingPeriod === 'semiannual'
+              ? price / 6
               : price / 12;
             const isRecommended = index === Math.floor(availablePlans.length / 2);
 
@@ -250,6 +279,14 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
                         /mês
                       </span>
                     </div>
+                    {selectedBillingPeriod === 'semiannual' && (
+                      <p className="text-xs text-slate-500 mt-1">
+                        {new Intl.NumberFormat('pt-BR', {
+                          style: 'currency',
+                          currency: 'BRL',
+                        }).format(price)} cobrado semestralmente
+                      </p>
+                    )}
                     {selectedBillingPeriod === 'annual' && (
                       <p className="text-xs text-slate-500 mt-1">
                         {new Intl.NumberFormat('pt-BR', {

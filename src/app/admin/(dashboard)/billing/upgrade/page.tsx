@@ -38,6 +38,7 @@ export default async function UpgradePage() {
     id: string;
     name: string;
     monthlyPrice: number;
+    semiannualPrice: number;
     annualPrice: number;
     maxApartments: number;
     maxAdmins: number;
@@ -79,6 +80,7 @@ export default async function UpgradePage() {
       id: plan.id,
       name: plan.name,
       monthlyPrice: plan.monthlyPrice,
+      semiannualPrice: plan.semiannualPrice || plan.monthlyPrice * 6,
       annualPrice: plan.annualPrice,
       maxApartments: plan.maxApartments,
       maxAdmins: plan.maxAdmins,
@@ -114,18 +116,20 @@ export default async function UpgradePage() {
               id: subscription.plan.id,
               name: subscription.plan.name,
               monthlyPrice: subscription.plan.monthlyPrice,
+              semiannualPrice: subscription.plan.semiannualPrice || subscription.plan.monthlyPrice * 6,
               annualPrice: subscription.plan.annualPrice,
               maxApartments: subscription.plan.maxApartments,
               maxAdmins: subscription.plan.maxAdmins,
               features: subscription.plan.features,
             },
-            billingPeriod: subscription.billingPeriod as 'monthly' | 'annual',
+            billingPeriod: subscription.billingPeriod as 'monthly' | 'semiannual' | 'annual',
             currentPeriodEnd: subscription.currentPeriodEnd!,
           } : null}
           availablePlans={allPlans.map((plan) => ({
             id: plan.id,
             name: plan.name,
             monthlyPrice: plan.monthlyPrice,
+            semiannualPrice: plan.semiannualPrice,
             annualPrice: plan.annualPrice,
             maxApartments: plan.maxApartments,
             maxAdmins: plan.maxAdmins,
