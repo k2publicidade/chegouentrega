@@ -10,6 +10,8 @@ import {
   Plus,
   LayoutDashboard,
   Building2,
+  CreditCard,
+  Sparkles,
 } from 'lucide-react';
 import { AdminDashboardRealTime } from '@/components/admin/AdminDashboardRealTime';
 import { createClient } from '@/lib/supabase/server';
@@ -19,6 +21,7 @@ import { SupportCard } from '@/components/admin/SupportCard';
 import { ChatWidget } from '@/components/chat';
 import { TrialCountdown } from '@/components/admin/billing/TrialCountdown';
 import { UpgradePrompt } from '@/components/admin/billing/UpgradePrompt';
+import { FirstLoginModal } from '@/components/admin/billing/FirstLoginModal';
 
 export default async function AdminDashboardPage() {
   // Get authenticated user from Supabase
@@ -192,6 +195,25 @@ export default async function AdminDashboardPage() {
                 </div>
               </Link>
 
+              {/* Billing/Plans Button - Highlighted */}
+              <Link href="/admin/billing" className="group">
+                <div className="p-6 bg-gradient-to-br from-purple-600 to-indigo-600 rounded-[2rem] shadow-uplift shadow-purple-200 hover:from-purple-700 hover:to-indigo-700 transition-all flex items-center gap-4 tap-feedback relative overflow-hidden">
+                  {/* Sparkle effect */}
+                  <div className="absolute top-2 right-2 opacity-50">
+                    <Sparkles className="h-5 w-5 text-yellow-300" />
+                  </div>
+                  <div className="h-12 w-12 bg-white/20 rounded-2xl flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                    <CreditCard className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <p className="font-black text-white text-lg">Planos e Cobrança</p>
+                    <p className="text-purple-100 text-xs font-bold uppercase tracking-widest">
+                      {subscription?.status === 'TRIAL' ? 'Ver Planos Premium' : 'Gerenciar Assinatura'}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+
               <div className="grid grid-cols-2 gap-4">
                 <Link href="/admin/apartments" className="p-5 bg-white border border-slate-100 rounded-[2rem] shadow-soft hover:shadow-premium transition-all text-center tap-feedback">
                   <Building2 className="h-6 w-6 text-slate-400 mx-auto mb-2" />
@@ -212,6 +234,14 @@ export default async function AdminDashboardPage() {
 
       {/* Chat Widget */}
       <ChatWidget />
+
+      {/* First Login Modal - Show only on trial */}
+      {subscription?.status === 'TRIAL' && subscription.currentPeriodEnd && (
+        <FirstLoginModal
+          planName={subscription.plan.name}
+          trialEndDate={subscription.currentPeriodEnd}
+        />
+      )}
     </DashboardEntrance>
   );
 }
