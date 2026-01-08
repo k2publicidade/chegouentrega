@@ -137,7 +137,11 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
 
         revalidatePath('/admin');
 
-        const successResult = { success: true, condominiumId: result.condominium.id, authUserId: authUser.id };
+        const successResult: RegisterResult = {
+            success: true as const,
+            condominiumId: result.condominium.id,
+            authUserId: authUser.id
+        };
         console.log('[REGISTER ACTION] Returning success result:', JSON.stringify(successResult, null, 2));
         return successResult;
     } catch (dbError: any) {
