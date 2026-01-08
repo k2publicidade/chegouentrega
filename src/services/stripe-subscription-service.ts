@@ -820,7 +820,80 @@ export class StripeWebhookService {
   }
 }
 
-// Export singleton instances
-export const stripePlanService = new StripePlanService();
-export const stripeSubscriptionService = new StripeSubscriptionService();
-export const stripeWebhookService = new StripeWebhookService();
+// Lazy singleton instances
+let _stripePlanService: StripePlanService | null = null;
+let _stripeSubscriptionService: StripeSubscriptionService | null = null;
+let _stripeWebhookService: StripeWebhookService | null = null;
+
+export function getStripePlanService(): StripePlanService {
+  if (!_stripePlanService) {
+    _stripePlanService = new StripePlanService();
+  }
+  return _stripePlanService;
+}
+
+export function getStripeSubscriptionService(): StripeSubscriptionService {
+  if (!_stripeSubscriptionService) {
+    _stripeSubscriptionService = new StripeSubscriptionService();
+  }
+  return _stripeSubscriptionService;
+}
+
+export function getStripeWebhookService(): StripeWebhookService {
+  if (!_stripeWebhookService) {
+    _stripeWebhookService = new StripeWebhookService();
+  }
+  return _stripeWebhookService;
+}
+
+// For backward compatibility
+export const stripePlanService = {
+  get syncPlanToStripe() {
+    return getStripePlanService().syncPlanToStripe.bind(getStripePlanService());
+  },
+  get syncAllPlansToStripe() {
+    return getStripePlanService().syncAllPlansToStripe.bind(getStripePlanService());
+  },
+};
+
+export const stripeSubscriptionService = {
+  get getOrCreateCustomer() {
+    return getStripeSubscriptionService().getOrCreateCustomer.bind(getStripeSubscriptionService());
+  },
+  get createCheckoutSession() {
+    return getStripeSubscriptionService().createCheckoutSession.bind(getStripeSubscriptionService());
+  },
+  get createSubscription() {
+    return getStripeSubscriptionService().createSubscription.bind(getStripeSubscriptionService());
+  },
+  get cancelSubscription() {
+    return getStripeSubscriptionService().cancelSubscription.bind(getStripeSubscriptionService());
+  },
+  get reactivateSubscription() {
+    return getStripeSubscriptionService().reactivateSubscription.bind(getStripeSubscriptionService());
+  },
+  get changePlan() {
+    return getStripeSubscriptionService().changePlan.bind(getStripeSubscriptionService());
+  },
+  get createPortalSession() {
+    return getStripeSubscriptionService().createPortalSession.bind(getStripeSubscriptionService());
+  },
+};
+
+export const stripeWebhookService = {
+  get handleSubscriptionChange() {
+    return getStripeWebhookService().handleSubscriptionChange.bind(getStripeWebhookService());
+  },
+  get handleSubscriptionDeleted() {
+    return getStripeWebhookService().handleSubscriptionDeleted.bind(getStripeWebhookService());
+  },
+  get handleInvoicePaid() {
+    return getStripeWebhookService().handleInvoicePaid.bind(getStripeWebhookService());
+  },
+  get handleInvoiceFailed() {
+    return getStripeWebhookService().handleInvoiceFailed.bind(getStripeWebhookService());
+  },
+  get handleCheckoutCompleted() {
+    return getStripeWebhookService().handleCheckoutCompleted.bind(getStripeWebhookService());
+  },
+};

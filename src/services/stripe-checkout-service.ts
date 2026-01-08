@@ -266,5 +266,25 @@ export class StripeCheckoutService {
   }
 }
 
-// Singleton instance
-export const stripeCheckoutService = new StripeCheckoutService();
+// Lazy singleton instance
+let _stripeCheckoutService: StripeCheckoutService | null = null;
+
+export function getStripeCheckoutService(): StripeCheckoutService {
+  if (!_stripeCheckoutService) {
+    _stripeCheckoutService = new StripeCheckoutService();
+  }
+  return _stripeCheckoutService;
+}
+
+// For backward compatibility
+export const stripeCheckoutService = {
+  get createCheckoutSession() {
+    return getStripeCheckoutService().createCheckoutSession.bind(getStripeCheckoutService());
+  },
+  get getCheckoutSession() {
+    return getStripeCheckoutService().getCheckoutSession.bind(getStripeCheckoutService());
+  },
+  get previewUpgrade() {
+    return getStripeCheckoutService().previewUpgrade.bind(getStripeCheckoutService());
+  },
+};
