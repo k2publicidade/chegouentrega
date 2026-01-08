@@ -9,7 +9,8 @@ import {
   LogOut,
   User,
   ChevronRight,
-  Settings
+  Settings,
+  CreditCard
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ const navItems = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { name: "Entregas", href: "/admin/deliveries", icon: Package },
   { name: "Apartamentos", href: "/admin/apartments", icon: Building2 },
+  { name: "Assinatura", href: "/admin/billing", icon: CreditCard },
   { name: "Configurações", href: "/admin/settings", icon: Settings },
 ];
 

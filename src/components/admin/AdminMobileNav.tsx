@@ -15,6 +15,7 @@ import {
   ChevronRight,
   HelpCircle,
   Bell,
+  CreditCard,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AnimatedLogo } from "@/components/ui/AnimatedLogo";
@@ -40,6 +41,7 @@ const drawerItems = [
   { title: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { title: "Entregas", href: "/admin/deliveries", icon: Package },
   { title: "Apartamentos", href: "/admin/apartments", icon: Building2 },
+  { title: "Assinatura", href: "/admin/billing", icon: CreditCard },
   { title: "Configurações", href: "/admin/settings", icon: Settings },
   { divider: true },
   { title: "Suporte", href: "/admin/support", icon: HelpCircle },
