@@ -6,9 +6,12 @@ import Stripe from 'stripe';
 // Force dynamic rendering
 export const dynamic = 'force-dynamic';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-12-15.clover',
-});
+// Lazy initialize Stripe to avoid build-time errors
+function getStripe() {
+  return new Stripe(process.env.STRIPE_SECRET_KEY!, {
+    apiVersion: '2025-12-15.clover',
+  });
+}
 
 interface UpgradeRequest {
   planId: string;
@@ -100,7 +103,7 @@ export async function POST(request: NextRequest) {
     let stripeCustomerId = currentSubscription.stripeCustomerId;
 
     if (!stripeCustomerId) {
-      const customer = await stripe.customers.create({
+      const customer = await getStripe().customers.create({
         email: user.email!,
         name: administrator.name,
         metadata: {
@@ -139,7 +142,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Create checkout session
-    const session = await stripe.checkout.sessions.create({
+    const session = await getStripe().checkout.sessions.create({
       customer: stripeCustomerId,
       mode: 'subscription',
       payment_method_types: ['card'],
@@ -174,7 +177,7 @@ export async function POST(request: NextRequest) {
     // If there's an existing Stripe subscription, cancel it immediately
     if (currentSubscription.stripeSubscriptionId) {
       try {
-        await stripe.subscriptions.cancel(currentSubscription.stripeSubscriptionId, {
+        await getStripe().subscriptions.cancel(currentSubscription.stripeSubscriptionId, {
           prorate: true,
         });
       } catch (error) {
