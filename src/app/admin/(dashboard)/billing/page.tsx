@@ -6,6 +6,8 @@ import { DashboardEntrance, DashboardEntranceItem } from '@/components/shared/Da
 import { SubscriptionCard } from '@/components/admin/billing/SubscriptionCard';
 import { InvoicesTable } from '@/components/admin/billing/InvoicesTable';
 import { UsageCard } from '@/components/admin/billing/UsageCard';
+import { UsageDashboard } from '@/components/admin/billing/UsageDashboard';
+import { TrialCountdown } from '@/components/admin/billing/TrialCountdown';
 import { UpgradeSectionClient } from '@/components/admin/billing/UpgradeSectionClient';
 
 export default async function BillingPage() {
@@ -74,6 +76,20 @@ export default async function BillingPage() {
     prisma.administrator.count({ where: { condominiumId } }),
   ]);
 
+  // Count deliveries this month (if plan has limit)
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const deliveryCount = await db.delivery.count({
+    where: {
+      createdAt: {
+        gte: startOfMonth,
+      },
+    },
+  });
+
+  const isTrialStatus = subscription?.status === 'TRIAL';
+  const showTrialCountdown = isTrialStatus && subscription?.currentPeriodEnd;
+
   return (
     <DashboardEntrance className="space-y-8 md:space-y-10 pb-20 pt-16 lg:pt-0">
       {/* Header */}
@@ -89,6 +105,16 @@ export default async function BillingPage() {
         </p>
       </DashboardEntranceItem>
 
+      {/* Trial Countdown - Full Width */}
+      {showTrialCountdown && subscription && (
+        <DashboardEntranceItem className="px-6 md:px-1">
+          <TrialCountdown
+            trialEndDate={subscription.currentPeriodEnd!}
+            planName={subscription.plan.name}
+          />
+        </DashboardEntranceItem>
+      )}
+
       {/* Main Content */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10">
         {/* Left Column - Subscription Info */}
@@ -98,6 +124,29 @@ export default async function BillingPage() {
             subscription={subscription}
             condominiumName={administrator.condominium.name}
           />
+
+          {/* Enhanced Usage Dashboard */}
+          {subscription && (
+            <UsageDashboard
+              planName={subscription.plan.name}
+              metrics={{
+                apartments: {
+                  current: apartmentCount,
+                  limit: subscription.plan.maxApartments,
+                },
+                admins: {
+                  current: adminCount,
+                  limit: subscription.plan.maxAdmins,
+                },
+                deliveries: subscription.plan.maxDeliveriesPerMonth > 0 ? {
+                  current: deliveryCount,
+                  limit: subscription.plan.maxDeliveriesPerMonth,
+                } : undefined,
+              }}
+              billingPeriod={subscription.billingPeriod}
+              renewalDate={subscription.renewalDate}
+            />
+          )}
 
           {/* Upgrade Section */}
           {subscription && (
@@ -127,8 +176,9 @@ export default async function BillingPage() {
           <InvoicesTable invoices={invoices} />
         </DashboardEntranceItem>
 
-        {/* Right Column - Usage Stats */}
+        {/* Right Column - Quick Stats */}
         <DashboardEntranceItem className="lg:col-span-4 space-y-8">
+          {/* Legacy Usage Card (kept for compatibility) */}
           <UsageCard
             planName={subscription?.plan.name || 'Basic'}
             maxApartments={subscription?.plan.maxApartments || 50}
