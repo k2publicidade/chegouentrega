@@ -141,55 +141,110 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create checkout session
-    const session = await getStripe().checkout.sessions.create({
-      customer: stripeCustomerId,
-      mode: 'subscription',
-      payment_method_types: ['card'],
-      line_items: [
-        {
-          price: stripePriceId,
-          quantity: 1,
-        },
-      ],
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/admin/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/admin/billing?upgrade=cancelled`,
-      metadata: {
-        condominiumId: administrator.condominiumId,
-        planId: newPlan.id,
-        mode: 'upgrade',
-        previousSubscriptionId: currentSubscription.id,
-        billingPeriod,
-      },
-      subscription_data: {
+    // Check if there's an existing Stripe subscription to upgrade
+    if (currentSubscription.stripeSubscriptionId) {
+      try {
+        // Get current subscription from Stripe
+        const stripeSubscription = await getStripe().subscriptions.retrieve(
+          currentSubscription.stripeSubscriptionId
+        );
+
+        // Update subscription with new plan (immediate upgrade with proration)
+        const updatedSubscription = await getStripe().subscriptions.update(
+          currentSubscription.stripeSubscriptionId,
+          {
+            items: [
+              {
+                id: stripeSubscription.items.data[0].id,
+                price: stripePriceId,
+              },
+            ],
+            proration_behavior: 'always_invoice', // Create invoice immediately with proration
+            billing_cycle_anchor: 'unchanged', // Keep current billing cycle
+            metadata: {
+              condominiumId: administrator.condominiumId,
+              planId: newPlan.id,
+              billingPeriod,
+              mode: 'upgrade',
+            },
+          }
+        );
+
+        // Update local subscription
+        await prisma.subscription.update({
+          where: { id: currentSubscription.id },
+          data: {
+            planId: newPlan.id,
+            billingPeriod,
+          },
+        });
+
+        // Get the latest invoice for payment details
+        const latestInvoice = await getStripe().invoices.retrieve(
+          updatedSubscription.latest_invoice as string
+        );
+
+        // Access subscription data
+        const subData = updatedSubscription as { current_period_end?: number; [key: string]: any };
+
+        return NextResponse.json({
+          success: true,
+          message: 'Upgrade realizado com sucesso!',
+          invoice: {
+            id: latestInvoice.id,
+            amount: (latestInvoice.amount_due || 0) / 100,
+            status: latestInvoice.status,
+            invoiceUrl: latestInvoice.hosted_invoice_url,
+            invoicePdf: latestInvoice.invoice_pdf,
+          },
+          subscription: {
+            id: updatedSubscription.id,
+            status: updatedSubscription.status,
+            currentPeriodEnd: subData.current_period_end
+              ? new Date(subData.current_period_end * 1000)
+              : new Date(),
+          },
+        });
+      } catch (error) {
+        console.error('Error upgrading subscription:', error);
+        throw new Error('Erro ao fazer upgrade da assinatura. Por favor, tente novamente.');
+      }
+    } else {
+      // No existing Stripe subscription - create checkout session for first payment
+      const session = await getStripe().checkout.sessions.create({
+        customer: stripeCustomerId,
+        mode: 'subscription',
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price: stripePriceId,
+            quantity: 1,
+          },
+        ],
+        success_url: `${process.env.NEXT_PUBLIC_APP_URL}/admin/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/admin/billing?upgrade=cancelled`,
         metadata: {
           condominiumId: administrator.condominiumId,
           planId: newPlan.id,
+          mode: 'upgrade',
+          previousSubscriptionId: currentSubscription.id,
+          billingPeriod,
         },
-        // If there's an existing Stripe subscription, cancel it
-        ...(currentSubscription.stripeSubscriptionId && {
-          cancel_at_period_end: false,
-        }),
-      },
-      allow_promotion_codes: true,
-    });
+        subscription_data: {
+          metadata: {
+            condominiumId: administrator.condominiumId,
+            planId: newPlan.id,
+            billingPeriod,
+          },
+        },
+        allow_promotion_codes: true,
+      });
 
-    // If there's an existing Stripe subscription, cancel it immediately
-    if (currentSubscription.stripeSubscriptionId) {
-      try {
-        await getStripe().subscriptions.cancel(currentSubscription.stripeSubscriptionId, {
-          prorate: true,
-        });
-      } catch (error) {
-        console.error('Error canceling old subscription:', error);
-        // Continue anyway - webhook will handle this
-      }
+      return NextResponse.json({
+        checkoutUrl: session.url,
+        sessionId: session.id,
+      });
     }
-
-    return NextResponse.json({
-      url: session.url,
-      sessionId: session.id,
-    });
   } catch (error) {
     console.error('Error creating upgrade checkout:', error);
 

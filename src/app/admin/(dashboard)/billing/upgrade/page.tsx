@@ -37,19 +37,58 @@ export default async function UpgradePage() {
     redirect('/admin/billing?error=no_subscription');
   }
 
-  // Get all active plans with Stripe integration configured
-  const allPlans = await prisma.subscriptionPlan.findMany({
-    where: {
-      isActive: true,
-      // Only include plans that have at least one Stripe Price ID configured
-      OR: [
-        { stripeMonthlyPriceId: { not: null } },
-        { stripeSemiannualPriceId: { not: null } },
-        { stripeAnnualPriceId: { not: null } },
-      ],
-    },
-    orderBy: { displayOrder: 'asc' },
-  });
+  // Fetch plans with real-time Stripe prices
+  type PlanData = {
+    id: string;
+    name: string;
+    monthlyPrice: number;
+    annualPrice: number;
+    maxApartments: number;
+    maxAdmins: number;
+    features: string[];
+  };
+
+  let allPlans: PlanData[] = [];
+  try {
+    // Try to fetch from Stripe API endpoint (includes real-time prices)
+    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/admin/billing/plans`, {
+      cache: 'no-store',
+      headers: {
+        Cookie: (await import('next/headers')).headers().get('cookie') || '',
+      },
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      allPlans = data.plans;
+    } else {
+      throw new Error('Failed to fetch from Stripe API');
+    }
+  } catch (error) {
+    console.error('Error fetching Stripe prices, falling back to database:', error);
+    // Fallback to database prices if Stripe API fails
+    const dbPlans = await prisma.subscriptionPlan.findMany({
+      where: {
+        isActive: true,
+        OR: [
+          { stripeMonthlyPriceId: { not: null } },
+          { stripeSemiannualPriceId: { not: null } },
+          { stripeAnnualPriceId: { not: null } },
+        ],
+      },
+      orderBy: { displayOrder: 'asc' },
+    });
+
+    allPlans = dbPlans.map(plan => ({
+      id: plan.id,
+      name: plan.name,
+      monthlyPrice: plan.monthlyPrice,
+      annualPrice: plan.annualPrice,
+      maxApartments: plan.maxApartments,
+      maxAdmins: plan.maxAdmins,
+      features: plan.features,
+    }));
+  }
 
   return (
     <DashboardEntrance className="pb-20 pt-16 lg:pt-0">

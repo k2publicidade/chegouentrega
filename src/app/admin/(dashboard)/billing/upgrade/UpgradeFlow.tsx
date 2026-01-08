@@ -60,7 +60,7 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          newPlanId: selectedPlan.id,
+          planId: selectedPlan.id,
           billingPeriod: selectedBillingPeriod,
         }),
       });
@@ -70,11 +70,26 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
         throw new Error(error.error || 'Erro ao fazer upgrade');
       }
 
-      const { checkoutUrl } = await response.json();
+      const data = await response.json();
 
-      if (checkoutUrl) {
-        // Redirect to Stripe Checkout
-        window.location.href = checkoutUrl;
+      // Check if it's an immediate upgrade (success: true) or needs checkout
+      if (data.success) {
+        // Immediate upgrade - show success with invoice details
+        const invoiceAmount = new Intl.NumberFormat('pt-BR', {
+          style: 'currency',
+          currency: 'BRL',
+        }).format(data.invoice.amount);
+
+        toast.success(
+          `Upgrade realizado! Uma fatura de ${invoiceAmount} foi gerada e será cobrada no próximo ciclo.`,
+          { duration: 5000 }
+        );
+
+        router.push('/admin/billing');
+        router.refresh();
+      } else if (data.checkoutUrl) {
+        // Redirect to Stripe Checkout for new subscription
+        window.location.href = data.checkoutUrl;
       } else {
         toast.success('Upgrade realizado com sucesso!');
         router.push('/admin/billing');
