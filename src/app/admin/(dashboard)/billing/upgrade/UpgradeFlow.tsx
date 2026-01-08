@@ -25,6 +25,7 @@ interface UpgradeFlowProps {
     id: string;
     planId: string;
     planName: string;
+    status: string;
     currentPlan: Plan;
     billingPeriod: 'monthly' | 'semiannual' | 'annual';
     currentPeriodEnd: Date;
@@ -49,8 +50,9 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
 
   const handleSelectPlan = (plan: Plan) => {
     setSelectedPlan(plan);
-    // If no current subscription, go directly to checkout (no preview needed)
-    if (!currentSubscription) {
+    // If no current subscription OR in trial, go directly to checkout (no preview needed)
+    // Trial users should pay full price, not prorated amount
+    if (!currentSubscription || currentSubscription.status === 'TRIAL') {
       handleConfirmUpgrade(plan);
     } else {
       setStep('preview');

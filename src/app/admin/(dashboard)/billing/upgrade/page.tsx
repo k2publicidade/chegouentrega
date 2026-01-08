@@ -112,6 +112,7 @@ export default async function UpgradePage() {
             id: subscription.id,
             planId: subscription.planId,
             planName: subscription.plan.name,
+            status: subscription.status,
             currentPlan: {
               id: subscription.plan.id,
               name: subscription.plan.name,
