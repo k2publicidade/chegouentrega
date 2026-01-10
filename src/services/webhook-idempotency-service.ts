@@ -1,13 +1,12 @@
 import { prisma } from '@/lib/prisma';
 import { webhookLogger } from '@/lib/logger';
-import { WebhookEventStatus, Prisma } from '@prisma/client';
 
-/**
- * Serviço de Idempotência para Webhooks
- *
- * Garante que webhooks do Stripe sejam processados apenas uma vez,
- * mesmo que sejam enviados múltiplas vezes (retries, duplicatas, etc).
- */
+// Defines WebhookEventStatus locally since it's not exported from @prisma/client
+enum WebhookEventStatus {
+  PROCESSING = 'PROCESSING',
+  PROCESSED = 'PROCESSED',
+  FAILED = 'FAILED',
+}
 
 export interface WebhookProcessingResult {
   /** Se o webhook foi processado com sucesso */
@@ -30,7 +29,7 @@ export class WebhookIdempotencyService {
       select: { status: true },
     });
 
-    return event?.status === WebhookEventStatus.PROCESSED;
+    return event?.status === 'PROCESSED';
   }
 
   /**

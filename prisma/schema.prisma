@@ -386,3 +386,10 @@ enum RecipientType {
   ADMIN
   RESIDENT
 }
+
+
+enum WebhookEventStatus {
+  PROCESSING
+  PROCESSED
+  FAILED
+}

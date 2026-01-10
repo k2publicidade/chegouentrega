@@ -1,0 +1,11 @@
+enum RecipientType {
+  MASTER
+  ADMIN
+  RESIDENT
+}
+
+enum WebhookEventStatus {
+  PROCESSING
+  PROCESSED
+  FAILED
+}

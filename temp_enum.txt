@@ -1,0 +1,5 @@
+enum WebhookEventStatus {
+  PROCESSING
+  PROCESSED
+  FAILED
+}
