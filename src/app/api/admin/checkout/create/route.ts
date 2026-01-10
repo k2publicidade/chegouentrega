@@ -85,10 +85,49 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if upgrading from existing subscription
-    const existingSubscription = await prisma.subscription.findUnique({
+    let existingSubscription = await prisma.subscription.findUnique({
       where: { condominiumId },
       include: { plan: true },
     });
+
+    // If no subscription exists, create a basic trial subscription
+    // This will be updated by the webhook after successful checkout
+    if (!existingSubscription) {
+      const trialEnd = new Date();
+      trialEnd.setDate(trialEnd.getDate() + 7);
+
+      const renewalDate = new Date();
+      switch (billingPeriod) {
+        case 'monthly':
+          renewalDate.setDate(renewalDate.getDate() + 30);
+          break;
+        case 'semiannual':
+          renewalDate.setDate(renewalDate.getDate() + 180);
+          break;
+        case 'annual':
+          renewalDate.setDate(renewalDate.getDate() + 365);
+          break;
+      }
+
+      existingSubscription = await prisma.subscription.create({
+        data: {
+          condominiumId,
+          planId,
+          status: 'TRIAL',
+          startDate: new Date(),
+          renewalDate,
+          billingPeriod,
+          currentPeriodStart: new Date(),
+          currentPeriodEnd: trialEnd,
+          currentUsageApartments: 0,
+          currentUsageAdmins: 1,
+          currentDeliveriesThisMonth: 0,
+          stripeCustomerId: null,
+          stripeSubscriptionId: null,
+        },
+        include: { plan: true },
+      });
+    }
 
     // Determine checkout mode
     let checkoutMode: CheckoutMode = mode;

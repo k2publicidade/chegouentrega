@@ -129,26 +129,32 @@ export default function RegisterPage() {
                 return;
             }
 
-            // Step 2: Start trial subscription
-            const trialResponse = await fetch('/api/admin/onboarding', {
+            // Step 2: Create Stripe checkout session
+            const checkoutResponse = await fetch('/api/admin/checkout/create', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    condominiumId: registerResult.condominiumId,
                     planId: selectedPlanId,
                     billingPeriod: selectedBillingPeriod,
+                    mode: 'subscription',
                 }),
             });
 
-            if (!trialResponse.ok) {
-                const errorData = await trialResponse.json();
-                throw new Error(errorData.error || 'Erro ao iniciar trial');
+            if (!checkoutResponse.ok) {
+                const errorData = await checkoutResponse.json();
+                throw new Error(errorData.error || 'Erro ao criar checkout');
             }
 
-            // Success! Redirect to onboarding
-            router.push('/admin/onboarding');
+            const checkoutData = await checkoutResponse.json();
+
+            // Step 3: Redirect to Stripe Checkout
+            if (checkoutData.url) {
+                window.location.href = checkoutData.url;
+            } else {
+                throw new Error('URL de checkout não retornada');
+            }
         } catch (e) {
             console.error(e);
             setError(e instanceof Error ? e.message : 'Ocorreu um erro inesperado.');
@@ -324,7 +330,7 @@ export default function RegisterPage() {
                                     disabled={!selectedPlanId || isLoading}
                                     size="lg"
                                 >
-                                    Começar Trial Grátis de 7 Dias
+                                    Começar Trial Grátis (Cartão necessário)
                                     <ArrowRight className="ml-2 h-4 w-4" />
                                 </Button>
                             </div>

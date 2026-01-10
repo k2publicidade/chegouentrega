@@ -1,0 +1,50 @@
+[
+  {
+    "condominiumId": "cmk4wmg5x0001t8tkkqb3y5hk",
+    "condominiumName": "Prima Classedasd",
+    "adminEmail": "cassio@cassio.com.br",
+    "planName": "Basic",
+    "trialEndDate": "2026-01-15T03:45:17.770Z",
+    "daysRemaining": 5
+  },
+  {
+    "condominiumId": "cmk4xbqs3000112ykqo2tez01",
+    "condominiumName": "JARDINS MARILEIA",
+    "adminEmail": "teste@teste2.com",
+    "planName": "Basic",
+    "trialEndDate": "2026-01-15T04:04:57.905Z",
+    "daysRemaining": 5
+  },
+  {
+    "condominiumId": "cmk4yr3nh0001q2iu0bcvoqks",
+    "condominiumName": "BRENFA TOWER2",
+    "adminEmail": "teste33@teste.com",
+    "planName": "Basic",
+    "trialEndDate": "2026-01-15T04:44:54.020Z",
+    "daysRemaining": 5
+  },
+  {
+    "condominiumId": "cmjz7mi2u00015s1fvabkibdi",
+    "condominiumName": "Prima Classe",
+    "adminEmail": "cassiolemos@casaelazer.com.br",
+    "planName": "Basic",
+    "trialEndDate": "2026-01-15T06:36:07.847Z",
+    "daysRemaining": 6
+  },
+  {
+    "condominiumId": "cmk30w2xx00015o6jmwqzffi3",
+    "condominiumName": "teste",
+    "adminEmail": "dotivomaciel@hotmail.com",
+    "planName": "Basic",
+    "trialEndDate": "2026-01-15T15:04:09.120Z",
+    "daysRemaining": 6
+  },
+  {
+    "condominiumId": "cmk5v9ch00001gb881peiuge0",
+    "condominiumName": "Prima Classe DC",
+    "adminEmail": "cassiolemos2@casaelazer.com.br",
+    "planName": "Basic",
+    "trialEndDate": "2026-01-15T19:54:52.948Z",
+    "daysRemaining": 6
+  }
+]

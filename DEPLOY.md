@@ -52,7 +52,7 @@ openssl rand -base64 32
 
 # Para JWT_REFRESH_SECRET
 openssl rand -base64 32
-```
+```Faça 
 
 ### 2.3 Adicionar Variáveis na Vercel
 

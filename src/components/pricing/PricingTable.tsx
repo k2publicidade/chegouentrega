@@ -93,7 +93,9 @@ export function PricingTable({
                   ? 'Plano Atual'
                   : billingPeriod === 'monthly'
                   ? 'Começar Trial Grátis'
-                  : 'Assinar Agora'
+                  : billingPeriod === 'semiannual'
+                  ? 'Assinar Agora (6 meses)'
+                  : 'Assinar Agora (12 meses)'
               }
             />
           );

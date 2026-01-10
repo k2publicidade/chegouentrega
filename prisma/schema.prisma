@@ -19,8 +19,8 @@ model Condominium {
   updatedAt      DateTime             @updatedAt
   administrators Administrator[]
   apartments     Apartment[]
-  deliveries     Delivery[]
   settings       CondominiumSettings?
+  deliveries     Delivery[]
   subscription   Subscription?
 
   @@index([active])
@@ -51,22 +51,19 @@ model Apartment {
   residentName  String?
   residentEmail String?
   residentPhone String?
-  accessCode    String?
-
-  // Address fields for improved Smart Scan matching
-  street        String?
-  streetNumber  String?
-  neighborhood  String?
-  cep           String?
-  complement    String?
-
   active        Boolean        @default(true)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
+  accessCode    String?
+  cep           String?
+  complement    String?
+  neighborhood  String?
+  street        String?
+  streetNumber  String?
   condominium   Condominium    @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
   deliveries    Delivery[]
-  residents     Resident[]
   stats         ResidentStats?
+  residents     Resident[]
 
   @@unique([condominiumId, number, block])
   @@index([condominiumId, active])
@@ -78,8 +75,8 @@ model ResidentStats {
   id             String    @id @default(cuid())
   apartmentId    String    @unique
   totalPickups   Int       @default(0)
-  fastestPickup  Int?      // tempo em minutos
-  avgPickupTime  Int?      // tempo medio em minutos
+  fastestPickup  Int?
+  avgPickupTime  Int?
   currentStreak  Int       @default(0)
   longestStreak  Int       @default(0)
   lastPickupDate DateTime?
@@ -111,7 +108,6 @@ model Delivery {
   condominiumId    String
   apartmentId      String
   trackingNumber   String
-  orderNumber      String?
   qrCodeUnique     String            @unique
   sizeType         SizeType
   arrivalDate      DateTime
@@ -123,6 +119,7 @@ model Delivery {
   notes            String?
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
+  orderNumber      String?
   apartment        Apartment         @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
   condominium      Condominium       @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
   history          DeliveryHistory[]
@@ -153,62 +150,19 @@ model DeliveryHistory {
   @@map("delivery_history")
 }
 
-enum DeliveryStatus {
-  PENDING
-  DELIVERED
-  PICKED_UP
-}
-
-enum SizeType {
-  SMALL
-  MEDIUM
-  LARGE
-  EXTRA_LARGE
-}
-
-enum UserType {
-  ADMIN
-  RESIDENT
-  SYSTEM
-}
-
 model CondominiumSettings {
   id                      String      @id @default(cuid())
   condominiumId           String      @unique
   notifyResidentOnArrival Boolean     @default(true)
   allowResidentPickup     Boolean     @default(true)
-  reminderFrequency       Int         @default(3) // dias
+  reminderFrequency       Int         @default(3)
   maxStorageDays          Int         @default(30)
-  customMessage           String?     @db.Text
+  customMessage           String?
   createdAt               DateTime    @default(now())
   updatedAt               DateTime    @updatedAt
   condominium             Condominium @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
 
   @@map("condominium_settings")
-}
-
-// ========================================
-// SISTEMA MASTER - SUPER ADMIN
-// ========================================
-
-enum SubscriptionStatus {
-  ACTIVE
-  CANCELLED
-  SUSPENDED
-  EXPIRED
-  TRIAL
-  PAST_DUE
-  INCOMPLETE
-  INCOMPLETE_EXPIRED
-  PAUSED
-}
-
-enum InvoiceStatus {
-  PENDING
-  PAID
-  FAILED
-  CANCELLED
-  REFUNDED
 }
 
 model MasterAdmin {
@@ -232,9 +186,8 @@ model MasterAdmin {
 model SubscriptionPlan {
   id                      String         @id @default(cuid())
   name                    String         @unique
-  description             String         @db.Text
+  description             String
   monthlyPrice            Float
-  semiannualPrice         Float?
   annualPrice             Float
   maxApartments           Int            @default(100)
   maxAdmins               Int            @default(2)
@@ -243,13 +196,13 @@ model SubscriptionPlan {
   features                String[]
   isActive                Boolean        @default(true)
   displayOrder            Int            @default(0)
-  // Stripe integration fields
-  stripeProductId         String?        @unique
-  stripeMonthlyPriceId    String?        @unique
-  stripeSemiannualPriceId String?        @unique
-  stripeAnnualPriceId     String?        @unique
   createdAt               DateTime       @default(now())
   updatedAt               DateTime       @updatedAt
+  stripeAnnualPriceId     String?        @unique
+  stripeMonthlyPriceId    String?        @unique
+  stripeProductId         String?        @unique
+  semiannualPrice         Float?
+  stripeSemiannualPriceId String?        @unique
   subscriptions           Subscription[]
 
   @@index([isActive])
@@ -269,18 +222,17 @@ model Subscription {
   currentDeliveriesThisMonth Int                @default(0)
   autoRenew                  Boolean            @default(true)
   notificationSent           Boolean            @default(false)
-  // Stripe integration fields
-  stripeCustomerId           String?            @unique
-  stripeSubscriptionId       String?            @unique
-  billingPeriod              String             @default("monthly") // monthly, semiannual or annual
-  currentPeriodStart         DateTime?
-  currentPeriodEnd           DateTime?
-  cancelAtPeriodEnd          Boolean            @default(false)
   createdAt                  DateTime           @default(now())
   updatedAt                  DateTime           @updatedAt
+  billingPeriod              String             @default("monthly")
+  cancelAtPeriodEnd          Boolean            @default(false)
+  currentPeriodEnd           DateTime?
+  currentPeriodStart         DateTime?
+  stripeCustomerId           String?            @unique
+  stripeSubscriptionId       String?            @unique
+  invoices                   Invoice[]
   condominium                Condominium        @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
   plan                       SubscriptionPlan   @relation(fields: [planId], references: [id])
-  invoices                   Invoice[]
   usageHistory               UsageHistory[]
 
   @@index([status, renewalDate])
@@ -316,12 +268,11 @@ model Invoice {
   dueDate               DateTime
   paidAt                DateTime?
   paymentMethod         String?
-  notes                 String?       @db.Text
-  // Stripe integration fields
+  notes                 String?
+  invoicePdf            String?
+  invoiceUrl            String?
   stripeInvoiceId       String?       @unique
   stripePaymentIntentId String?
-  invoiceUrl            String?
-  invoicePdf            String?
   subscription          Subscription  @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
 
   @@index([status, dueDate])
@@ -336,35 +287,91 @@ model AuditLog {
   action        String
   entityType    String
   entityId      String
-  description   String       @db.Text
+  description   String
   beforeValue   Json?
   afterValue    Json?
   ipAddress     String?
   userAgent     String?
   status        String       @default("SUCCESS")
   createdAt     DateTime     @default(now())
-  masterAdmin   MasterAdmin? @relation(fields: [masterAdminId], references: [id], onDelete: SetNull)
+  masterAdmin   MasterAdmin? @relation(fields: [masterAdminId], references: [id])
 
   @@index([createdAt, action])
   @@index([entityType, entityId])
   @@map("audit_logs")
 }
 
-// ========================================
-// SISTEMA DE NOTIFICAÇÕES
-// ========================================
+model Notification {
+  id            String               @id @default(cuid())
+  recipientType RecipientType
+  recipientId   String
+  type          NotificationType
+  priority      NotificationPriority @default(MEDIUM)
+  title         String
+  message       String
+  metadata      Json?
+  link          String?
+  isRead        Boolean              @default(false)
+  readAt        DateTime?
+  createdAt     DateTime             @default(now())
+  deletedAt     DateTime?
+
+  @@index([recipientType, recipientId, isRead])
+  @@index([recipientType, recipientId, createdAt])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+enum DeliveryStatus {
+  PENDING
+  DELIVERED
+  PICKED_UP
+}
+
+enum SizeType {
+  SMALL
+  MEDIUM
+  LARGE
+  EXTRA_LARGE
+}
+
+enum UserType {
+  ADMIN
+  RESIDENT
+  SYSTEM
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  SUSPENDED
+  EXPIRED
+  TRIAL
+  PAST_DUE
+  INCOMPLETE
+  INCOMPLETE_EXPIRED
+  PAUSED
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  REFUNDED
+}
 
 enum NotificationType {
-  DELIVERY_ARRIVED       // Nova entrega chegou
-  DELIVERY_PICKED_UP     // Entrega foi retirada
-  DELIVERY_REMINDER      // Lembrete de entrega pendente
-  APARTMENT_CREATED      // Novo apartamento (admin)
-  ADMIN_CREATED          // Novo admin (master)
-  SUBSCRIPTION_EXPIRING  // Assinatura expirando (master/admin)
-  SUBSCRIPTION_EXPIRED   // Assinatura expirada (master/admin)
-  INVOICE_PAID           // Fatura paga (master/admin)
-  INVOICE_FAILED         // Pagamento falhou (master/admin)
-  SYSTEM_ANNOUNCEMENT    // Comunicado geral
+  DELIVERY_ARRIVED
+  DELIVERY_PICKED_UP
+  DELIVERY_REMINDER
+  APARTMENT_CREATED
+  ADMIN_CREATED
+  SUBSCRIPTION_EXPIRING
+  SUBSCRIPTION_EXPIRED
+  INVOICE_PAID
+  INVOICE_FAILED
+  SYSTEM_ANNOUNCEMENT
 }
 
 enum NotificationPriority {
@@ -378,64 +385,4 @@ enum RecipientType {
   MASTER
   ADMIN
   RESIDENT
-}
-
-model Notification {
-  id            String               @id @default(cuid())
-
-  // Recipient (polimórfico)
-  recipientType RecipientType
-  recipientId   String               // ID do MasterAdmin, Administrator ou Resident
-
-  // Content
-  type          NotificationType
-  priority      NotificationPriority @default(MEDIUM)
-  title         String
-  message       String               @db.Text
-
-  // Metadata
-  metadata      Json?                // Dados extras (deliveryId, apartmentId, etc)
-  link          String?              // Deep link para a entidade
-
-  // State
-  isRead        Boolean              @default(false)
-  readAt        DateTime?
-  createdAt     DateTime             @default(now())
-
-  // Soft delete
-  deletedAt     DateTime?
-
-  @@index([recipientType, recipientId, isRead])
-  @@index([recipientType, recipientId, createdAt])
-  @@index([createdAt])
-  @@map("notifications")
-}
-
-// ========================================
-// SISTEMA DE WEBHOOKS - IDEMPOTENCY
-// ========================================
-
-enum WebhookEventStatus {
-  PROCESSING
-  PROCESSED
-  FAILED
-}
-
-model WebhookEvent {
-  id            String             @id @default(cuid())
-  eventId       String             @unique // Stripe event ID
-  eventType     String             // checkout.session.completed, invoice.paid, etc
-  status        WebhookEventStatus @default(PROCESSING)
-  attempts      Int                @default(1)
-  lastError     String?            @db.Text
-  processedAt   DateTime?
-  receivedAt    DateTime           @default(now())
-  payload       Json?              // Store full event for debugging
-  responseCode  Int?               // HTTP response code
-  processingTime Int?              // Time in milliseconds
-
-  @@index([eventId, status])
-  @@index([eventType, receivedAt])
-  @@index([status, receivedAt])
-  @@map("webhook_events")
 }

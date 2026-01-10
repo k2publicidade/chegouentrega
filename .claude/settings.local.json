@@ -39,7 +39,17 @@
       "Bash(dir /s \"C:\\\\Users\\\\ksinh\\\\Documents\\\\TRABALHOS 2026\\\\CLAUDE\\\\condomtrack\\\\src\")",
       "Bash(find:*)",
       "Skill(frontend-developer)",
-      "Bash(npx tsx:*)"
+      "Bash(npx tsx:*)",
+      "Bash(npm run dev:*)",
+      "Bash(timeout 10 tail:*)",
+      "Skill(brainstorming)",
+      "Bash(mkdir:*)",
+      "Skill(content-marketer)",
+      "Bash(powershell -Command \"irm bun.sh/install.ps1 | iex\")",
+      "Bash(C:Usersksinh.bunbinbun.exe --version)",
+      "Bash(/c/Users/ksinh/.bun/bin/bun.exe:*)",
+      "Bash(powershell -Command \"[System.Environment]::SetEnvironmentVariable\\(''Path'', [System.Environment]::GetEnvironmentVariable\\(''Path'', ''User''\\) + '';C:\\\\Users\\\\ksinh\\\\.bun\\\\bin'', ''User''\\)\")",
+      "Skill(superpowers:brainstorming)"
     ]
   }
 }
