@@ -2,11 +2,11 @@ import { prisma } from '@/lib/prisma';
 import { webhookLogger } from '@/lib/logger';
 
 // Defines WebhookEventStatus locally since it's not exported from @prisma/client
-enum WebhookEventStatus {
-  PROCESSING = 'PROCESSING',
-  PROCESSED = 'PROCESSED',
-  FAILED = 'FAILED',
-}
+const WebhookEventStatus = {
+  PROCESSING: 'PROCESSING',
+  PROCESSED: 'PROCESSED',
+  FAILED: 'FAILED',
+} as const;
 
 export interface WebhookProcessingResult {
   /** Se o webhook foi processado com sucesso */
@@ -39,7 +39,7 @@ export class WebhookIdempotencyService {
   async startProcessing(
     eventId: string,
     eventType: string,
-    payload?: Prisma.InputJsonValue
+    payload?: any
   ): Promise<boolean> {
     try {
       // Tenta criar o evento como PROCESSING
