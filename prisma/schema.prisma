@@ -393,3 +393,22 @@ enum WebhookEventStatus {
   PROCESSED
   FAILED
 }
+
+model WebhookEvent {
+  id                    String        @id @default(cuid())
+  eventId               String        @unique
+  eventType             String
+  status                WebhookEventStatus @default(PROCESSING)
+  attempts              Int           @default(1)
+  lastError             String?
+  processedAt           DateTime?
+  receivedAt            DateTime       @default(now())
+  payload               Json?
+  responseCode           Int?
+  processingTime        Int?
+
+  @@index([eventId, status])
+  @@index([eventType, receivedAt])
+  @@index([status, receivedAt])
+  @@map("webhook_events")
+}
