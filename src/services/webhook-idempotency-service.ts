@@ -165,7 +165,7 @@ export class WebhookIdempotencyService {
     eventId: string,
     eventType: string,
     handler: () => Promise<T>,
-    payload?: Prisma.InputJsonValue
+    payload?: any
   ): Promise<WebhookProcessingResult> {
     const startTime = Date.now();
 
