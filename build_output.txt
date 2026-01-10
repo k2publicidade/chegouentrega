@@ -1,0 +1,63 @@
+
+> chegou-entrega@0.1.0 build
+> prisma generate && next build
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to .\node_modules\@prisma\client in 151ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+
+  ▲ Next.js 14.2.35
+  - Environments: .env
+
+   Creating an optimized production build ...
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (130kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+Failed to compile.
+
+./node_modules/@supabase/supabase-js/dist/index.mjs
+Module not found: Can't resolve '@supabase/realtime-js'
+
+https://nextjs.org/docs/messages/module-not-found
+
+Import trace for requested module:
+./node_modules/@supabase/ssr/dist/module/createBrowserClient.js
+./node_modules/@supabase/ssr/dist/module/index.js
+./src/lib/supabase/client.ts
+./src/app/admin/login/page.tsx
+
+./node_modules/@supabase/supabase-js/dist/index.mjs
+Module not found: Can't resolve '@supabase/realtime-js'
+
+https://nextjs.org/docs/messages/module-not-found
+
+Import trace for requested module:
+./node_modules/@supabase/ssr/dist/module/createBrowserClient.js
+./node_modules/@supabase/ssr/dist/module/index.js
+./src/lib/supabase/server.ts
+./src/app/admin/register/actions.ts
+./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5Cksinh%5C%5CDocuments%5C%5CTRABALHOS%202026%5C%5CCLAUDE%5C%5Ccondomtrack%5C%5Csrc%5C%5Capp%5C%5Cadmin%5C%5Cregister%5C%5Cactions.ts%22%2C%5B%22registerAdmin%22%2C%22completeIncompleteRegistration%22%5D%5D%5D&__client_imported__=true!
+
+./node_modules/@supabase/supabase-js/dist/index.mjs
+Module not found: Can't resolve '@supabase/realtime-js'
+
+https://nextjs.org/docs/messages/module-not-found
+
+Import trace for requested module:
+./src/app/admin/api/apartments/route.ts
+
+./node_modules/@supabase/supabase-js/dist/index.mjs:3:1
+Module not found: Can't resolve '@supabase/realtime-js'
+
+https://nextjs.org/docs/messages/module-not-found
+
+Import trace for requested module:
+./node_modules/@supabase/ssr/dist/module/createBrowserClient.js
+./node_modules/@supabase/ssr/dist/module/index.js
+./src/middleware.ts
+
+
+> Build failed because of webpack errors
