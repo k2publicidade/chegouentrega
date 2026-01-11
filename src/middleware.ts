@@ -57,6 +57,7 @@ export async function middleware(request: NextRequest) {
     path.startsWith("/admin") &&
     !path.includes("/login") &&
     !path.includes("/register") &&
+    !path.includes("/checkout/success") &&
     !isPasswordRecoveryPage;
 
   // Protected resident routes (excluding login, register, and forgot-code)
