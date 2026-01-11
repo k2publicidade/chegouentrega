@@ -14,7 +14,7 @@ export default function CheckoutSuccessPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [sessionData, setSessionData] = useState<any>(null);
+  const [subscription, setSubscription] = useState<any>(null);
 
   useEffect(() => {
     if (!sessionId) {
@@ -23,22 +23,28 @@ export default function CheckoutSuccessPage() {
       return;
     }
 
-    // Verify checkout session (optional - the webhook will handle subscription creation)
-    // This is just for displaying confirmation to the user
-    const verifySession = async () => {
+    const fetchSubscriptionStatus = async () => {
       try {
-        // In a real implementation, you might want to verify the session
-        // For now, we'll just show a success message
-        setLoading(false);
+        // Fetch current subscription status
+        const response = await fetch('/admin/api/billing');
+        if (!response.ok) throw new Error('Falha ao buscar status da assinatura');
+
+        const data = await response.json();
+        setSubscription(data.subscription);
       } catch (err) {
-        console.error('Error verifying session:', err);
-        setError('Erro ao verificar pagamento');
+        console.error('Error fetching subscription:', err);
+        // Fallback to basic success if fetch fails (better than showing error)
+      } finally {
         setLoading(false);
       }
     };
 
-    verifySession();
+    // Wait a brief moment for webhook to process (optional but helpful)
+    setTimeout(fetchSubscriptionStatus, 2000);
   }, [sessionId]);
+
+  const isUpgrade = subscription?.status === 'ACTIVE' && subscription?.plan?.name !== 'Basic';
+  const planName = subscription?.plan?.name || 'Plano Selecionado';
 
   if (loading) {
     return (
@@ -48,7 +54,7 @@ export default function CheckoutSuccessPage() {
             <div className="flex flex-col items-center text-center space-y-4">
               <Loader2 className="h-12 w-12 text-blue-600 animate-spin" />
               <p className="text-lg text-muted-foreground">
-                Verificando pagamento...
+                Confirmando seu pagamento...
               </p>
             </div>
           </CardContent>
@@ -84,9 +90,14 @@ export default function CheckoutSuccessPage() {
               <CheckCircle2 className="h-12 w-12 text-green-600" />
             </div>
           </div>
-          <CardTitle className="text-3xl">Pagamento Confirmado!</CardTitle>
+          <CardTitle className="text-3xl">
+            {isUpgrade ? 'Upgrade Confirmado!' : 'Pagamento Confirmado!'}
+          </CardTitle>
           <CardDescription className="text-lg">
-            Sua assinatura foi ativada com sucesso
+            {isUpgrade
+              ? `Você agora tem acesso a todos os recursos do plano ${planName}`
+              : 'Sua assinatura foi ativada com sucesso'
+            }
           </CardDescription>
         </CardHeader>
 
@@ -97,30 +108,49 @@ export default function CheckoutSuccessPage() {
               O que acontece agora?
             </h3>
             <ul className="space-y-2 text-sm text-green-800">
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
-                <span>
-                  Seu <strong>trial gratuito de 7 dias</strong> começou agora
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
-                <span>
-                  Você tem acesso completo a todos os recursos do plano escolhido
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
-                <span>
-                  A primeira cobrança ocorrerá apenas após o término do trial
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
-                <span>
-                  Você pode cancelar a qualquer momento sem custos
-                </span>
-              </li>
+              {isUpgrade ? (
+                <>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+                    <span>
+                      Seu plano foi atualizado para <strong>{planName}</strong>
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+                    <span>
+                      Novas funcionalidades já estão <strong>liberadas</strong> para uso
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+                    <span>
+                      Seu limite de administradores e apartamentos foi expandido
+                    </span>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+                    <span>
+                      Seu <strong>trial gratuito de 7 dias</strong> começou agora
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+                    <span>
+                      Você tem acesso completo a todos os recursos do plano escolhido
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+                    <span>
+                      A primeira cobrança ocorrerá apenas após o término do trial
+                    </span>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
 
@@ -128,29 +158,31 @@ export default function CheckoutSuccessPage() {
           <div className="space-y-3">
             <h3 className="font-semibold">Próximos Passos</h3>
             <div className="space-y-2 text-sm text-muted-foreground">
-              <p>
-                1. Complete o setup inicial do seu condomínio
-              </p>
-              <p>
-                2. Adicione apartamentos e moradores
-              </p>
-              <p>
-                3. Comece a registrar entregas
-              </p>
+              {isUpgrade ? (
+                <p>Explore as novas funcionalidades no seu painel de controle.</p>
+              ) : (
+                <>
+                  <p>1. Complete o setup inicial do seu condomínio</p>
+                  <p>2. Adicione apartamentos e moradores</p>
+                  <p>3. Comece a registrar entregas</p>
+                </>
+              )}
             </div>
           </div>
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-3 pt-4">
-            <Button
-              onClick={() => router.push('/admin/onboarding')}
-              className="flex-1"
-            >
-              Começar Setup
-            </Button>
+            {!isUpgrade && (
+              <Button
+                onClick={() => router.push('/admin/onboarding')}
+                className="flex-1"
+              >
+                Começar Setup
+              </Button>
+            )}
             <Button
               onClick={() => router.push('/admin')}
-              variant="outline"
+              variant={isUpgrade ? "default" : "outline"}
               className="flex-1"
             >
               Ir para Dashboard
