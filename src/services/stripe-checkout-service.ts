@@ -1,12 +1,7 @@
 import Stripe from 'stripe';
 import { prisma } from '@/lib/prisma';
+import { getStripe } from '@/lib/stripe';
 
-// Lazy initialize Stripe to avoid build-time errors
-function getStripe() {
-  return new Stripe(process.env.STRIPE_SECRET_KEY!, {
-    apiVersion: '2025-12-15.clover',
-  });
-}
 
 export type BillingPeriod = 'monthly' | 'semiannual' | 'annual';
 export type CheckoutMode = 'subscription' | 'upgrade';

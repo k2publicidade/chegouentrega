@@ -1,17 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createTenantPrisma, prisma } from '@/lib/prisma';
 import { createClient } from '@/lib/supabase/server';
+import { getStripe } from '@/lib/stripe';
 import Stripe from 'stripe';
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic';
-
-// Lazy initialize Stripe to avoid build-time errors
-function getStripe() {
-  return new Stripe(process.env.STRIPE_SECRET_KEY!, {
-    apiVersion: '2025-12-15.clover',
-  });
-}
 
 /**
  * GET /admin/api/billing

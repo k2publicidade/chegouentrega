@@ -18,15 +18,15 @@ import type { BillingPeriod } from '@/components/pricing/BillingPeriodToggle';
 type Step = 'details' | 'plan' | 'creating';
 
 interface Plan {
-  id: string;
-  name: string;
-  description: string;
-  monthlyPrice: number;
-  semiannualPrice: number | null;
-  annualPrice: number;
-  maxApartments: number;
-  maxAdmins: number;
-  features: string[];
+    id: string;
+    name: string;
+    description: string;
+    monthlyPrice: number;
+    semiannualPrice: number | null;
+    annualPrice: number;
+    maxApartments: number;
+    maxAdmins: number;
+    features: string[];
 }
 
 export default function RegisterPage() {
@@ -55,10 +55,10 @@ export default function RegisterPage() {
         const periodParam = searchParams?.get('period') as BillingPeriod;
 
         if (planParam) {
-          setSelectedPlanId(planParam);
+            setSelectedPlanId(planParam);
         }
         if (periodParam && ['monthly', 'semiannual', 'annual'].includes(periodParam)) {
-          setSelectedBillingPeriod(periodParam);
+            setSelectedBillingPeriod(periodParam);
         }
     }, [searchParams]);
 
@@ -129,38 +129,17 @@ export default function RegisterPage() {
                 return;
             }
 
-            // Step 2: Create Stripe checkout session
-            const checkoutResponse = await fetch('/api/admin/checkout/create', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    planId: selectedPlanId,
-                    billingPeriod: selectedBillingPeriod,
-                    mode: 'subscription',
-                }),
-            });
+            // Success - Redirect to Dashboard immediately
+            // The Server Action should have established the session
+            router.push('/admin');
 
-            if (!checkoutResponse.ok) {
-                const errorData = await checkoutResponse.json();
-                throw new Error(errorData.error || 'Erro ao criar checkout');
-            }
-
-            const checkoutData = await checkoutResponse.json();
-
-            // Step 3: Redirect to Stripe Checkout
-            if (checkoutData.url) {
-                window.location.href = checkoutData.url;
-            } else {
-                throw new Error('URL de checkout não retornada');
-            }
         } catch (e) {
             console.error(e);
             setError(e instanceof Error ? e.message : 'Ocorreu um erro inesperado.');
             setCurrentStep('plan');
         } finally {
-            setIsLoading(false);
+            // isLoading will stick to true until redirect happens or error
+            if (error) setIsLoading(false);
         }
     };
 

@@ -143,7 +143,7 @@ export function BillingQuickActions({ subscription, plans }: BillingQuickActions
                         <Button
                             variant="secondary"
                             className="w-full justify-start h-auto py-3 px-4"
-                            onClick={handleManagePayment}
+                            onClick={() => setShowPlansModal(true)}
                             disabled={isLoading}
                         >
                             <CreditCard className="mr-2 h-4 w-4 text-slate-500" />
@@ -155,7 +155,7 @@ export function BillingQuickActions({ subscription, plans }: BillingQuickActions
                     ) : (
                         <Button
                             className="w-full justify-start h-auto py-3 px-4 bg-orange-500 hover:bg-orange-600 text-white"
-                            onClick={() => setShowPaymentModal(true)}
+                            onClick={() => setShowPlansModal(true)}
                             disabled={isLoading}
                         >
                             <CreditCard className="mr-2 h-4 w-4" />

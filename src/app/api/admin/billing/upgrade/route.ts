@@ -1,17 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { prisma } from '@/lib/prisma';
+import { getStripe } from '@/lib/stripe';
 import Stripe from 'stripe';
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic';
-
-// Lazy initialize Stripe to avoid build-time errors
-function getStripe() {
-  return new Stripe(process.env.STRIPE_SECRET_KEY!, {
-    apiVersion: '2025-12-15.clover',
-  });
-}
 
 interface UpgradeRequest {
   planId: string;
@@ -222,7 +216,7 @@ export async function POST(request: NextRequest) {
         );
 
         // Access subscription data
-        const subData = updatedSubscription as { current_period_end?: number; [key: string]: any };
+        const subData = updatedSubscription as { current_period_end?: number;[key: string]: any };
 
         return NextResponse.json({
           success: true,

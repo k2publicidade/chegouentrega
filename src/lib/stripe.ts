@@ -11,9 +11,17 @@ if (process.env.STRIPE_SECRET_KEY) {
   });
 }
 
-// Export stripe client with type assertion
-// Will throw error if used without STRIPE_SECRET_KEY configured
+// Export stripe client
+// WARNING: This may be null if STRIPE_SECRET_KEY is not set
 export const stripe = stripeClient as Stripe;
+
+// Safe accessor that ensures Stripe is initialized
+export function getStripe(): Stripe {
+  if (!stripeClient) {
+    throw new Error('Stripe is not configured. Missing STRIPE_SECRET_KEY environment variable.');
+  }
+  return stripeClient;
+}
 
 // Helper to check if Stripe is configured
 export function isStripeConfigured(): boolean {
