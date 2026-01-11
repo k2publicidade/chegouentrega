@@ -584,6 +584,447 @@ CRON_SECRET=random-secret-string
 
 ---
 
+## 📝 Plano Específico: Checkout Direto na Página /pricing
+
+**Status:** 🎯 PRONTO PARA IMPLEMENTAÇÃO
+**Prioridade:** 🔥 ALTA (Bug crítico de UX)
+**Estimativa:** 2-3 horas
+
+### Problema Atual
+
+A página `/pricing` usa `PricingTable` que APENAS navega para `/admin/register?plan=xxx&period=xxx`, **mesmo quando o usuário já está logado**. Isso força usuários autenticados a passarem pelo fluxo de registro novamente.
+
+**Arquivo afetado:** `src/components/pricing/PricingTable.tsx` (linhas 43-50)
+
+### Comportamento Desejado
+
+1. ✅ **Usuário logado**: Clica em plano → checkout direto para Stripe
+2. ✅ **Usuário não logado**: Clica em plano → redirecionar para `/admin/register` com plano pré-selecionado
+
+### Comportamento Funcional de Referência
+
+**Arquivo:** `src/app/admin/register/page.tsx` (linhas 101-165)
+
+```typescript
+// ✅ Checkout funcional:
+// 1. Cria conta e condomínio
+// 2. Chama POST /api/admin/checkout/create
+// 3. Redireciona para Stripe checkout
+const checkoutResponse = await fetch('/api/admin/checkout/create', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    planId: selectedPlanId,
+    billingPeriod: selectedBillingPeriod,
+    mode: 'subscription',
+  }),
+});
+```
+
+### API Existente
+
+- **POST `/api/admin/checkout/create`** - Cria sessão de checkout
+- Requer autenticação via Supabase
+- Retorna: `{ sessionId, url }` onde `url` é o checkout do Stripe
+
+---
+
+## 🚀 Implementação: Modificar PricingTable.tsx
+
+**Arquivo:** `condomtrack/src/components/pricing/PricingTable.tsx`
+
+### Passo 1: Adicionar Imports
+
+```typescript
+import { useState, useEffect } from 'react';  // ✅ ADICIONAR
+import { useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';  // ✅ ADICIONAR
+import { PricingCard } from './PricingCard';
+import { BillingPeriodToggle, type BillingPeriod } from './BillingPeriodToggle';
+import { FeatureComparison } from './FeatureComparison';
+import { cn } from '@/lib/utils';
+// Opcional: import { Loader2 } from 'lucide-react'; para adicionar spinner no botão
+```
+
+### Passo 2: Adicionar Estados
+
+```typescript
+export function PricingTable({
+  plans,
+  onSelectPlan,
+  showComparison = true,
+  currentPlanId,
+  registerPath = '/admin/register',
+  className,
+}: PricingTableProps) {
+  const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('monthly');
+  const router = useRouter();
+
+  // ✅ ADICIONAR: Estados para autenticação
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+```
+
+### Passo 3: Verificar Autenticação ao Carregar
+
+```typescript
+  // ✅ ADICIONAR: Verificar autenticação
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        setIsAuthenticated(!!user);
+      } catch (error) {
+        console.error('Erro ao verificar autenticação:', error);
+        setIsAuthenticated(false);
+      } finally {
+        setIsCheckingAuth(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+```
+
+### Passo 4: Modificar handleSelectPlan para Checkout Direto
+
+```typescript
+  // ✅ MODIFICAR: handleSelectPlan para fazer checkout direto
+  const handleSelectPlan = async (planId: string) => {
+    // Usar callback customizado se fornecido
+    if (onSelectPlan) {
+      onSelectPlan(planId, billingPeriod);
+      return;
+    }
+
+    // Se ainda está verificando autenticação, aguarda
+    if (isCheckingAuth) {
+      return;
+    }
+
+    // Se autenticado → checkout direto
+    if (isAuthenticated) {
+      setIsLoading(true);
+      try {
+        const response = await fetch('/api/admin/checkout/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            planId,
+            billingPeriod,
+            mode: 'subscription',
+          }),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Erro ao criar checkout');
+        }
+
+        const data = await response.json();
+
+        if (data.url) {
+          // Redirecionar para Stripe checkout
+          window.location.href = data.url;
+        } else {
+          throw new Error('URL de checkout não retornada');
+        }
+      } catch (error) {
+        console.error('Erro ao fazer checkout:', error);
+        alert(error instanceof Error ? error.message : 'Erro ao criar checkout. Tente novamente.');
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      // Se não autenticado → redirecionar para registro com plano pré-selecionado
+      router.push(`${registerPath}?plan=${planId}&period=${billingPeriod}`);
+    }
+  };
+```
+
+### Passo 5: Atualizar PricingCard com Loading e Disabled
+
+```typescript
+          return (
+            <PricingCard
+              key={plan.id}
+              name={plan.name}
+              description={plan.description}
+              monthlyPrice={plan.monthlyPrice}
+              semiannualPrice={plan.semiannualPrice}
+              annualPrice={plan.annualPrice}
+              billingPeriod={billingPeriod}
+              features={plan.features}
+              maxApartments={plan.maxApartments}
+              maxAdmins={plan.maxAdmins}
+              isRecommended={isRecommended}
+              isPopular={plan.isPopular ?? isRecommended}
+              onSelect={() => handleSelectPlan(plan.id)}
+              disabled={isLoading || isCheckingAuth}  // ✅ ADICIONAR
+              ctaText={
+                isLoading  // ✅ MODIFICAR
+                  ? 'Processando...'
+                  : isCurrentPlan
+                  ? 'Plano Atual'
+                  : billingPeriod === 'monthly'
+                  ? 'Começar Trial Grátis'
+                  : billingPeriod === 'semiannual'
+                  ? 'Assinar Agora (6 meses)'
+                  : 'Assinar Agora (12 meses)'
+              }
+            />
+          );
+```
+
+### Passo 6: Atualizar Props do PricingCard
+
+**Arquivo:** `condomtrack/src/components/pricing/PricingCard.tsx`
+
+**Verificação:** A prop `disabled` NÃO existe atualmente, precisa ser adicionada.
+
+**Modificação necessária em PricingCard.tsx:**
+
+```typescript
+// 1. Adicionar prop disabled na interface
+export interface PricingCardProps {
+  name: string;
+  description: string;
+  monthlyPrice: number;
+  semiannualPrice?: number | null;
+  annualPrice: number;
+  billingPeriod: BillingPeriod;
+  features: string[];
+  maxApartments: number;
+  maxAdmins: number;
+  isRecommended?: boolean;
+  isPopular?: boolean;
+  onSelect: () => void;
+  ctaText?: string;
+  className?: string;
+  disabled?: boolean;  // ✅ ADICIONAR
+}
+
+// 2. Adicionar disabled na desestruturação
+export function PricingCard({
+  name,
+  description,
+  monthlyPrice,
+  semiannualPrice,
+  annualPrice,
+  billingPeriod,
+  features,
+  maxApartments,
+  maxAdmins,
+  isRecommended = false,
+  isPopular = false,
+  onSelect,
+  ctaText = 'Começar Trial Grátis',
+  className,
+  disabled = false,  // ✅ ADICIONAR
+}: PricingCardProps) {
+  // ... resto do código continua igual
+
+// 3. No Button (linha ~158-163), adicionar prop disabled
+      <CardFooter>
+        <Button
+          onClick={onSelect}
+          className="w-full"
+          variant={isRecommended ? 'default' : 'outline'}
+          size="lg"
+          disabled={disabled}  // ✅ ADICIONAR
+        >
+          {ctaText}
+        </Button>
+      </CardFooter>
+```
+
+---
+
+## ⚠️ Tratamento de Edge Cases
+
+### Caso 1: Usuário Com Subscription Ativa
+
+**Comportamento Atual:** Checkout normal pode causar confusão
+
+**Solução Recomendada:** Verificar se tem subscription e usar API de upgrade:
+
+```typescript
+// Antes de chamar checkout/create, verificar se tem subscription
+const subscriptionCheck = await fetch('/api/admin/subscription');
+if (subscriptionCheck.ok) {
+  const subData = await subscriptionCheck.json();
+  if (subData.subscription && subData.subscription.status === 'ACTIVE') {
+    // Usar API de upgrade em vez de checkout/create
+    const upgradeResponse = await fetch('/api/admin/billing/upgrade', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ planId, billingPeriod }),
+    });
+
+    if (!upgradeResponse.ok) {
+      const errorData = await upgradeResponse.json();
+      throw new Error(errorData.error || 'Erro ao criar upgrade');
+    }
+
+    const upgradeData = await upgradeResponse.json();
+
+    if (upgradeData.checkoutUrl) {
+      window.location.href = upgradeData.checkoutUrl;
+    } else if (upgradeData.success) {
+      alert('Upgrade realizado com sucesso!');
+      router.refresh();
+    }
+    return;
+  }
+}
+```
+
+### Caso 2: Usuário Sem Condominium
+
+**Erro da API:** 404 "Administrador não encontrado"
+
+**Tratamento:**
+
+```typescript
+if (errorData.error === 'Administrador não encontrado') {
+  // Redirecionar para completar registro
+  router.push('/admin/complete-registration?plan=' + planId + '&period=' + billingPeriod);
+  return;
+}
+```
+
+### Caso 3: Sessão Expirada
+
+**Erro da API:** 401 "Não autenticado"
+
+**Tratamento:**
+
+```typescript
+if (response.status === 401) {
+  // Sessão expirada, atualizar estado e redirecionar
+  setIsAuthenticated(false);
+  router.push(`${registerPath}?plan=${planId}&period=${billingPeriod}`);
+  return;
+}
+```
+
+### Caso 4: Token Expirado mas Cookie Válido
+
+**Comportamento:** Client-side acha que está autenticado, mas API rejeita
+
+**Tratamento:** Já coberto pelo tratamento de 401 acima
+
+---
+
+## 📊 Fluxograma da Nova Lógica
+
+```
+Usuário clica em plano
+         ↓
+   Está verificando autenticação?
+   ├─ SIM → Retornar (esperar check)
+   └─ NÃO → Está autenticado?
+              ├─ NÃO → Redirecionar para /admin/register?plan=xxx&period=xxx
+              └─ SIM → Verificar se tem subscription ativa
+                         ├─ SIM → Chamar POST /api/admin/billing/upgrade
+                         │         ↓
+                         │      Response OK?
+                         │      ├─ NÃO → Mostrar alert de erro
+                         │      └─ SIM → Redirecionar para Stripe ou refresh
+                         └─ NÃO → Chamar POST /api/admin/checkout/create
+                                   ↓
+                                Response OK?
+                                ├─ NÃO → Mostrar alert de erro
+                                └─ SIM → Redirecionar para Stripe URL
+```
+
+---
+
+## ✅ Critérios de Sucesso
+
+1. ✅ Usuários logados conseguem fazer checkout direto
+2. ✅ Usuários não logados são redirecionados para registro
+3. ✅ Loading states são exibidos corretamente ("Processando...")
+4. ✅ Erros são tratados e mostrados ao usuário via alert
+5. ✅ UX é consistente com o fluxo de registro existente
+6. ✅ Não há regressão em funcionalidades existentes
+
+---
+
+## 🧪 Cenários de Teste
+
+| Cenário | Comportamento Esperado |
+|---------|----------------------|
+| Usuário não logado clica em plano | Redireciona para `/admin/register?plan=xxx&period=xxx` |
+| Usuário logado sem subscription clica | Redireciona para Stripe checkout |
+| Usuário logado com subscription clica | Chama API de upgrade ou redireciona para `/admin/billing/upgrade` |
+| Usuário logado sem condominium clica | Redireciona para `/admin/complete-registration` |
+| Sessão expirada durante clique | Trata 401, atualiza estado e redireciona para registro |
+| Erro de API genérico | Mostra alert de erro, mantém usuário na página |
+
+---
+
+## 📁 Arquivos a Modificar
+
+```
+condomtrack/
+└── src/
+    └── components/
+        └── pricing/
+            ├── PricingTable.tsx        ⭐ MODIFICAR PRINCIPAL
+            └── PricingCard.tsx         ⭐ ADICIONAR PROP disabled (se necessário)
+```
+
+---
+
+## 🚀 Ordem de Implementação
+
+1. ✅ Adicionar imports e estados em `PricingTable.tsx`
+2. ✅ Implementar verificação de autenticação (useEffect)
+3. ✅ Modificar `handleSelectPlan` para checkout direto
+4. ✅ Adicionar tratamento de erros (401, 404, genéricos)
+5. ✅ Atualizar `PricingCard` com prop disabled (se necessário)
+6. ✅ Testar manualmente todos os cenários
+7. ✅ (Opcional) Implementar verificação de subscription ativa para usar API de upgrade
+
+---
+
+## 🔍 Considerações Técnicas
+
+### Componente Client-Side vs Server-Side
+
+`PricingTable` já é um client component (`'use client'`), então não há problema em adicionar lógica de autenticação.
+
+### SSR vs CSR
+
+A página `/pricing/page.tsx` é um server component que passa dados para `PricingTable`. As alterações propostas são 100% client-side, sem impacto no SSR.
+
+### Performance
+
+Verificação de autenticação acontece apenas uma vez ao carregar o componente (`useEffect`), sem impacto significativo na performance.
+
+### Segurança
+
+- Verificação client-side é apenas para UX
+- API `/api/admin/checkout/create` verifica autenticação no server-side
+- Não é possível forçar checkout sem estar autenticado
+
+---
+
+## 📝 Resumo
+
+Este plano resolve o problema de UX onde usuários logados são forçados a passar pelo fluxo de registro novamente. A implementação:
+
+- ✅ Reutiliza APIs existentes
+- ✅ Adiciona < 50 linhas de código
+- ✅ Trata edge cases importantes
+- ✅ Mantém compatibilidade com `onSelectPlan` callback
+- ✅ Pode ser testada e implementada em 2-3 horas
+
+---
+
 ## Arquivos Críticos para Implementação
 
 ### 1. Schema do Banco
@@ -605,3 +1046,7 @@ CRON_SECRET=random-secret-string
 ### 5. Tenant Prisma
 **Arquivo:** `C:\Users\ksinh\Documents\TRABALHOS 2026\CLAUDE\condomtrack\src\lib\prisma.ts`
 **Razão:** Padrão de multi-tenancy que deve ser seguido em billing APIs
+
+### 6. PricingTable (ALVO PRINCIPAL)
+**Arquivo:** `C:\Users\ksinh\Documents\TRABALHOS 2026\CLAUDE\condomtrack\src\components\pricing\PricingTable.tsx`
+**Razão:** Componente que precisa ser modificado para implementar checkout direto

@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { DashboardEntrance, DashboardEntranceItem } from '@/components/shared/DashboardEntrance';
 import { BillingClientWrapper } from '@/components/admin/billing/BillingClientWrapper';
+import { UpgradeSectionClient } from '@/components/admin/billing/UpgradeSectionClient';
+import { BillingQuickActions } from '@/components/admin/billing/BillingQuickActions';
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic';
@@ -52,18 +54,18 @@ export default async function BillingPage() {
   // Fetch invoices through subscription
   const invoices = subscription
     ? await prisma.invoice.findMany({
-        where: { subscriptionId: subscription.id },
-        orderBy: { issuedAt: 'desc' },
-        take: 10,
-      })
+      where: { subscriptionId: subscription.id },
+      orderBy: { issuedAt: 'desc' },
+      take: 10,
+    })
     : [];
 
   // Fetch usage data
   const usageHistory = subscription
     ? await prisma.usageHistory.findFirst({
-        where: { subscriptionId: subscription.id },
-        orderBy: { recordedAt: 'desc' },
-      })
+      where: { subscriptionId: subscription.id },
+      orderBy: { recordedAt: 'desc' },
+    })
     : null;
 
   // Count current usage
@@ -150,8 +152,8 @@ export default async function BillingPage() {
                   <div className="flex justify-between items-center">
                     <span className="text-slate-600">Período:</span>
                     <span className="font-semibold capitalize">
-                      {subscription.billingPeriod === 'monthly' ? 'Mensal' : 
-                       subscription.billingPeriod === 'semiannual' ? 'Semestral' : 'Anual'}
+                      {subscription.billingPeriod === 'monthly' ? 'Mensal' :
+                        subscription.billingPeriod === 'semiannual' ? 'Semestral' : 'Anual'}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
@@ -181,19 +183,17 @@ export default async function BillingPage() {
 
             {/* Upgrade Section */}
             {subscription && (
-              <div className="rounded-lg border border-slate-200 bg-white p-6">
-                <h3 className="font-semibold text-lg mb-4">Fazer Upgrade de Plano</h3>
-                <p className="text-slate-600 mb-4">
-                  Escolha um plano com mais recursos para seu condomínio
-                </p>
-                <a
-                  href="#plans"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-                >
-                  Ver Opções de Upgrade
-                  <span>→</span>
-                </a>
-              </div>
+              <UpgradeSectionClient
+                currentSubscription={{
+                  planId: subscription.planId,
+                  planName: subscription.plan.name,
+                  billingPeriod: (subscription.billingPeriod === 'annual' || subscription.billingPeriod === 'semiannual')
+                    ? subscription.billingPeriod as 'annual' | 'semiannual'
+                    : 'monthly',
+                  status: subscription.status,
+                }}
+                plans={allPlans}
+              />
             )}
 
             {/* Invoices Table */}
@@ -213,15 +213,14 @@ export default async function BillingPage() {
                         <p className="font-semibold">
                           R$ {invoice.totalAmount.toFixed(2)}
                         </p>
-                        <span className={`text-xs font-medium px-2 py-1 rounded ${
-                          invoice.status === 'PAID' ? 'bg-green-100 text-green-800' :
+                        <span className={`text-xs font-medium px-2 py-1 rounded ${invoice.status === 'PAID' ? 'bg-green-100 text-green-800' :
                           invoice.status === 'PENDING' ? 'bg-yellow-100 text-yellow-800' :
-                          invoice.status === 'FAILED' ? 'bg-red-100 text-red-800' :
-                          'bg-slate-100 text-slate-800'
-                        }`}>
+                            invoice.status === 'FAILED' ? 'bg-red-100 text-red-800' :
+                              'bg-slate-100 text-slate-800'
+                          }`}>
                           {invoice.status === 'PAID' ? 'Pago' :
-                           invoice.status === 'PENDING' ? 'Pendente' :
-                           invoice.status === 'FAILED' ? 'Falhou' : invoice.status}
+                            invoice.status === 'PENDING' ? 'Pendente' :
+                              invoice.status === 'FAILED' ? 'Falhou' : invoice.status}
                         </span>
                       </div>
                     </div>
@@ -242,24 +241,24 @@ export default async function BillingPage() {
                     <div>
                       <div className="flex justify-between text-sm mb-1">
                         <span className="text-slate-600">Apartamentos</span>
-                        <span className="font-medium">{apartmentCount} / {subscription.plan.maxApartments}</span>
+                        <span className="font-medium">{apartmentCount} / {subscription.plan.maxApartments === -1 ? '∞' : subscription.plan.maxApartments}</span>
                       </div>
                       <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-blue-600 rounded-full transition-all"
-                          style={{ width: `${Math.min(100, (apartmentCount / subscription.plan.maxApartments) * 100)}%` }}
+                          style={{ width: `${subscription.plan.maxApartments === -1 ? 0 : Math.min(100, (apartmentCount / subscription.plan.maxApartments) * 100)}%` }}
                         />
                       </div>
                     </div>
                     <div>
                       <div className="flex justify-between text-sm mb-1">
                         <span className="text-slate-600">Administradores</span>
-                        <span className="font-medium">{adminCount} / {subscription.plan.maxAdmins}</span>
+                        <span className="font-medium">{adminCount} / {subscription.plan.maxAdmins === -1 ? '∞' : subscription.plan.maxAdmins}</span>
                       </div>
                       <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-green-600 rounded-full transition-all"
-                          style={{ width: `${Math.min(100, (adminCount / subscription.plan.maxAdmins) * 100)}%` }}
+                          style={{ width: `${subscription.plan.maxAdmins === -1 ? 0 : Math.min(100, (adminCount / subscription.plan.maxAdmins) * 100)}%` }}
                         />
                       </div>
                     </div>
@@ -267,26 +266,10 @@ export default async function BillingPage() {
                 </div>
 
                 {/* Quick Actions */}
-                <div className="rounded-lg border border-slate-200 bg-white p-6">
-                  <h3 className="font-semibold text-lg mb-4">Ações Rápidas</h3>
-                  <div className="space-y-2">
-                    {subscription.stripeCustomerId ? (
-                      <button className="w-full px-4 py-3 bg-slate-100 text-slate-700 rounded-lg font-medium hover:bg-slate-200 transition-colors">
-                        Gerenciar Método de Pagamento
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => window.location.reload()}
-                        className="w-full px-4 py-3 bg-orange-500 text-white rounded-lg font-medium hover:bg-orange-600 transition-colors"
-                      >
-                        Configurar Pagamento
-                      </button>
-                    )}
-                    <button className="w-full px-4 py-3 bg-slate-100 text-slate-700 rounded-lg font-medium hover:bg-slate-200 transition-colors">
-                      Ver Todos os Planos
-                    </button>
-                  </div>
-                </div>
+                <BillingQuickActions
+                  subscription={subscription}
+                  plans={allPlans}
+                />
               </>
             )}
           </DashboardEntranceItem>

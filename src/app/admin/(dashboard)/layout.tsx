@@ -1,8 +1,7 @@
-import { prisma } from '@/lib/prisma';
+import { getAdminProfile } from '@/lib/admin-auth';
 import AdminNav from '@/components/admin/AdminNav';
 import { AdminLayoutClient } from '@/components/admin/AdminLayoutClient';
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
 import { Toaster } from '@/components/ui/toaster';
 
 export default async function AdminDashboardLayout({
@@ -10,29 +9,10 @@ export default async function AdminDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Get authenticated user from Supabase
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect('/admin/login');
-  }
-
-  // Fetch admin user data using the auth user ID
-  const administrator = await prisma.administrator.findUnique({
-    where: { authUserId: user.id },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      condominiumId: true,
-      active: true,
-    },
-  });
+  const administrator = await getAdminProfile();
 
   if (!administrator) {
-    // User exists in auth but not as admin - redirect to login
-    redirect('/admin/login?error=no_profile');
+    redirect('/admin/login');
   }
 
   if (!administrator.active) {

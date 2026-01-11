@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { PricingCard } from './PricingCard';
 import { BillingPeriodToggle, type BillingPeriod } from './BillingPeriodToggle';
 import { FeatureComparison } from './FeatureComparison';
 import { cn } from '@/lib/utils';
+import { createClient } from '@/lib/supabase/client';
 
 export interface Plan {
   id: string;
@@ -40,11 +41,76 @@ export function PricingTable({
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('monthly');
   const router = useRouter();
 
-  const handleSelectPlan = (planId: string) => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        setIsAuthenticated(!!user);
+      } catch (error) {
+        console.error('Erro ao verificar autenticação:', error);
+        setIsAuthenticated(false);
+      } finally {
+        setIsCheckingAuth(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+  const handleSelectPlan = async (planId: string) => {
     if (onSelectPlan) {
       onSelectPlan(planId, billingPeriod);
+      return;
+    }
+
+    if (isCheckingAuth) {
+      return;
+    }
+
+    if (isAuthenticated) {
+      setIsLoading(true);
+      try {
+        const response = await fetch('/api/admin/checkout/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            planId,
+            billingPeriod,
+            mode: 'subscription',
+          }),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+
+          if (response.status === 401) {
+            setIsAuthenticated(false);
+            router.push(`${registerPath}?plan=${planId}&period=${billingPeriod}`);
+            return;
+          }
+
+          throw new Error(errorData.error || 'Erro ao criar checkout');
+        }
+
+        const data = await response.json();
+
+        if (data.url) {
+          window.location.href = data.url;
+        } else {
+          throw new Error('URL de checkout não retornada');
+        }
+      } catch (error) {
+        console.error('Erro ao fazer checkout:', error);
+        alert(error instanceof Error ? error.message : 'Erro ao criar checkout. Tente novamente.');
+      } finally {
+        setIsLoading(false);
+      }
     } else {
-      // Default behavior: navigate to register page with plan selection
       router.push(`${registerPath}?plan=${planId}&period=${billingPeriod}`);
     }
   };
@@ -88,8 +154,11 @@ export function PricingTable({
               isRecommended={isRecommended}
               isPopular={plan.isPopular ?? isRecommended}
               onSelect={() => handleSelectPlan(plan.id)}
+              disabled={isLoading || isCheckingAuth}
               ctaText={
-                isCurrentPlan
+                isLoading
+                  ? 'Processando...'
+                  : isCurrentPlan
                   ? 'Plano Atual'
                   : billingPeriod === 'monthly'
                   ? 'Começar Trial Grátis'

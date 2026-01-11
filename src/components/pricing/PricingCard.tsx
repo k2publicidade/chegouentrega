@@ -26,6 +26,7 @@ export interface PricingCardProps {
   onSelect: () => void;
   ctaText?: string;
   className?: string;
+  disabled?: boolean;
 }
 
 export function PricingCard({
@@ -43,6 +44,7 @@ export function PricingCard({
   onSelect,
   ctaText = 'Começar Trial Grátis',
   className,
+  disabled = false,
 }: PricingCardProps) {
   const getPrice = () => {
     switch (billingPeriod) {
@@ -160,6 +162,7 @@ export function PricingCard({
           className="w-full"
           variant={isRecommended ? 'default' : 'outline'}
           size="lg"
+          disabled={disabled}
         >
           {ctaText}
         </Button>

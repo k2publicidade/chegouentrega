@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginInput } from '@/lib/validators';
@@ -13,13 +12,36 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ShieldCheck, ArrowRight, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { loginAction } from './actions';
+import { useFormState, useFormStatus } from 'react-dom';
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <Button
+      type="submit"
+      className="w-full gap-2 transition-smooth hover:gap-3"
+      disabled={pending}
+    >
+      {pending ? (
+        <>
+          <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          Entrando...
+        </>
+      ) : (
+        <>
+          Entrar
+          <ArrowRight className="h-4 w-4" />
+        </>
+      )}
+    </Button>
+  );
+}
 
 function AdminLoginContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [checkingSession, setCheckingSession] = useState(true);
+  const [state, formAction] = useFormState(loginAction, {});
 
   // Verificar parametros de sucesso da URL
   const registered = searchParams.get('registered');
@@ -27,92 +49,10 @@ function AdminLoginContent() {
 
   const {
     register,
-    handleSubmit,
     formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
   });
-
-  // Check if user is already logged in and is an admin
-  useEffect(() => {
-    const checkExistingSession = async () => {
-      try {
-        const supabase = createClient();
-        const { data: { user } } = await supabase.auth.getUser();
-
-        if (user) {
-          // User is authenticated, check if they are an admin via API
-          const response = await fetch('/admin/api/auth/check');
-          if (response.ok) {
-            const data = await response.json();
-            if (data.isAdmin) {
-              // User is a valid admin, redirect to dashboard
-              router.push('/admin');
-              router.refresh();
-              return;
-            }
-          }
-          // User is authenticated but not an admin - sign them out to prevent confusion
-          await supabase.auth.signOut();
-        }
-      } catch (err) {
-        console.error('Session check error:', err);
-      } finally {
-        setCheckingSession(false);
-      }
-    };
-
-    checkExistingSession();
-  }, [router]);
-
-  const onSubmit = async (data: LoginInput) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const supabase = createClient();
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password: data.password,
-      });
-
-      if (signInError) {
-        setError(signInError.message || 'Falha no login');
-        return;
-      }
-
-      // Check if user is an admin
-      const response = await fetch('/admin/api/auth/check');
-      if (response.ok) {
-        const checkData = await response.json();
-        if (checkData.isAdmin) {
-          // User is a valid admin, redirect to dashboard
-          router.push('/admin');
-          router.refresh();
-          return;
-        }
-      }
-
-      // User authenticated but not an admin
-      await supabase.auth.signOut();
-      setError('Este email não está registrado como administrador. Entre em contato com o suporte.');
-    } catch (err) {
-      setError('Ocorreu um erro inesperado.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  if (checkingSession) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-8 w-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
-          <p className="text-muted-foreground">Verificando sessão...</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-6 animate-fade-in">
@@ -153,22 +93,22 @@ function AdminLoginContent() {
             {registered === 'true' && (
               <div className="bg-green-50 text-green-800 text-sm p-3 rounded-lg border border-green-200 mb-4 flex items-start gap-2">
                 <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                <span>Cadastro realizado com sucesso! Faca login para continuar.</span>
+                <span>Cadastro realizado com sucesso! Faça login para continuar.</span>
               </div>
             )}
 
             {passwordReset === 'true' && (
               <div className="bg-green-50 text-green-800 text-sm p-3 rounded-lg border border-green-200 mb-4 flex items-start gap-2">
                 <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                <span>Senha alterada com sucesso! Faca login com sua nova senha.</span>
+                <span>Senha alterada com sucesso! Faça login com sua nova senha.</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              {error && (
+            <form action={formAction} className="space-y-4">
+              {state.error && (
                 <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg border border-destructive/20 animate-slide-down flex items-start gap-2">
                   <span className="text-base">&#9888;&#65039;</span>
-                  <span>{error}</span>
+                  <span>{state.error}</span>
                 </div>
               )}
 
@@ -184,7 +124,6 @@ function AdminLoginContent() {
                   placeholder="admin@condominio.com"
                   {...register('email')}
                   error={!!errors.email}
-                  disabled={isLoading}
                   className="transition-smooth"
                 />
               </FormField>
@@ -201,28 +140,11 @@ function AdminLoginContent() {
                   placeholder="••••••••"
                   {...register('password')}
                   error={!!errors.password}
-                  disabled={isLoading}
                   className="transition-smooth"
                 />
               </FormField>
 
-              <Button
-                type="submit"
-                className="w-full gap-2 transition-smooth hover:gap-3"
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <>
-                    <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Entrando...
-                  </>
-                ) : (
-                  <>
-                    Entrar
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </Button>
+              <SubmitButton />
             </form>
 
             {/* Link para recuperacao de senha - movido para fora do form */}

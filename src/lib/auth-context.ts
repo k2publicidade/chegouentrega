@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { prisma } from '@/lib/prisma';
+import { getAdminProfile } from '@/lib/admin-auth';
 
 export type AdminContext = {
     userId: string;
@@ -21,24 +22,10 @@ export type ResidentContext = {
  * Get admin context from authenticated user.
  * Returns null if user is not authenticated or not an admin.
  */
+
+
 export async function getAdminContext(): Promise<AdminContext | null> {
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user) {
-        return null;
-    }
-
-    const admin = await prisma.administrator.findUnique({
-        where: { authUserId: user.id },
-        select: {
-            id: true,
-            condominiumId: true,
-            email: true,
-            name: true,
-            active: true,
-        },
-    });
+    const admin = await getAdminProfile();
 
     if (!admin || !admin.active) {
         return null;
@@ -46,7 +33,7 @@ export async function getAdminContext(): Promise<AdminContext | null> {
 
     return {
         userId: admin.id,
-        authUserId: user.id,
+        authUserId: admin.authUserId,
         condominiumId: admin.condominiumId,
         email: admin.email,
         name: admin.name,
