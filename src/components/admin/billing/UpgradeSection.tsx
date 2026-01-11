@@ -198,7 +198,7 @@ export function UpgradeSection({
                   <div className="flex gap-2">
                     <Button
                       className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-                      onClick={() => handleUpgrade(nextPlan.id, currentSubscription.billingPeriod)}
+                      onClick={() => setShowComparison(true)}
                       disabled={isUpgrading}
                     >
                       {isUpgrading ? 'Processando...' : 'Fazer Upgrade Agora'}
