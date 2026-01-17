@@ -4,12 +4,12 @@ import { apartmentSchema } from '@/lib/validators';
 import { z } from 'zod';
 import { getAdminApiContext } from '@/lib/auth-api-context';
 import { createClient } from '@supabase/supabase-js';
-import { sendAccessCodeEmail } from '@/lib/email';
 import { canCreateApartment } from '@/lib/subscription-limits';
 import { trackApartmentCreated } from '@/services/usage-tracking-service';
 
 // Force dynamic rendering - don't pre-render during build
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 // Admin client for user management (optional - only if service role key is provided)
 const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -238,6 +238,8 @@ export async function POST(request: NextRequest) {
           select: { name: true }
         });
 
+        // Dynamic import to prevent build-time email module analysis
+        const { sendAccessCodeEmail } = await import('@/lib/email');
         await sendAccessCodeEmail({
           to: validated.residentEmail,
           residentName: validated.residentName || 'Morador',
