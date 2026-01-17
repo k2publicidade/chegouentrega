@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { sendCodeRecoveryEmail } from '@/lib/email';
 
 // Force dynamic rendering - don't pre-render during build
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
   try {
@@ -49,8 +49,9 @@ export async function POST(request: NextRequest) {
         data: { accessCode: newAccessCode },
       });
 
-      // Send recovery email
+      // Send recovery email (dynamic import to prevent build-time analysis)
       try {
+        const { sendCodeRecoveryEmail } = await import('@/lib/email');
         await sendCodeRecoveryEmail({
           to: email,
           residentName: apartment.residentName || 'Morador',

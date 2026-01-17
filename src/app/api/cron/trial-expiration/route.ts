@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { sendTrialExpirationEmail } from '@/lib/email';
 
 // Force dynamic rendering - don't pre-render during build
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 /**
  * API Route para verificar e enviar alertas de expiração de trial
@@ -137,6 +137,8 @@ export async function POST(request: NextRequest) {
       console.log(`[TRIAL EXPIRATION CRON] Sending alert to ${admin.email} - ${daysRemaining} days remaining`);
 
       try {
+        // Dynamic import to prevent build-time analysis
+        const { sendTrialExpirationEmail } = await import('@/lib/email');
         await sendTrialExpirationEmail({
           to: admin.email,
           adminName: admin.name,

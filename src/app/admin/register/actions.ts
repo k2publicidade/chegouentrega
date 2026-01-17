@@ -3,7 +3,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
-import { sendWelcomeEmail } from '@/lib/email';
 
 // Tipos de retorno para melhor tratamento na UI
 export type RegisterResult =
@@ -177,6 +176,8 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
         // 4. Send welcome email
         console.log('[REGISTER ACTION] Sending welcome email...');
         try {
+            // Dynamic import to prevent build-time analysis
+            const { sendWelcomeEmail } = await import('@/lib/email');
             await sendWelcomeEmail({
                 to: email,
                 adminName,
@@ -311,6 +312,8 @@ export async function completeIncompleteRegistration(formData: FormData): Promis
 
         // Send welcome email
         try {
+            // Dynamic import to prevent build-time analysis
+            const { sendWelcomeEmail } = await import('@/lib/email');
             await sendWelcomeEmail({
                 to: email,
                 adminName,

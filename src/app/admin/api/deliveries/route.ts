@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createTenantPrisma, prisma } from '@/lib/prisma';
 import { deliverySchema } from '@/lib/validators';
 import { generateUniqueQRCode, generateQRCodeImage } from '@/lib/qrcode';
-import { sendDeliveryNotification } from '@/lib/email';
 import { z } from 'zod';
 import { getAdminApiContext } from '@/lib/auth-api-context';
 import { format } from 'date-fns';
@@ -12,6 +11,7 @@ import { trackDeliveryCreated } from '@/services/usage-tracking-service';
 
 // Force dynamic rendering - don't pre-render during build
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest) {
   try {
@@ -153,6 +153,8 @@ export async function POST(request: NextRequest) {
           EXTRA_LARGE: 'Extra Grande',
         };
 
+        // Dynamic import to prevent build-time analysis
+        const { sendDeliveryNotification } = await import('@/lib/email');
         await sendDeliveryNotification({
           to: delivery.apartment.residentEmail,
           residentName: delivery.apartment.residentName || 'Morador',

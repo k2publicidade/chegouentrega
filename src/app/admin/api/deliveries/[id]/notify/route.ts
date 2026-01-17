@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { sendDeliveryNotification } from '@/lib/email';
 import { getAdminApiContext } from '@/lib/auth-api-context';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 // Force dynamic rendering - don't pre-render during build
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 export async function POST(
   request: NextRequest,
@@ -74,7 +74,8 @@ export async function POST(
       EXTRA_LARGE: 'Extra Grande',
     };
 
-    // Send notification email
+    // Send notification email (dynamic import to prevent build-time analysis)
+    const { sendDeliveryNotification } = await import('@/lib/email');
     await sendDeliveryNotification({
       to: delivery.apartment.residentEmail,
       residentName: delivery.apartment.residentName || 'Morador',
