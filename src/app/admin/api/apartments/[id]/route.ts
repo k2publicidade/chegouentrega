@@ -4,6 +4,9 @@ import { apartmentSchema } from '@/lib/validators';
 import { z } from 'zod';
 import { getAdminApiContext } from '@/lib/auth-api-context';
 
+// Force dynamic rendering to avoid ByteString errors with email content
+export const dynamic = 'force-dynamic';
+
 interface RouteContext {
   params: {
     id: string;
