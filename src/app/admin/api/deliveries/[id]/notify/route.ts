@@ -5,6 +5,9 @@ import { getAdminApiContext } from '@/lib/auth-api-context';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
+// Force dynamic rendering - don't pre-render during build
+export const dynamic = 'force-dynamic';
+
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }

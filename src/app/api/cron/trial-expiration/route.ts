@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { sendTrialExpirationEmail } from '@/lib/email';
 
+// Force dynamic rendering - don't pre-render during build
+export const dynamic = 'force-dynamic';
+
 /**
  * API Route para verificar e enviar alertas de expiração de trial
  *

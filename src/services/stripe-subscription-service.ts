@@ -739,6 +739,10 @@ export class StripeWebhookService {
       ? new Date(stripeSubscription.trial_end * 1000)
       : null;
 
+    // If it's an upgrade, force ACTIVE status regardless of trial_end (the trial was likely preserved from previous plan but we want to show as active)
+    const isUpgrade = mode === 'upgrade';
+    const finalStatus = isUpgrade ? 'ACTIVE' : status;
+
     // The subscription will be handled by subscription.created event
     // But we can update customer ID and trial status here
     if (session.customer && session.subscription) {
@@ -748,7 +752,7 @@ export class StripeWebhookService {
           condominiumId,
           planId,
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          status: status as any,
+          status: finalStatus as any,
           startDate,
           renewalDate: currentPeriodEnd,
           stripeCustomerId: session.customer as string,
@@ -761,7 +765,7 @@ export class StripeWebhookService {
           stripeCustomerId: session.customer as string,
           stripeSubscriptionId: session.subscription as string,
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          status: status as any,
+          status: finalStatus as any,
           currentPeriodStart: startDate,
           currentPeriodEnd,
         },

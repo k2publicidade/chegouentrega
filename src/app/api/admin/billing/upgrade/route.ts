@@ -192,6 +192,7 @@ export async function POST(request: NextRequest) {
             ],
             proration_behavior: 'always_invoice', // Create invoice immediately with proration
             billing_cycle_anchor: 'unchanged', // Keep current billing cycle
+            trial_end: 'now', // End any existing trial immediately
             metadata: {
               condominiumId: administrator.condominiumId,
               planId: newPlan.id,
@@ -207,6 +208,7 @@ export async function POST(request: NextRequest) {
           data: {
             planId: newPlan.id,
             billingPeriod,
+            status: 'ACTIVE', // Force status to ACTIVE
           },
         });
 

@@ -10,6 +10,9 @@ import { ptBR } from 'date-fns/locale';
 import { canCreateDelivery } from '@/lib/subscription-limits';
 import { trackDeliveryCreated } from '@/services/usage-tracking-service';
 
+// Force dynamic rendering - don't pre-render during build
+export const dynamic = 'force-dynamic';
+
 export async function GET(request: NextRequest) {
   try {
     const context = await getAdminApiContext(request);

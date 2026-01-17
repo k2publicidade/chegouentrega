@@ -1,0 +1,2010 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-01-17T18:31:49.901Z",
+  "stack": {
+    "primaryLanguage": "typescript",
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "frameworks": [
+      "nextjs"
+    ],
+    "buildTools": [],
+    "testFrameworks": [
+      "jest"
+    ],
+    "packageManager": "npm",
+    "isMonorepo": false,
+    "hasDocker": false,
+    "hasCI": false
+  },
+  "structure": {
+    "totalFiles": 524,
+    "topDirectories": [
+      {
+        "name": "AGENTS.md",
+        "fileCount": 1
+      },
+      {
+        "name": "ANALISE_PROJETO.md",
+        "fileCount": 1
+      },
+      {
+        "name": "build_output.txt",
+        "fileCount": 1
+      },
+      {
+        "name": "BUNDLE_ANALYSIS.md",
+        "fileCount": 1
+      },
+      {
+        "name": "check_sub.ts",
+        "fileCount": 1
+      },
+      {
+        "name": "CLAUDE.md",
+        "fileCount": 1
+      },
+      {
+        "name": "CONFIGURAR_VERCEL_AGORA.md",
+        "fileCount": 1
+      },
+      {
+        "name": "CORREÇÕES_REALIZADAS.md",
+        "fileCount": 1
+      },
+      {
+        "name": "coverage",
+        "fileCount": 150
+      },
+      {
+        "name": "debug_db.js",
+        "fileCount": 1
+      },
+      {
+        "name": "debug_log.txt",
+        "fileCount": 1
+      },
+      {
+        "name": "DEPLOY.md",
+        "fileCount": 1
+      },
+      {
+        "name": "docs",
+        "fileCount": 8
+      },
+      {
+        "name": "fix_sub.ts",
+        "fileCount": 1
+      },
+      {
+        "name": "generate-secrets.ps1",
+        "fileCount": 1
+      },
+      {
+        "name": "IMPLEMENTATION_SUMMARY.md",
+        "fileCount": 1
+      },
+      {
+        "name": "jest.config.js",
+        "fileCount": 1
+      },
+      {
+        "name": "jest.setup.js",
+        "fileCount": 1
+      },
+      {
+        "name": "next-env.d.ts",
+        "fileCount": 1
+      },
+      {
+        "name": "next.config.js",
+        "fileCount": 1
+      },
+      {
+        "name": "nul",
+        "fileCount": 1
+      },
+      {
+        "name": "package-lock.json",
+        "fileCount": 1
+      },
+      {
+        "name": "package.json",
+        "fileCount": 1
+      },
+      {
+        "name": "PERFORMANCE_OPTIMIZATION_REPORT.md",
+        "fileCount": 1
+      },
+      {
+        "name": "PLAN.md",
+        "fileCount": 1
+      },
+      {
+        "name": "postcss.config.js",
+        "fileCount": 1
+      },
+      {
+        "name": "prisma",
+        "fileCount": 12
+      },
+      {
+        "name": "PRISMA_FIX_PLAN.md",
+        "fileCount": 1
+      },
+      {
+        "name": "public",
+        "fileCount": 7
+      },
+      {
+        "name": "README.md",
+        "fileCount": 1
+      },
+      {
+        "name": "scripts",
+        "fileCount": 11
+      },
+      {
+        "name": "SECURITY_ROTATION.md",
+        "fileCount": 1
+      },
+      {
+        "name": "SETUP_SMART_SCAN.md",
+        "fileCount": 1
+      },
+      {
+        "name": "setup-vercel-env.sh",
+        "fileCount": 1
+      },
+      {
+        "name": "src",
+        "fileCount": 297
+      },
+      {
+        "name": "tailwind.config.ts",
+        "fileCount": 1
+      },
+      {
+        "name": "temp_enum.txt",
+        "fileCount": 1
+      },
+      {
+        "name": "temp_patch.txt",
+        "fileCount": 1
+      },
+      {
+        "name": "TESTING_GUIDE.md",
+        "fileCount": 1
+      },
+      {
+        "name": "trials-without-stripe-report.json",
+        "fileCount": 1
+      },
+      {
+        "name": "tsconfig.json",
+        "fileCount": 1
+      },
+      {
+        "name": "tsconfig.tsbuildinfo",
+        "fileCount": 1
+      },
+      {
+        "name": "VERCEL_DEPLOY_FIX.md",
+        "fileCount": 1
+      },
+      {
+        "name": "VERCEL_ENV_CONFIG.md",
+        "fileCount": 1
+      },
+      {
+        "name": "vercel.json",
+        "fileCount": 1
+      }
+    ],
+    "languageDistribution": [
+      {
+        "extension": ".tsx",
+        "count": 169
+      },
+      {
+        "extension": ".html",
+        "count": 141
+      },
+      {
+        "extension": ".ts",
+        "count": 139
+      },
+      {
+        "extension": ".md",
+        "count": 29
+      },
+      {
+        "extension": ".js",
+        "count": 9
+      },
+      {
+        "extension": ".sql",
+        "count": 8
+      },
+      {
+        "extension": ".json",
+        "count": 7
+      },
+      {
+        "extension": ".txt",
+        "count": 4
+      },
+      {
+        "extension": ".png",
+        "count": 3
+      },
+      {
+        "extension": ".css",
+        "count": 3
+      }
+    ]
+  },
+  "architecture": {
+    "layers": [
+      {
+        "name": "Config",
+        "description": "Configuration and constants",
+        "directories": [
+          ".",
+          "src\\config"
+        ],
+        "symbolCount": 18,
+        "dependsOn": []
+      },
+      {
+        "name": "Services",
+        "description": "Business logic and orchestration",
+        "directories": [
+          "src\\services"
+        ],
+        "symbolCount": 24,
+        "dependsOn": []
+      },
+      {
+        "name": "Utils",
+        "description": "Shared utilities and helpers",
+        "directories": [
+          "src\\lib",
+          "src\\lib\\supabase",
+          "src\\lib\\__tests__",
+          "src\\components\\shared"
+        ],
+        "symbolCount": 187,
+        "dependsOn": [
+          "Controllers"
+        ]
+      },
+      {
+        "name": "Controllers",
+        "description": "Request handling and routing",
+        "directories": [
+          "src\\lib",
+          "src\\app\\api\\plans",
+          "src\\app\\api\\chat",
+          "src\\app\\master\\api\\users",
+          "src\\app\\master\\api\\subscriptions",
+          "src\\app\\master\\api\\settings",
+          "src\\app\\master\\api\\search",
+          "src\\app\\master\\api\\reports",
+          "src\\app\\master\\api\\plans",
+          "src\\app\\master\\api\\notifications",
+          "src\\app\\master\\api\\invoices",
+          "src\\app\\master\\api\\condominiums",
+          "src\\app\\master\\api\\audit",
+          "src\\app\\api\\webhooks\\stripe",
+          "src\\app\\api\\resident\\stats",
+          "src\\app\\api\\resident\\search",
+          "src\\app\\api\\resident\\scan",
+          "src\\app\\api\\resident\\notifications",
+          "src\\app\\api\\resident\\forgot-code",
+          "src\\app\\api\\resident\\deliveries",
+          "src\\app\\api\\public\\plans",
+          "src\\app\\api\\cron\\trial-expiration",
+          "src\\app\\api\\cron\\reset-usage",
+          "src\\app\\api\\admin\\subscription",
+          "src\\app\\api\\admin\\onboarding",
+          "src\\app\\admin\\api\\settings",
+          "src\\app\\admin\\api\\search",
+          "src\\app\\admin\\api\\notifications",
+          "src\\app\\admin\\api\\deliveries",
+          "src\\app\\admin\\api\\billing",
+          "src\\app\\admin\\api\\apartments",
+          "src\\app\\master\\api\\users\\[id]",
+          "src\\app\\master\\api\\subscriptions\\[id]",
+          "src\\app\\master\\api\\subscriptions\\portal",
+          "src\\app\\master\\api\\subscriptions\\checkout",
+          "src\\app\\master\\api\\reports\\usage",
+          "src\\app\\master\\api\\reports\\revenue",
+          "src\\app\\master\\api\\reports\\growth",
+          "src\\app\\master\\api\\plans\\[id]",
+          "src\\app\\master\\api\\plans\\sync",
+          "src\\app\\master\\api\\notifications\\[id]",
+          "src\\app\\master\\api\\invoices\\[id]",
+          "src\\app\\master\\api\\dashboard\\stats",
+          "src\\app\\master\\api\\condominiums\\[id]",
+          "src\\app\\master\\api\\auth\\check",
+          "src\\app\\master\\api\\audit\\[id]",
+          "src\\app\\api\\resident\\scan\\preview",
+          "src\\app\\api\\resident\\notifications\\[id]",
+          "src\\app\\api\\resident\\auth\\session",
+          "src\\app\\api\\resident\\auth\\logout",
+          "src\\app\\api\\resident\\auth\\login",
+          "src\\app\\api\\admin\\checkout\\create",
+          "src\\app\\api\\admin\\billing\\upgrade",
+          "src\\app\\api\\admin\\billing\\sync",
+          "src\\app\\api\\admin\\billing\\portal",
+          "src\\app\\api\\admin\\billing\\plans",
+          "src\\app\\admin\\api\\notifications\\[id]",
+          "src\\app\\admin\\api\\deliveries\\__tests__",
+          "src\\app\\admin\\api\\deliveries\\[id]",
+          "src\\app\\admin\\api\\deliveries\\stats",
+          "src\\app\\admin\\api\\deliveries\\scan-label",
+          "src\\app\\admin\\api\\auth\\logout",
+          "src\\app\\admin\\api\\auth\\check",
+          "src\\app\\admin\\api\\apartments\\__tests__",
+          "src\\app\\admin\\api\\apartments\\[id]",
+          "src\\app\\master\\api\\condominiums\\[id]\\subscription",
+          "src\\app\\api\\admin\\billing\\invoices\\[id]",
+          "src\\app\\admin\\api\\deliveries\\[id]\\notify",
+          "src\\app\\api",
+          "src\\app\\master\\api",
+          "src\\app\\admin\\api"
+        ],
+        "symbolCount": 136,
+        "dependsOn": []
+      },
+      {
+        "name": "Components",
+        "description": "UI components and views",
+        "directories": [
+          "src\\components\\pricing",
+          "src\\components\\chat",
+          "src\\app",
+          "src\\components\\ui",
+          "src\\components\\resident",
+          "src\\components\\onboarding",
+          "src\\components\\master",
+          "src\\components\\admin",
+          "src\\app\\register",
+          "src\\app\\resident",
+          "src\\app\\pricing",
+          "src\\app\\master",
+          "src\\app\\logo-test",
+          "src\\components\\admin\\billing",
+          "src\\app\\resident\\scan",
+          "src\\app\\resident\\login",
+          "src\\app\\resident\\forgot-code",
+          "src\\app\\master\\users",
+          "src\\app\\master\\subscriptions",
+          "src\\app\\master\\settings",
+          "src\\app\\master\\reports",
+          "src\\app\\master\\plans",
+          "src\\app\\master\\login",
+          "src\\app\\master\\invoices",
+          "src\\app\\master\\dashboard",
+          "src\\app\\master\\condominiums",
+          "src\\app\\master\\audit",
+          "src\\app\\admin\\reset-password",
+          "src\\app\\admin\\register",
+          "src\\app\\admin\\onboarding",
+          "src\\app\\admin\\login",
+          "src\\app\\admin\\forgot-password",
+          "src\\app\\admin\\complete-registration",
+          "src\\app\\admin\\(dashboard)",
+          "src\\app\\master\\plans\\[id]",
+          "src\\app\\master\\plans\\new",
+          "src\\app\\master\\condominiums\\[id]",
+          "src\\app\\admin\\checkout\\success",
+          "src\\app\\admin\\checkout\\error",
+          "src\\app\\admin\\checkout\\cancelled",
+          "src\\app\\admin\\(dashboard)\\settings",
+          "src\\app\\admin\\(dashboard)\\deliveries",
+          "src\\app\\admin\\(dashboard)\\billing",
+          "src\\app\\admin\\(dashboard)\\apartments",
+          "src\\app\\admin\\(dashboard)\\deliveries\\[id]",
+          "src\\app\\admin\\(dashboard)\\deliveries\\new",
+          "src\\app\\admin\\(dashboard)\\billing\\upgrade",
+          "src\\app\\admin\\(dashboard)\\apartments\\[id]",
+          "src\\app\\admin\\(dashboard)\\apartments\\new"
+        ],
+        "symbolCount": 187,
+        "dependsOn": []
+      }
+    ],
+    "patterns": [
+      {
+        "name": "Service Layer",
+        "confidence": 0.85,
+        "description": "Encapsulates business logic in service classes",
+        "occurrences": 5
+      }
+    ],
+    "entryPoints": [
+      "src\\lib\\supabase\\server.ts",
+      "src\\components\\pricing\\index.ts",
+      "src\\components\\chat\\index.ts"
+    ]
+  },
+  "symbols": {
+    "classes": [
+      {
+        "name": "CircuitBreaker",
+        "kind": "class",
+        "file": "src\\lib\\retry.ts",
+        "line": 149,
+        "exported": true
+      },
+      {
+        "name": "RateLimiter",
+        "kind": "class",
+        "file": "src\\lib\\rate-limiter.ts",
+        "line": 34,
+        "exported": true
+      },
+      {
+        "name": "StripeCheckoutService",
+        "kind": "class",
+        "file": "src\\services\\stripe-checkout-service.ts",
+        "line": 27,
+        "exported": true
+      },
+      {
+        "name": "StripePlanService",
+        "kind": "class",
+        "file": "src\\services\\stripe-subscription-service.ts",
+        "line": 11,
+        "exported": true
+      },
+      {
+        "name": "StripeSubscriptionService",
+        "kind": "class",
+        "file": "src\\services\\stripe-subscription-service.ts",
+        "line": 158,
+        "exported": true
+      },
+      {
+        "name": "StripeWebhookService",
+        "kind": "class",
+        "file": "src\\services\\stripe-subscription-service.ts",
+        "line": 498,
+        "exported": true
+      },
+      {
+        "name": "WebhookIdempotencyService",
+        "kind": "class",
+        "file": "src\\services\\webhook-idempotency-service.ts",
+        "line": 22,
+        "exported": true
+      },
+      {
+        "name": "Cache",
+        "kind": "class",
+        "file": "src\\lib\\cache-manager.ts",
+        "line": 72,
+        "exported": false,
+        "description": "In-memory cache with TTL support"
+      }
+    ],
+    "interfaces": [
+      {
+        "name": "AddressData",
+        "kind": "interface",
+        "file": "src\\lib\\address.ts",
+        "line": 20,
+        "exported": true
+      },
+      {
+        "name": "AdminNotificationMeta",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 42,
+        "exported": true
+      },
+      {
+        "name": "AdminSearchResponse",
+        "kind": "interface",
+        "file": "src\\types\\search.ts",
+        "line": 139,
+        "exported": true
+      },
+      {
+        "name": "AdminSearchResult",
+        "kind": "interface",
+        "file": "src\\types\\search.ts",
+        "line": 80,
+        "exported": true
+      },
+      {
+        "name": "ApartmentNotificationMeta",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 36,
+        "exported": true
+      },
+      {
+        "name": "ApartmentSearchResult",
+        "kind": "interface",
+        "file": "src\\types\\search.ts",
+        "line": 69,
+        "exported": true
+      },
+      {
+        "name": "AuditSearchResult",
+        "kind": "interface",
+        "file": "src\\types\\search.ts",
+        "line": 46,
+        "exported": true
+      },
+      {
+        "name": "BadgeProps",
+        "kind": "interface",
+        "file": "src\\components\\ui\\badge.tsx",
+        "line": 29,
+        "exported": true
+      },
+      {
+        "name": "BulkCreateNotificationsInput",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 91,
+        "exported": true
+      },
+      {
+        "name": "ButtonProps",
+        "kind": "interface",
+        "file": "src\\components\\ui\\button.tsx",
+        "line": 35,
+        "exported": true
+      },
+      {
+        "name": "CacheEntry",
+        "kind": "interface",
+        "file": "src\\lib\\cache-manager.ts",
+        "line": 8,
+        "exported": true
+      },
+      {
+        "name": "CacheStats",
+        "kind": "interface",
+        "file": "src\\lib\\cache-manager.ts",
+        "line": 16,
+        "exported": true
+      },
+      {
+        "name": "CompressionMetrics",
+        "kind": "interface",
+        "file": "src\\lib\\image-optimizer.ts",
+        "line": 18,
+        "exported": true
+      },
+      {
+        "name": "CompressionTier",
+        "kind": "interface",
+        "file": "src\\types\\scan.ts",
+        "line": 24,
+        "exported": true
+      },
+      {
+        "name": "CompressionTier",
+        "kind": "interface",
+        "file": "src\\lib\\image-optimizer.ts",
+        "line": 6,
+        "exported": true
+      },
+      {
+        "name": "CondominiumSearchResult",
+        "kind": "interface",
+        "file": "src\\types\\search.ts",
+        "line": 7,
+        "exported": true
+      },
+      {
+        "name": "CreateNotificationInput",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 79,
+        "exported": true
+      },
+      {
+        "name": "DeliveryNotificationMeta",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 29,
+        "exported": true
+      },
+      {
+        "name": "DeliverySearchResult",
+        "kind": "interface",
+        "file": "src\\types\\search.ts",
+        "line": 57,
+        "exported": true
+      },
+      {
+        "name": "DualProcessingResult",
+        "kind": "interface",
+        "file": "src\\lib\\parallel-processor.ts",
+        "line": 16,
+        "exported": true
+      },
+      {
+        "name": "FAQItem",
+        "kind": "interface",
+        "file": "src\\config\\pricing.ts",
+        "line": 18,
+        "exported": true
+      },
+      {
+        "name": "FormFieldProps",
+        "kind": "interface",
+        "file": "src\\components\\shared\\FormField.tsx",
+        "line": 5,
+        "exported": true
+      },
+      {
+        "name": "FoundersConfig",
+        "kind": "interface",
+        "file": "src\\config\\pricing.ts",
+        "line": 23,
+        "exported": true
+      },
+      {
+        "name": "InputProps",
+        "kind": "interface",
+        "file": "src\\components\\ui\\input.tsx",
+        "line": 4,
+        "exported": true
+      },
+      {
+        "name": "InvoiceNotificationMeta",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 56,
+        "exported": true
+      },
+      {
+        "name": "InvoiceSearchResult",
+        "kind": "interface",
+        "file": "src\\types\\search.ts",
+        "line": 26,
+        "exported": true
+      },
+      {
+        "name": "LimitCheckResult",
+        "kind": "interface",
+        "file": "src\\config\\plans.ts",
+        "line": 82,
+        "exported": true
+      },
+      {
+        "name": "MarkAsReadResponse",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 145,
+        "exported": true
+      },
+      {
+        "name": "MasterSearchResponse",
+        "kind": "interface",
+        "file": "src\\types\\search.ts",
+        "line": 122,
+        "exported": true
+      },
+      {
+        "name": "NotificationCounts",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 124,
+        "exported": true
+      },
+      {
+        "name": "NotificationEvent",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 152,
+        "exported": true
+      },
+      {
+        "name": "NotificationFilters",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 96,
+        "exported": true
+      },
+      {
+        "name": "NotificationPreferences",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 159,
+        "exported": true
+      },
+      {
+        "name": "NotificationResponse",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 133,
+        "exported": true
+      },
+      {
+        "name": "NotificationsListResponse",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 139,
+        "exported": true
+      },
+      {
+        "name": "NotificationWithMeta",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 24,
+        "exported": true
+      },
+      {
+        "name": "OCRResult",
+        "kind": "interface",
+        "file": "src\\lib\\ocr.ts",
+        "line": 3,
+        "exported": true
+      },
+      {
+        "name": "PaginatedNotifications",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 114,
+        "exported": true
+      },
+      {
+        "name": "PaginationOptions",
+        "kind": "interface",
+        "file": "src\\types\\notification.ts",
+        "line": 107,
+        "exported": true
+      },
+      {
+        "name": "ParallelResult",
+        "kind": "interface",
+        "file": "src\\types\\scan.ts",
+        "line": 38,
+        "exported": true
+      },
+      {
+        "name": "ParallelResult",
+        "kind": "interface",
+        "file": "src\\lib\\parallel-processor.ts",
+        "line": 8,
+        "exported": true
+      },
+      {
+        "name": "Plan",
+        "kind": "interface",
+        "file": "src\\components\\pricing\\PricingTable.tsx",
+        "line": 11,
+        "exported": true
+      },
+      {
+        "name": "PlanLimits",
+        "kind": "interface",
+        "file": "src\\config\\plans.ts",
+        "line": 33,
+        "exported": true
+      },
+      {
+        "name": "PlanSearchResult",
+        "kind": "interface",
+        "file": "src\\types\\search.ts",
+        "line": 16,
+        "exported": true
+      },
+      {
+        "name": "PricingCardProps",
+        "kind": "interface",
+        "file": "src\\components\\pricing\\PricingCard.tsx",
+        "line": 14,
+        "exported": true
+      },
+      {
+        "name": "PricingConfig",
+        "kind": "interface",
+        "file": "src\\config\\pricing.ts",
+        "line": 32,
+        "exported": true
+      },
+      {
+        "name": "PricingTier",
+        "kind": "interface",
+        "file": "src\\config\\pricing.ts",
+        "line": 6,
+        "exported": true
+      },
+      {
+        "name": "ProcessingProgress",
+        "kind": "interface",
+        "file": "src\\types\\scan.ts",
+        "line": 15,
+        "exported": true
+      },
+      {
+        "name": "QRCodeData",
+        "kind": "interface",
+        "file": "src\\lib\\qrcode.ts",
+        "line": 4,
+        "exported": true
+      },
+      {
+        "name": "ResidentJWTPayload",
+        "kind": "interface",
+        "file": "src\\lib\\resident-jwt.ts",
+        "line": 14,
+        "exported": true
+      }
+    ],
+    "functions": [
+      {
+        "name": "AdminApiLayout",
+        "kind": "function",
+        "file": "src\\app\\admin\\api\\layout.tsx",
+        "line": 5,
+        "exported": true
+      },
+      {
+        "name": "AdminDashboardLayout",
+        "kind": "function",
+        "file": "src\\app\\admin\\(dashboard)\\layout.tsx",
+        "line": 7,
+        "exported": true
+      },
+      {
+        "name": "AdminDashboardLoading",
+        "kind": "function",
+        "file": "src\\app\\admin\\(dashboard)\\loading.tsx",
+        "line": 5,
+        "exported": true
+      },
+      {
+        "name": "AdminLayoutClient",
+        "kind": "function",
+        "file": "src\\components\\admin\\AdminLayoutClient.tsx",
+        "line": 16,
+        "exported": true
+      },
+      {
+        "name": "ApartmentsPage",
+        "kind": "function",
+        "file": "src\\app\\admin\\(dashboard)\\apartments\\page.tsx",
+        "line": 9,
+        "exported": true
+      },
+      {
+        "name": "ApiLayout",
+        "kind": "function",
+        "file": "src\\app\\api\\layout.tsx",
+        "line": 5,
+        "exported": true
+      },
+      {
+        "name": "applyRateLimit",
+        "kind": "function",
+        "file": "src\\lib\\rate-limiter.ts",
+        "line": 216,
+        "exported": true
+      },
+      {
+        "name": "calculateConfidenceScore",
+        "kind": "function",
+        "file": "src\\lib\\parallel-processor.ts",
+        "line": 29,
+        "exported": true
+      },
+      {
+        "name": "calculateDelay",
+        "kind": "function",
+        "file": "src\\lib\\retry-strategy.ts",
+        "line": 92,
+        "exported": true
+      },
+      {
+        "name": "calculateGracePeriodEndDate",
+        "kind": "function",
+        "file": "src\\config\\plans.ts",
+        "line": 197,
+        "exported": true
+      },
+      {
+        "name": "calculateTrialEndDate",
+        "kind": "function",
+        "file": "src\\config\\plans.ts",
+        "line": 188,
+        "exported": true
+      },
+      {
+        "name": "canCreateAdmin",
+        "kind": "function",
+        "file": "src\\lib\\subscription-limits.ts",
+        "line": 67,
+        "exported": true
+      },
+      {
+        "name": "canCreateApartment",
+        "kind": "function",
+        "file": "src\\lib\\subscription-limits.ts",
+        "line": 46,
+        "exported": true
+      },
+      {
+        "name": "canCreateDelivery",
+        "kind": "function",
+        "file": "src\\lib\\subscription-limits.ts",
+        "line": 89,
+        "exported": true
+      },
+      {
+        "name": "checkAuth",
+        "kind": "function",
+        "file": "src\\app\\master\\layout.tsx",
+        "line": 56,
+        "exported": true
+      },
+      {
+        "name": "checkLimit",
+        "kind": "function",
+        "file": "src\\config\\plans.ts",
+        "line": 105,
+        "exported": true
+      },
+      {
+        "name": "checkMultipleResources",
+        "kind": "function",
+        "file": "src\\lib\\subscription-limits.ts",
+        "line": 149,
+        "exported": true
+      },
+      {
+        "name": "checkSession",
+        "kind": "function",
+        "file": "src\\components\\resident\\ResidentLayoutClient.tsx",
+        "line": 44,
+        "exported": true
+      },
+      {
+        "name": "cleanupOldNotifications",
+        "kind": "function",
+        "file": "src\\lib\\notifications.ts",
+        "line": 333,
+        "exported": true
+      },
+      {
+        "name": "cn",
+        "kind": "function",
+        "file": "src\\lib\\utils.ts",
+        "line": 7,
+        "exported": true
+      },
+      {
+        "name": "completeIncompleteRegistration",
+        "kind": "function",
+        "file": "src\\app\\admin\\register\\actions.ts",
+        "line": 228,
+        "exported": true
+      },
+      {
+        "name": "compressImage",
+        "kind": "function",
+        "file": "src\\lib\\image-optimizer.ts",
+        "line": 30,
+        "exported": true
+      },
+      {
+        "name": "compressImageWithFallback",
+        "kind": "function",
+        "file": "src\\lib\\image-optimizer.ts",
+        "line": 114,
+        "exported": true
+      },
+      {
+        "name": "createClient",
+        "kind": "function",
+        "file": "src\\lib\\supabase\\server.ts",
+        "line": 4,
+        "exported": true
+      },
+      {
+        "name": "createClient",
+        "kind": "function",
+        "file": "src\\lib\\supabase\\client.ts",
+        "line": 3,
+        "exported": true
+      },
+      {
+        "name": "createContextLogger",
+        "kind": "function",
+        "file": "src\\lib\\logger.ts",
+        "line": 49,
+        "exported": true
+      },
+      {
+        "name": "createNotification",
+        "kind": "function",
+        "file": "src\\lib\\notifications.ts",
+        "line": 30,
+        "exported": true
+      },
+      {
+        "name": "createNotifications",
+        "kind": "function",
+        "file": "src\\lib\\notifications.ts",
+        "line": 52,
+        "exported": true
+      },
+      {
+        "name": "createSystemAnnouncement",
+        "kind": "function",
+        "file": "src\\lib\\notifications.ts",
+        "line": 527,
+        "exported": true
+      },
+      {
+        "name": "createTenantPrisma",
+        "kind": "function",
+        "file": "src\\lib\\prisma.ts",
+        "line": 39,
+        "exported": true
+      },
+      {
+        "name": "DashboardEntrance",
+        "kind": "function",
+        "file": "src\\components\\shared\\DashboardEntrance.tsx",
+        "line": 30,
+        "exported": true
+      },
+      {
+        "name": "DashboardEntranceItem",
+        "kind": "function",
+        "file": "src\\components\\shared\\DashboardEntrance.tsx",
+        "line": 43,
+        "exported": true
+      },
+      {
+        "name": "DELETE",
+        "kind": "function",
+        "file": "src\\app\\master\\api\\users\\[id]\\route.ts",
+        "line": 135,
+        "exported": true
+      },
+      {
+        "name": "DELETE",
+        "kind": "function",
+        "file": "src\\app\\master\\api\\subscriptions\\[id]\\route.ts",
+        "line": 177,
+        "exported": true
+      },
+      {
+        "name": "DELETE",
+        "kind": "function",
+        "file": "src\\app\\master\\api\\plans\\[id]\\route.ts",
+        "line": 154,
+        "exported": true
+      },
+      {
+        "name": "DELETE",
+        "kind": "function",
+        "file": "src\\app\\master\\api\\notifications\\[id]\\route.ts",
+        "line": 95,
+        "exported": true
+      },
+      {
+        "name": "DELETE",
+        "kind": "function",
+        "file": "src\\app\\master\\api\\invoices\\[id]\\route.ts",
+        "line": 139,
+        "exported": true
+      },
+      {
+        "name": "DELETE",
+        "kind": "function",
+        "file": "src\\app\\master\\api\\condominiums\\[id]\\route.ts",
+        "line": 161,
+        "exported": true
+      },
+      {
+        "name": "DELETE",
+        "kind": "function",
+        "file": "src\\app\\api\\resident\\notifications\\[id]\\route.ts",
+        "line": 95,
+        "exported": true
+      },
+      {
+        "name": "DELETE",
+        "kind": "function",
+        "file": "src\\app\\admin\\api\\notifications\\[id]\\route.ts",
+        "line": 95,
+        "exported": true
+      },
+      {
+        "name": "DELETE",
+        "kind": "function",
+        "file": "src\\app\\admin\\api\\deliveries\\[id]\\route.ts",
+        "line": 159,
+        "exported": true
+      },
+      {
+        "name": "DELETE",
+        "kind": "function",
+        "file": "src\\app\\admin\\api\\apartments\\[id]\\route.ts",
+        "line": 137,
+        "exported": true
+      },
+      {
+        "name": "DELETE",
+        "kind": "function",
+        "file": "src\\app\\master\\api\\condominiums\\[id]\\subscription\\route.ts",
+        "line": 218,
+        "exported": true
+      },
+      {
+        "name": "deleteNotification",
+        "kind": "function",
+        "file": "src\\lib\\notifications.ts",
+        "line": 287,
+        "exported": true
+      },
+      {
+        "name": "deleteNotifications",
+        "kind": "function",
+        "file": "src\\lib\\notifications.ts",
+        "line": 310,
+        "exported": true
+      },
+      {
+        "name": "DeliveriesLoading",
+        "kind": "function",
+        "file": "src\\app\\admin\\(dashboard)\\deliveries\\loading.tsx",
+        "line": 5,
+        "exported": true
+      },
+      {
+        "name": "DeliveriesPage",
+        "kind": "function",
+        "file": "src\\app\\admin\\(dashboard)\\deliveries\\page.tsx",
+        "line": 9,
+        "exported": true
+      },
+      {
+        "name": "detectCarrier",
+        "kind": "function",
+        "file": "src\\lib\\ocr.ts",
+        "line": 152,
+        "exported": true
+      },
+      {
+        "name": "downloadInvoicePDF",
+        "kind": "function",
+        "file": "src\\lib\\pdf-generator.ts",
+        "line": 312,
+        "exported": true
+      },
+      {
+        "name": "EditApartmentPage",
+        "kind": "function",
+        "file": "src\\app\\admin\\(dashboard)\\apartments\\[id]\\page.tsx",
+        "line": 12,
+        "exported": true
+      }
+    ],
+    "types": [
+      {
+        "name": "AdminApiContext",
+        "kind": "type",
+        "file": "src\\lib\\auth-api-context.ts",
+        "line": 5,
+        "exported": true
+      },
+      {
+        "name": "AdminContext",
+        "kind": "type",
+        "file": "src\\lib\\auth-context.ts",
+        "line": 5,
+        "exported": true
+      },
+      {
+        "name": "AdminRegisterInput",
+        "kind": "type",
+        "file": "src\\lib\\validators.ts",
+        "line": 129,
+        "exported": true
+      },
+      {
+        "name": "AdminSearchType",
+        "kind": "type",
+        "file": "src\\types\\search.ts",
+        "line": 101,
+        "exported": true
+      },
+      {
+        "name": "ApartmentInput",
+        "kind": "type",
+        "file": "src\\lib\\validators.ts",
+        "line": 49,
+        "exported": true
+      },
+      {
+        "name": "AssistantMessage",
+        "kind": "type",
+        "file": "src\\config\\assistant-knowledge.ts",
+        "line": 473,
+        "exported": true
+      },
+      {
+        "name": "BillingPeriod",
+        "kind": "type",
+        "file": "src\\services\\stripe-checkout-service.ts",
+        "line": 6,
+        "exported": true
+      },
+      {
+        "name": "BillingPeriod",
+        "kind": "type",
+        "file": "src\\components\\pricing\\BillingPeriodToggle.tsx",
+        "line": 6,
+        "exported": true
+      },
+      {
+        "name": "CheckoutMode",
+        "kind": "type",
+        "file": "src\\services\\stripe-checkout-service.ts",
+        "line": 7,
+        "exported": true
+      },
+      {
+        "name": "CondominiumInput",
+        "kind": "type",
+        "file": "src\\lib\\validators.ts",
+        "line": 116,
+        "exported": true
+      },
+      {
+        "name": "DeliveryConfirmationInput",
+        "kind": "type",
+        "file": "src\\lib\\validators.ts",
+        "line": 164,
+        "exported": true
+      },
+      {
+        "name": "DeliveryInput",
+        "kind": "type",
+        "file": "src\\lib\\validators.ts",
+        "line": 19,
+        "exported": true
+      },
+      {
+        "name": "ForgotPasswordInput",
+        "kind": "type",
+        "file": "src\\lib\\validators.ts",
+        "line": 78,
+        "exported": true
+      },
+      {
+        "name": "InvoiceListItem",
+        "kind": "type",
+        "file": "src\\types\\billing.ts",
+        "line": 13,
+        "exported": true
+      },
+      {
+        "name": "LimitedResource",
+        "kind": "type",
+        "file": "src\\config\\plans.ts",
+        "line": 65,
+        "exported": true
+      },
+      {
+        "name": "LoginInput",
+        "kind": "type",
+        "file": "src\\lib\\validators.ts",
+        "line": 60,
+        "exported": true
+      },
+      {
+        "name": "LoginState",
+        "kind": "type",
+        "file": "src\\app\\admin\\login\\actions.ts",
+        "line": 9,
+        "exported": true
+      },
+      {
+        "name": "MasterApiContext",
+        "kind": "type",
+        "file": "src\\lib\\master-auth.ts",
+        "line": 5,
+        "exported": true
+      },
+      {
+        "name": "MasterSearchType",
+        "kind": "type",
+        "file": "src\\types\\search.ts",
+        "line": 100,
+        "exported": true
+      },
+      {
+        "name": "Notification",
+        "kind": "type",
+        "file": "src\\types\\notification.ts",
+        "line": 21,
+        "exported": true
+      },
+      {
+        "name": "NotificationMetadata",
+        "kind": "type",
+        "file": "src\\types\\notification.ts",
+        "line": 70,
+        "exported": true
+      },
+      {
+        "name": "PlanData",
+        "kind": "type",
+        "file": "src\\app\\admin\\(dashboard)\\billing\\upgrade\\page.tsx",
+        "line": 37,
+        "exported": true
+      },
+      {
+        "name": "PlanType",
+        "kind": "type",
+        "file": "src\\config\\plans.ts",
+        "line": 21,
+        "exported": true
+      },
+      {
+        "name": "ProcessingState",
+        "kind": "type",
+        "file": "src\\types\\scan.ts",
+        "line": 6,
+        "exported": true
+      },
+      {
+        "name": "QRCodeValidationInput",
+        "kind": "type",
+        "file": "src\\lib\\validators.ts",
+        "line": 152,
+        "exported": true
+      },
+      {
+        "name": "RegisterInput",
+        "kind": "type",
+        "file": "src\\lib\\validators.ts",
+        "line": 72,
+        "exported": true
+      },
+      {
+        "name": "RegisterResult",
+        "kind": "type",
+        "file": "src\\app\\admin\\register\\actions.ts",
+        "line": 9,
+        "exported": true
+      },
+      {
+        "name": "ResetPasswordInput",
+        "kind": "type",
+        "file": "src\\lib\\validators.ts",
+        "line": 89,
+        "exported": true
+      },
+      {
+        "name": "ResidentApiContext",
+        "kind": "type",
+        "file": "src\\lib\\auth-api-context.ts",
+        "line": 11,
+        "exported": true
+      },
+      {
+        "name": "ResidentContext",
+        "kind": "type",
+        "file": "src\\lib\\auth-context.ts",
+        "line": 13,
+        "exported": true
+      },
+      {
+        "name": "ResidentInput",
+        "kind": "type",
+        "file": "src\\lib\\validators.ts",
+        "line": 103,
+        "exported": true
+      },
+      {
+        "name": "ResidentRegisterInput",
+        "kind": "type",
+        "file": "src\\lib\\validators.ts",
+        "line": 142,
+        "exported": true
+      },
+      {
+        "name": "ResidentSearchType",
+        "kind": "type",
+        "file": "src\\types\\search.ts",
+        "line": 102,
+        "exported": true
+      },
+      {
+        "name": "ResidentSession",
+        "kind": "type",
+        "file": "src\\app\\api\\resident\\auth\\session\\route.ts",
+        "line": 6,
+        "exported": true
+      },
+      {
+        "name": "RetryStrategy",
+        "kind": "type",
+        "file": "src\\lib\\retry-strategy.ts",
+        "line": 6,
+        "exported": true
+      },
+      {
+        "name": "SearchResponse",
+        "kind": "type",
+        "file": "src\\types\\search.ts",
+        "line": 167,
+        "exported": true
+      },
+      {
+        "name": "SearchResult",
+        "kind": "type",
+        "file": "src\\types\\search.ts",
+        "line": 89,
+        "exported": true
+      },
+      {
+        "name": "SubscriptionWithPlan",
+        "kind": "type",
+        "file": "src\\types\\billing.ts",
+        "line": 6,
+        "exported": true
+      },
+      {
+        "name": "TenantPrismaClient",
+        "kind": "type",
+        "file": "src\\lib\\prisma.ts",
+        "line": 143,
+        "exported": true
+      },
+      {
+        "name": "AdminFormInput",
+        "kind": "type",
+        "file": "src\\app\\register\\page.tsx",
+        "line": 39,
+        "exported": false
+      },
+      {
+        "name": "CompleteRegistrationInput",
+        "kind": "type",
+        "file": "src\\app\\admin\\complete-registration\\page.tsx",
+        "line": 22,
+        "exported": false
+      },
+      {
+        "name": "CondominiumFormData",
+        "kind": "type",
+        "file": "src\\components\\master\\CondominiumForm.tsx",
+        "line": 31,
+        "exported": false
+      },
+      {
+        "name": "FlowStep",
+        "kind": "type",
+        "file": "src\\app\\admin\\(dashboard)\\billing\\upgrade\\UpgradeFlow.tsx",
+        "line": 36,
+        "exported": false
+      },
+      {
+        "name": "ForgotCodeInput",
+        "kind": "type",
+        "file": "src\\app\\resident\\forgot-code\\page.tsx",
+        "line": 19,
+        "exported": false
+      },
+      {
+        "name": "PanelType",
+        "kind": "type",
+        "file": "src\\hooks\\useSearch.ts",
+        "line": 14,
+        "exported": false
+      },
+      {
+        "name": "PanelType",
+        "kind": "type",
+        "file": "src\\hooks\\useNotifications.ts",
+        "line": 10,
+        "exported": false
+      },
+      {
+        "name": "PanelType",
+        "kind": "type",
+        "file": "src\\components\\shared\\SearchOverlay.tsx",
+        "line": 25,
+        "exported": false
+      },
+      {
+        "name": "PanelType",
+        "kind": "type",
+        "file": "src\\components\\shared\\NotificationDropdown.tsx",
+        "line": 20,
+        "exported": false
+      },
+      {
+        "name": "PlanData",
+        "kind": "type",
+        "file": "src\\app\\pricing\\page.tsx",
+        "line": 9,
+        "exported": false
+      },
+      {
+        "name": "ResetPasswordInput",
+        "kind": "type",
+        "file": "src\\app\\admin\\reset-password\\page.tsx",
+        "line": 25,
+        "exported": false
+      }
+    ],
+    "enums": [
+      {
+        "name": "LimitStatus",
+        "kind": "enum",
+        "file": "src\\config\\plans.ts",
+        "line": 76,
+        "exported": true
+      },
+      {
+        "name": "CircuitState",
+        "kind": "enum",
+        "file": "src\\lib\\retry.ts",
+        "line": 138,
+        "exported": false,
+        "description": "Circuit Breaker State"
+      }
+    ]
+  },
+  "publicAPI": [
+    {
+      "name": "AddressData",
+      "kind": "interface",
+      "file": "src\\lib\\address.ts",
+      "line": 20,
+      "exported": true
+    },
+    {
+      "name": "AdminApiContext",
+      "kind": "type",
+      "file": "src\\lib\\auth-api-context.ts",
+      "line": 5,
+      "exported": true
+    },
+    {
+      "name": "AdminApiLayout",
+      "kind": "function",
+      "file": "src\\app\\admin\\api\\layout.tsx",
+      "line": 5,
+      "exported": true
+    },
+    {
+      "name": "AdminContext",
+      "kind": "type",
+      "file": "src\\lib\\auth-context.ts",
+      "line": 5,
+      "exported": true
+    },
+    {
+      "name": "AdminDashboardLayout",
+      "kind": "function",
+      "file": "src\\app\\admin\\(dashboard)\\layout.tsx",
+      "line": 7,
+      "exported": true
+    },
+    {
+      "name": "AdminDashboardLoading",
+      "kind": "function",
+      "file": "src\\app\\admin\\(dashboard)\\loading.tsx",
+      "line": 5,
+      "exported": true
+    },
+    {
+      "name": "AdminLayoutClient",
+      "kind": "function",
+      "file": "src\\components\\admin\\AdminLayoutClient.tsx",
+      "line": 16,
+      "exported": true
+    },
+    {
+      "name": "AdminNotificationMeta",
+      "kind": "interface",
+      "file": "src\\types\\notification.ts",
+      "line": 42,
+      "exported": true
+    },
+    {
+      "name": "AdminRegisterInput",
+      "kind": "type",
+      "file": "src\\lib\\validators.ts",
+      "line": 129,
+      "exported": true
+    },
+    {
+      "name": "AdminSearchResponse",
+      "kind": "interface",
+      "file": "src\\types\\search.ts",
+      "line": 139,
+      "exported": true
+    },
+    {
+      "name": "AdminSearchResult",
+      "kind": "interface",
+      "file": "src\\types\\search.ts",
+      "line": 80,
+      "exported": true
+    },
+    {
+      "name": "AdminSearchType",
+      "kind": "type",
+      "file": "src\\types\\search.ts",
+      "line": 101,
+      "exported": true
+    },
+    {
+      "name": "ApartmentInput",
+      "kind": "type",
+      "file": "src\\lib\\validators.ts",
+      "line": 49,
+      "exported": true
+    },
+    {
+      "name": "ApartmentNotificationMeta",
+      "kind": "interface",
+      "file": "src\\types\\notification.ts",
+      "line": 36,
+      "exported": true
+    },
+    {
+      "name": "ApartmentSearchResult",
+      "kind": "interface",
+      "file": "src\\types\\search.ts",
+      "line": 69,
+      "exported": true
+    },
+    {
+      "name": "ApartmentsPage",
+      "kind": "function",
+      "file": "src\\app\\admin\\(dashboard)\\apartments\\page.tsx",
+      "line": 9,
+      "exported": true
+    },
+    {
+      "name": "ApiLayout",
+      "kind": "function",
+      "file": "src\\app\\api\\layout.tsx",
+      "line": 5,
+      "exported": true
+    },
+    {
+      "name": "applyRateLimit",
+      "kind": "function",
+      "file": "src\\lib\\rate-limiter.ts",
+      "line": 216,
+      "exported": true
+    },
+    {
+      "name": "AssistantMessage",
+      "kind": "type",
+      "file": "src\\config\\assistant-knowledge.ts",
+      "line": 473,
+      "exported": true
+    },
+    {
+      "name": "AuditSearchResult",
+      "kind": "interface",
+      "file": "src\\types\\search.ts",
+      "line": 46,
+      "exported": true
+    },
+    {
+      "name": "BadgeProps",
+      "kind": "interface",
+      "file": "src\\components\\ui\\badge.tsx",
+      "line": 29,
+      "exported": true
+    },
+    {
+      "name": "BillingPeriod",
+      "kind": "type",
+      "file": "src\\services\\stripe-checkout-service.ts",
+      "line": 6,
+      "exported": true
+    },
+    {
+      "name": "BillingPeriod",
+      "kind": "type",
+      "file": "src\\components\\pricing\\BillingPeriodToggle.tsx",
+      "line": 6,
+      "exported": true
+    },
+    {
+      "name": "BulkCreateNotificationsInput",
+      "kind": "interface",
+      "file": "src\\types\\notification.ts",
+      "line": 91,
+      "exported": true
+    },
+    {
+      "name": "ButtonProps",
+      "kind": "interface",
+      "file": "src\\components\\ui\\button.tsx",
+      "line": 35,
+      "exported": true
+    },
+    {
+      "name": "CacheEntry",
+      "kind": "interface",
+      "file": "src\\lib\\cache-manager.ts",
+      "line": 8,
+      "exported": true
+    },
+    {
+      "name": "CacheStats",
+      "kind": "interface",
+      "file": "src\\lib\\cache-manager.ts",
+      "line": 16,
+      "exported": true
+    },
+    {
+      "name": "calculateConfidenceScore",
+      "kind": "function",
+      "file": "src\\lib\\parallel-processor.ts",
+      "line": 29,
+      "exported": true
+    },
+    {
+      "name": "calculateDelay",
+      "kind": "function",
+      "file": "src\\lib\\retry-strategy.ts",
+      "line": 92,
+      "exported": true
+    },
+    {
+      "name": "calculateGracePeriodEndDate",
+      "kind": "function",
+      "file": "src\\config\\plans.ts",
+      "line": 197,
+      "exported": true
+    },
+    {
+      "name": "calculateTrialEndDate",
+      "kind": "function",
+      "file": "src\\config\\plans.ts",
+      "line": 188,
+      "exported": true
+    },
+    {
+      "name": "canCreateAdmin",
+      "kind": "function",
+      "file": "src\\lib\\subscription-limits.ts",
+      "line": 67,
+      "exported": true
+    },
+    {
+      "name": "canCreateApartment",
+      "kind": "function",
+      "file": "src\\lib\\subscription-limits.ts",
+      "line": 46,
+      "exported": true
+    },
+    {
+      "name": "canCreateDelivery",
+      "kind": "function",
+      "file": "src\\lib\\subscription-limits.ts",
+      "line": 89,
+      "exported": true
+    },
+    {
+      "name": "checkAuth",
+      "kind": "function",
+      "file": "src\\app\\master\\layout.tsx",
+      "line": 56,
+      "exported": true
+    },
+    {
+      "name": "checkLimit",
+      "kind": "function",
+      "file": "src\\config\\plans.ts",
+      "line": 105,
+      "exported": true
+    },
+    {
+      "name": "checkMultipleResources",
+      "kind": "function",
+      "file": "src\\lib\\subscription-limits.ts",
+      "line": 149,
+      "exported": true
+    },
+    {
+      "name": "CheckoutMode",
+      "kind": "type",
+      "file": "src\\services\\stripe-checkout-service.ts",
+      "line": 7,
+      "exported": true
+    },
+    {
+      "name": "checkSession",
+      "kind": "function",
+      "file": "src\\components\\resident\\ResidentLayoutClient.tsx",
+      "line": 44,
+      "exported": true
+    },
+    {
+      "name": "CircuitBreaker",
+      "kind": "class",
+      "file": "src\\lib\\retry.ts",
+      "line": 149,
+      "exported": true
+    },
+    {
+      "name": "cleanupOldNotifications",
+      "kind": "function",
+      "file": "src\\lib\\notifications.ts",
+      "line": 333,
+      "exported": true
+    },
+    {
+      "name": "cn",
+      "kind": "function",
+      "file": "src\\lib\\utils.ts",
+      "line": 7,
+      "exported": true
+    },
+    {
+      "name": "completeIncompleteRegistration",
+      "kind": "function",
+      "file": "src\\app\\admin\\register\\actions.ts",
+      "line": 228,
+      "exported": true
+    },
+    {
+      "name": "compressImage",
+      "kind": "function",
+      "file": "src\\lib\\image-optimizer.ts",
+      "line": 30,
+      "exported": true
+    },
+    {
+      "name": "compressImageWithFallback",
+      "kind": "function",
+      "file": "src\\lib\\image-optimizer.ts",
+      "line": 114,
+      "exported": true
+    },
+    {
+      "name": "CompressionMetrics",
+      "kind": "interface",
+      "file": "src\\lib\\image-optimizer.ts",
+      "line": 18,
+      "exported": true
+    },
+    {
+      "name": "CompressionTier",
+      "kind": "interface",
+      "file": "src\\types\\scan.ts",
+      "line": 24,
+      "exported": true
+    },
+    {
+      "name": "CompressionTier",
+      "kind": "interface",
+      "file": "src\\lib\\image-optimizer.ts",
+      "line": 6,
+      "exported": true
+    },
+    {
+      "name": "CondominiumInput",
+      "kind": "type",
+      "file": "src\\lib\\validators.ts",
+      "line": 116,
+      "exported": true
+    },
+    {
+      "name": "CondominiumSearchResult",
+      "kind": "interface",
+      "file": "src\\types\\search.ts",
+      "line": 7,
+      "exported": true
+    }
+  ],
+  "dependencies": {
+    "mostImported": [
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\lib\\logger.ts",
+        "importedBy": 2
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\lib\\ocr.ts",
+        "importedBy": 2
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\components\\pricing\\BillingPeriodToggle.tsx",
+        "importedBy": 2
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\components\\admin\\billing\\PlanComparisonModal.tsx",
+        "importedBy": 2
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\app\\admin\\register\\actions.ts",
+        "importedBy": 2
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\lib\\stripe.ts",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\lib\\prisma.ts",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\hooks\\useDebounce.ts",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\hooks\\useSearchHistory.ts",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\hooks\\usePolling.ts",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\lib\\retry.ts",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\lib\\rate-limiter.ts",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\app\\globals.css",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\components\\shared\\NotificationItem.tsx",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\components\\resident\\ResidentMobileNav.tsx",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\components\\resident\\ResidentMobileHeader.tsx",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\components\\resident\\ResidentLoading.tsx",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\components\\pricing\\TierCard.tsx",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\components\\pricing\\PricingCard.tsx",
+        "importedBy": 1
+      },
+      {
+        "file": "C:\\Users\\ksinh\\Documents\\TRABALHOS 2026\\CLAUDE\\condomtrack\\src\\components\\pricing\\FeatureComparison.tsx",
+        "importedBy": 1
+      }
+    ]
+  },
+  "stats": {
+    "totalSymbols": 690,
+    "exportedSymbols": 437,
+    "analysisTimeMs": 2895
+  }
+}

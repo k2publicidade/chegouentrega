@@ -1,0 +1,61 @@
+
+import 'dotenv/config';
+import { PrismaClient } from '@prisma/client';
+import { stripe } from './src/lib/stripe';
+
+const prisma = new PrismaClient();
+
+async function main() {
+    console.log('Starting subscription repair...');
+
+    const subscription = await prisma.subscription.findFirst({
+        where: {
+            status: 'TRIAL',
+            stripeCustomerId: { not: null }
+        }
+    });
+
+    if (!subscription || !subscription.stripeCustomerId) {
+        console.log('No trial subscription with Stripe Customer ID found.');
+        return;
+    }
+
+    console.log(`Found subscription: ${subscription.id} for customer: ${subscription.stripeCustomerId}`);
+
+    const stripeSubscriptions = await stripe.subscriptions.list({
+        customer: subscription.stripeCustomerId,
+        status: 'active',
+        limit: 1,
+    });
+
+    if (stripeSubscriptions.data.length === 0) {
+        console.log('No active subscriptions found in Stripe for this customer.');
+        return;
+    }
+
+    const stripeSub = stripeSubscriptions.data[0];
+    console.log(`Found active Stripe subscription: ${stripeSub.id}`);
+
+    const result = await prisma.subscription.update({
+        where: { id: subscription.id },
+        data: {
+            status: 'ACTIVE',
+            stripeSubscriptionId: stripeSub.id,
+            currentPeriodStart: new Date(stripeSub.current_period_start * 1000),
+            currentPeriodEnd: new Date(stripeSub.current_period_end * 1000),
+            renewalDate: new Date(stripeSub.current_period_end * 1000),
+            cancelAtPeriodEnd: stripeSub.cancel_at_period_end,
+        }
+    });
+
+    console.log('Subscription updated successfully:', result);
+}
+
+main()
+    .catch(e => {
+        console.error('Error:', e);
+        process.exit(1);
+    })
+    .finally(async () => {
+        await prisma.$disconnect();
+    });
