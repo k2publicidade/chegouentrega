@@ -160,7 +160,7 @@ export function DeliveryCard({ delivery }: DeliveryCardProps) {
                                         </div>
                                     </>
                                 ) : (
-                                    <p className="text-gray-600 italic">"{delivery.notes}"</p>
+                                    <p className="text-gray-600 italic">&quot;{delivery.notes}&quot;</p>
                                 )}
                             </div>
                         )}

@@ -600,7 +600,7 @@ export default function RegisterPage() {
                 {/* Social Proof */}
                 <div className="bg-blue-50 rounded-lg p-4 max-w-md mx-auto">
                   <p className="text-sm text-blue-800 italic">
-                    "Reduzimos 80% do tempo gasto na portaria com gestao de entregas"
+                    &quot;Reduzimos 80% do tempo gasto na portaria com gestao de entregas&quot;
                   </p>
                   <p className="text-xs text-blue-600 mt-2">— Joao Silva, Sindico em SP</p>
                 </div>

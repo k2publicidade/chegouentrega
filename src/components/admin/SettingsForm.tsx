@@ -205,7 +205,7 @@ export function SettingsForm() {
                             </div>
                         </FormField>
                         <p className="text-xs text-muted-foreground mt-1 px-1">
-                            Após este prazo, a encomenda será marcada como "expirada" no relatório.
+                            Após este prazo, a encomenda será marcada como &quot;expirada&quot; no relatório.
                         </p>
                     </CardContent>
                 </Card>
