@@ -676,7 +676,7 @@ export default function ResidentDashboardPage() {
                                             {deliveryPreview.notes && (
                                                 <div className="pt-5 border-t border-slate-200">
                                                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 mb-1">Anotação</p>
-                                                    <p className="text-slate-500 font-medium italic text-sm leading-relaxed">"{deliveryPreview.notes}"</p>
+                                                    <p className="text-slate-500 font-medium italic text-sm leading-relaxed">&quot;{deliveryPreview.notes}&quot;</p>
                                                 </div>
                                             )}
                                         </div>

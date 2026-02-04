@@ -51,7 +51,7 @@ export function EmptyState({ hasHistory = false, onViewHistory }: EmptyStateProp
         {/* Mensagem motivacional */}
         <div className="mt-6 p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg max-w-sm mx-auto">
           <p className="text-sm text-purple-700 italic">
-            "Continue retirando suas entregas rapidamente para subir de nivel!"
+            &quot;Continue retirando suas entregas rapidamente para subir de nivel!&quot;
           </p>
         </div>
       </CardContent>

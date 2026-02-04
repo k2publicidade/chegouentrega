@@ -302,7 +302,6 @@ export class StripeSubscriptionService {
     });
 
     // Access subscription data from response
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const subData = stripeSubscriptionResponse as any;
 
     // Calculate renewal date (30 days default if not available)
@@ -440,7 +439,6 @@ export class StripeSubscriptionService {
     }
 
     // Get current Stripe subscription
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const stripeSubscription = await stripe.subscriptions.retrieve(subscription.stripeSubscriptionId) as any;
 
     // Update subscription item
@@ -500,7 +498,6 @@ export class StripeWebhookService {
    * Handle subscription created/updated event
    * Using any type due to Stripe SDK type incompatibilities
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async handleSubscriptionChange(stripeSubscription: any) {
     const condominiumId = stripeSubscription.metadata?.condominiumId;
     const planId = stripeSubscription.metadata?.planId;
@@ -521,7 +518,6 @@ export class StripeWebhookService {
       create: {
         condominiumId,
         planId: planId || '',
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         status: status as any,
         startDate: new Date(startDate * 1000),
         renewalDate: new Date(currentPeriodEnd * 1000),
@@ -533,7 +529,6 @@ export class StripeWebhookService {
         cancelAtPeriodEnd: stripeSubscription.cancel_at_period_end || false,
       },
       update: {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         status: status as any,
         renewalDate: new Date(currentPeriodEnd * 1000),
         currentPeriodStart: new Date(currentPeriodStart * 1000),
@@ -547,7 +542,6 @@ export class StripeWebhookService {
   /**
    * Handle subscription deleted event
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async handleSubscriptionDeleted(stripeSubscription: any) {
     await prisma.subscription.updateMany({
       where: { stripeSubscriptionId: stripeSubscription.id },
@@ -561,7 +555,6 @@ export class StripeWebhookService {
   /**
    * Handle invoice paid event
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async handleInvoicePaid(stripeInvoice: any) {
     const subscriptionId = stripeInvoice.subscription as string;
 
@@ -645,7 +638,6 @@ export class StripeWebhookService {
   /**
    * Handle invoice payment failed event
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async handleInvoiceFailed(stripeInvoice: any) {
     const existingInvoice = await prisma.invoice.findFirst({
       where: { stripeInvoiceId: stripeInvoice.id },
@@ -700,7 +692,6 @@ export class StripeWebhookService {
   /**
    * Handle checkout session completed event
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async handleCheckoutCompleted(session: any) {
     const condominiumId = session.metadata?.condominiumId;
     const planId = session.metadata?.planId;
@@ -751,7 +742,6 @@ export class StripeWebhookService {
         create: {
           condominiumId,
           planId,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           status: finalStatus as any,
           startDate,
           renewalDate: currentPeriodEnd,
@@ -764,7 +754,6 @@ export class StripeWebhookService {
         update: {
           stripeCustomerId: session.customer as string,
           stripeSubscriptionId: session.subscription as string,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           status: finalStatus as any,
           currentPeriodStart: startDate,
           currentPeriodEnd,

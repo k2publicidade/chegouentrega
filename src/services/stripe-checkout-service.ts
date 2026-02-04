@@ -211,7 +211,6 @@ export class StripeCheckoutService {
     let nextBillingDate = new Date();
     if (subscription.stripeSubscriptionId) {
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const stripeSubscription = await this.stripe.subscriptions.retrieve(
           subscription.stripeSubscriptionId
         ) as any;

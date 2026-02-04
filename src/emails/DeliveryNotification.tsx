@@ -118,7 +118,7 @@ const DeliveryNotificationEmail = ({
                 <strong>2.</strong> Faça login com seu email e o código de acesso
               </Text>
               <Text style={instructionStep}>
-                <strong>3.</strong> Use o botão "Escanear Entrega" para confirmar a retirada
+                <strong>3.</strong> Use o botão &quot;Escanear Entrega&quot; para confirmar a retirada
               </Text>
               <Text style={instructionStep}>
                 <strong>4.</strong> Dirija-se à portaria para retirar seu pacote
