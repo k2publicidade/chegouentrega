@@ -29,6 +29,9 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
     const search = searchParams.get('search');
+    const page = parseInt(searchParams.get('page') || '1', 10);
+    const limit = Math.min(parseInt(searchParams.get('limit') || '50', 10), 100); // Max 100
+    const skip = (page - 1) * limit;
 
     const where: any = {};
 
@@ -50,17 +53,30 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    const deliveries = await db.delivery.findMany({
-      where,
-      include: {
-        apartment: true,
-      },
-      orderBy: { arrivalDate: 'desc' },
-    });
+    // Execute count and findMany in parallel for better performance
+    const [total, deliveries] = await Promise.all([
+      db.delivery.count({ where }),
+      db.delivery.findMany({
+        where,
+        include: {
+          apartment: true,
+        },
+        orderBy: { arrivalDate: 'desc' },
+        skip,
+        take: limit,
+      }),
+    ]);
 
     return NextResponse.json({
       success: true,
       data: deliveries,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+        hasMore: skip + deliveries.length < total,
+      },
     });
   } catch (error) {
     console.error('Deliveries GET error:', error);

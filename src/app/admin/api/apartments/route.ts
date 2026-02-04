@@ -6,6 +6,7 @@ import { getAdminApiContext } from '@/lib/auth-api-context';
 import { createClient } from '@supabase/supabase-js';
 import { canCreateApartment } from '@/lib/subscription-limits';
 import { trackApartmentCreated } from '@/services/usage-tracking-service';
+import { randomInt } from 'crypto';
 
 // Force dynamic rendering - don't pre-render during build
 export const dynamic = 'force-dynamic';
@@ -44,6 +45,9 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('search');
     const activeParam = searchParams.get('active');
+    const page = parseInt(searchParams.get('page') || '1', 10);
+    const limit = Math.min(parseInt(searchParams.get('limit') || '50', 10), 100); // Max 100
+    const skip = (page - 1) * limit;
 
     // Build where clause
     const where: any = {};
@@ -60,20 +64,32 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    // Fetch apartments with delivery count
-    const apartments = await db.apartment.findMany({
-      where,
-      include: {
-        _count: {
-          select: { deliveries: true },
+    // Execute count and findMany in parallel for better performance
+    const [total, apartments] = await Promise.all([
+      db.apartment.count({ where }),
+      db.apartment.findMany({
+        where,
+        include: {
+          _count: {
+            select: { deliveries: true },
+          },
         },
-      },
-      orderBy: [{ block: 'asc' }, { number: 'asc' }],
-    });
+        orderBy: [{ block: 'asc' }, { number: 'asc' }],
+        skip,
+        take: limit,
+      }),
+    ]);
 
     return NextResponse.json({
       success: true,
       data: apartments,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+        hasMore: skip + apartments.length < total,
+      },
     });
   } catch (error) {
     console.error('Apartments GET error:', error);
@@ -139,33 +155,29 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Generate Access Code
-    const accessCode = Math.floor(100000 + Math.random() * 900000).toString();
-    console.log(`Generated Access Code for ${validated.residentEmail}: ${accessCode}`);
+    // Generate cryptographically secure Access Code
+    const accessCode = randomInt(100000, 999999).toString();
 
     let authUserId: string | null = null;
 
     // Create Supabase User if email is provided and Supabase admin is configured
     if (validated.residentEmail && supabaseAdmin) {
       try {
-        // First check if user exists (to avoid error) - simplified via try/catch on create or list
-        // We'll try to list users by email first to be safe
-        const { data: { users }, error: listError } = await supabaseAdmin.auth.admin.listUsers();
+        // Check if a resident with this email already exists in our database
+        const existingResident = await prisma.resident.findFirst({
+          where: {
+            apartment: {
+              residentEmail: validated.residentEmail,
+            },
+          },
+          select: { authUserId: true },
+        });
 
-        if (listError) {
-          console.error('Error listing users:', listError);
-          // Proceeding might be risky but let's try creating
-        }
-
-        // Check if user with this email already exists
-        const existingUser = users?.find(u => u.email === validated.residentEmail);
-
-        if (existingUser) {
-          authUserId = existingUser.id;
-          // Optionally update password to new access code?
-          // await supabaseAdmin.auth.admin.updateUserById(authUserId, { password: accessCode });
-          console.log('User already exists, using existing ID:', authUserId);
+        if (existingResident?.authUserId) {
+          // User already exists, reuse their auth ID
+          authUserId = existingResident.authUserId;
         } else {
+          // Try to create new user
           const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
             email: validated.residentEmail,
             password: accessCode,
@@ -178,9 +190,15 @@ export async function POST(request: NextRequest) {
           });
 
           if (createError) {
-            console.error('Error creating auth user:', createError);
-            // Don't fail the apartment creation, just log the error
-            console.warn('Apartment will be created without Supabase auth user');
+            // If user already exists in Supabase but not in our DB, get their ID
+            if (createError.message?.includes('already been registered') ||
+                createError.message?.includes('already exists')) {
+              // User exists in Supabase but not linked - we can't easily get their ID
+              // So we'll just skip linking for now
+              console.warn('User exists in Supabase but not linked to any apartment');
+            } else {
+              console.error('Error creating auth user:', createError.message);
+            }
           } else if (newUser.user) {
             authUserId = newUser.user.id;
           }
@@ -188,7 +206,6 @@ export async function POST(request: NextRequest) {
       } catch (error) {
         console.error('Supabase admin error:', error);
         // Continue without auth user creation
-        console.warn('Continuing apartment creation without Supabase auth');
       }
     }
 

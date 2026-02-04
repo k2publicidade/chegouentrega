@@ -1,6 +1,12 @@
 import '@testing-library/jest-dom'
 import crypto from 'crypto'
 
+// Polyfill setImmediate for Node.js environments (required by Pino logger)
+if (typeof global.setImmediate === 'undefined') {
+  global.setImmediate = (callback, ...args) => setTimeout(callback, 0, ...args)
+  global.clearImmediate = (id) => clearTimeout(id)
+}
+
 // Mock environment variables for tests
 process.env.JWT_SECRET = 'test-secret-key-64-chars-long-test-secret-key-64-chars'
 process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-64-chars-test-refresh-secret-64-chars'

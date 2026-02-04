@@ -2,9 +2,34 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { cookies } from 'next/headers';
 import { generateResidentToken, ResidentJWTPayload } from '@/lib/resident-jwt';
+import { publicApiRateLimiter, getClientIp } from '@/lib/rate-limiter';
+
+// Rate limiter específico para login: 5 tentativas por minuto por IP
+const loginRateLimiter = publicApiRateLimiter;
 
 export async function POST(request: NextRequest) {
   try {
+    // Apply rate limiting to prevent brute force attacks
+    const clientIp = getClientIp(request.headers);
+    const rateLimitResult = await loginRateLimiter.consume(`login:${clientIp}`);
+
+    if (!rateLimitResult.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Muitas tentativas de login. Aguarde um momento.',
+          retryAfter: rateLimitResult.retryAfter,
+        },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rateLimitResult.retryAfter || 60),
+            'X-RateLimit-Remaining': '0',
+          },
+        }
+      );
+    }
+
     const body = await request.json();
     let { accessCode } = body;
 

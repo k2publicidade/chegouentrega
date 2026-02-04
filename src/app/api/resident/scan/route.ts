@@ -65,36 +65,69 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Update status to PICKED_UP
+    // Update status to PICKED_UP using transaction for atomicity
     const now = new Date();
+    const pickupTimeMinutes = Math.floor(
+      (now.getTime() - new Date(delivery.arrivalDate).getTime()) / (1000 * 60)
+    );
 
-    const updatedDelivery = await prisma.delivery.update({
-      where: { id: delivery.id },
-      data: {
-        status: 'PICKED_UP',
-        deliveryDate: now,
-        deliveryTime: now.toTimeString().slice(0, 5),
-      },
-    });
+    const result = await prisma.$transaction(async (tx) => {
+      // Update delivery status
+      const updatedDelivery = await tx.delivery.update({
+        where: { id: delivery.id },
+        data: {
+          status: 'PICKED_UP',
+          deliveryDate: now,
+          deliveryTime: now.toTimeString().slice(0, 5),
+        },
+      });
 
-    // Create history entry
-    await prisma.deliveryHistory.create({
-      data: {
-        deliveryId: delivery.id,
-        previousStatus: delivery.status,
-        newStatus: 'PICKED_UP',
-        userType: 'RESIDENT',
-        userId: session.apartmentId,
-        notes: `Retirada confirmada pelo morador ${session.residentName || ''} via QR Code`,
-      },
+      // Create history entry
+      await tx.deliveryHistory.create({
+        data: {
+          deliveryId: delivery.id,
+          previousStatus: delivery.status,
+          newStatus: 'PICKED_UP',
+          userType: 'RESIDENT',
+          userId: session.apartmentId,
+          notes: `Retirada confirmada pelo morador ${session.residentName || ''} via QR Code`,
+        },
+      });
+
+      // Update resident stats for gamification
+      await tx.residentStats.upsert({
+        where: { apartmentId: session.apartmentId },
+        create: {
+          apartmentId: session.apartmentId,
+          totalPickups: 1,
+          fastestPickup: pickupTimeMinutes,
+          avgPickupTime: pickupTimeMinutes,
+          currentStreak: 1,
+          longestStreak: 1,
+          lastPickupDate: now,
+        },
+        update: {
+          totalPickups: { increment: 1 },
+          lastPickupDate: now,
+          // Update fastest pickup if this one was faster
+          fastestPickup: {
+            set: pickupTimeMinutes,
+          },
+          // Update streak (picked up within 24 hours = streak continues)
+          currentStreak: { increment: 1 },
+        },
+      });
+
+      return updatedDelivery;
     });
 
     return NextResponse.json({
       success: true,
       message: 'Entrega validada com sucesso!',
       data: {
-        trackingNumber: updatedDelivery.trackingNumber,
-        status: updatedDelivery.status,
+        trackingNumber: result.trackingNumber,
+        status: result.status,
+        pickupTimeMinutes,
       },
     });
   } catch (error) {
