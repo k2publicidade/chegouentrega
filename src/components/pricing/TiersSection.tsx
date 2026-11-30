@@ -1,19 +1,32 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { TierCard } from './TierCard';
+import { Reveal } from '@/components/landing/Reveal';
 import { pricingConfig, PricingTier } from '@/config/pricing';
+import { cn } from '@/lib/utils';
 
 type StripePlan = {
   id: string;
   name: string;
   monthlyPrice: number;
   annualPrice: number;
-  maxApartments: number;
-  maxAdmins: number;
+  maxApartments: number | null;
+  maxAdmins: number | null;
   features: string[];
 };
+
+function getDescription(maxApartments: number | null): string {
+  // Sem limite (null, 0 ou negativo) é o plano maior — antes caía na descrição do plano de entrada.
+  if (maxApartments === null || maxApartments <= 0 || maxApartments > 200) {
+    return 'Para grandes condomínios e redes';
+  }
+  if (maxApartments <= 50) return 'Para condomínios pequenos começarem sem papel';
+  return 'Para condomínios de pequeno e médio porte';
+}
+
+// Intervalos que encolhem: o grupo chega como uma onda (total de 120ms).
+const delays = [0, 70, 120];
 
 export function TiersSection() {
   const [plans, setPlans] = useState<PricingTier[]>(pricingConfig.tiers);
@@ -27,7 +40,6 @@ export function TiersSection() {
           const data = await response.json();
           const stripePlans: StripePlan[] = data.plans;
 
-          // Map Stripe plans to PricingTier format
           const updatedTiers: PricingTier[] = stripePlans.map((plan, index) => {
             const isHighlight = index === Math.floor(stripePlans.length / 2);
 
@@ -35,22 +47,22 @@ export function TiersSection() {
               id: plan.id,
               name: plan.name.toUpperCase(),
               price: plan.monthlyPrice,
-              quarterlyPrice: plan.annualPrice / 4, // Approximate quarterly from annual
+              quarterlyPrice: plan.annualPrice / 4,
               description: getDescription(plan.maxApartments),
               features: plan.features,
               cta: plan.monthlyPrice === 0
-                ? 'Começar Grátis'
+                ? 'Começar grátis'
                 : `Assinar por R$ ${plan.monthlyPrice.toFixed(2).replace('.', ',')}/mês`,
-              badge: isHighlight ? 'MAIS POPULAR' : null,
+              badge: isHighlight ? 'Mais popular' : null,
               highlight: isHighlight,
             };
           });
 
-          setPlans(updatedTiers);
+          if (updatedTiers.length > 0) setPlans(updatedTiers);
         }
       } catch (error) {
         console.error('Erro ao buscar preços da Stripe:', error);
-        // Keep default config prices on error
+        // Mantém os preços padrão da configuração
       } finally {
         setLoading(false);
       }
@@ -59,72 +71,39 @@ export function TiersSection() {
     fetchStripePrices();
   }, []);
 
-  function getDescription(maxApartments: number): string {
-    if (maxApartments <= 50) return 'Para experimentar o sistema sem compromisso';
-    if (maxApartments <= 200) return 'Para condomínios de pequeno e médio porte';
-    return 'Para grandes condomínios e redes';
-  }
-
-  if (loading) {
-    return (
-      <section id="tiers" className="py-16 md:py-24 bg-slate-50">
-        <div className="container mx-auto px-4">
-          <div className="text-center">
-            <div className="animate-pulse">
-              <div className="h-10 bg-slate-200 rounded w-2/3 mx-auto mb-4"></div>
-              <div className="h-6 bg-slate-200 rounded w-1/2 mx-auto mb-12"></div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="animate-pulse">
-                  <div className="h-96 bg-slate-200 rounded-3xl"></div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   return (
-    <section id="tiers" className="py-16 md:py-24 bg-slate-50">
-      <div className="container mx-auto px-4">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-12 md:mb-16"
-        >
-          <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-4">
-            Escolha o plano ideal para seu condomínio
+    <section id="precos" className="scroll-mt-16 border-t border-line bg-paper py-24 sm:py-32">
+      <div className="mx-auto w-full max-w-6xl px-6">
+        <Reveal className="max-w-2xl">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-slate-500">Planos</p>
+          <h2 className="mt-5 font-display text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink text-balance">
+            Preço que cabe na taxa do condomínio.
           </h2>
-          <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-            Todos os planos incluem suporte e atualizações. Comece com teste grátis de 7 dias.
+          <p className="mt-6 text-lg leading-relaxed text-slate-600">
+            Todos os planos incluem suporte e atualizações. Teste por 7 dias, sem cartão de crédito.
           </p>
-        </motion.div>
+        </Reveal>
 
-        {/* Tiers Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto items-start">
-          {plans.map((tier, index) => (
-            <TierCard key={tier.id} tier={tier} index={index} />
-          ))}
-        </div>
+        {loading ? (
+          // Mesma grade e mesma altura dos cartões: quando os preços chegam, nada pula.
+          <div aria-hidden className="mt-16 grid gap-4 md:grid-cols-3">
+            {[0, 1, 2].map((index) => (
+              <div key={index} className="h-[34rem] animate-pulse rounded-2xl border border-line bg-paper-raised" />
+            ))}
+          </div>
+        ) : (
+          <div className={cn('mt-16 grid gap-4', plans.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
+            {plans.map((tier, index) => (
+              <Reveal key={tier.id} delay={delays[Math.min(index, delays.length - 1)]} rise={10}>
+                <TierCard tier={tier} />
+              </Reveal>
+            ))}
+          </div>
+        )}
 
-        {/* Trust Indicators */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-          className="mt-12 text-center"
-        >
-          <p className="text-sm text-slate-500">
-            Sem cartão de crédito para testar • Cancele quando quiser • Sem taxa de cancelamento
-          </p>
-        </motion.div>
+        <p className="mt-10 text-sm text-slate-500">
+          Cancele quando quiser · Sem taxa de cancelamento
+        </p>
       </div>
     </section>
   );
