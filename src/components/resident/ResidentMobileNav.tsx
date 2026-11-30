@@ -98,7 +98,7 @@ export const ResidentMobileNav = memo(function ResidentMobileNav({
                   <div key={item.id} className="relative -mt-8">
                     <motion.button
                       onClick={() => handleNavClick(item.href, true)}
-                      className="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-4 rounded-[1.75rem] shadow-xl shadow-blue-500/30 active:scale-90 transition-all"
+                      className="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-4 rounded-[1.75rem] shadow-xl shadow-blue-500/30"
                       whileTap={{ scale: 0.9 }}
                     >
                       <Icon className="h-7 w-7" />

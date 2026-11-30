@@ -73,7 +73,7 @@ export default function OnboardingPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      <div className="min-h-screen flex items-center justify-center bg-paper ce-ruled">
         <div className="text-center space-y-4">
           <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
           <p className="text-muted-foreground">Carregando...</p>
@@ -84,7 +84,7 @@ export default function OnboardingPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-paper ce-ruled p-4">
         <Card className="max-w-md">
           <CardContent className="pt-6 text-center space-y-4">
             <p className="text-red-600">{error}</p>
@@ -101,7 +101,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 md:p-8">
+    <div className="min-h-screen bg-paper ce-ruled p-4 md:p-8">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Header */}
         <div className="text-center space-y-4 animate-slide-down">
@@ -111,7 +111,7 @@ export default function OnboardingPage() {
             </div>
           </div>
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+            <h1 className="text-4xl font-semibold text-ink mb-2">
               Bem-vindo ao CondomTrack!
             </h1>
             <p className="text-lg text-muted-foreground">

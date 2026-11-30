@@ -134,7 +134,7 @@ export default async function PricingPage() {
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
               Planos para Todo
-              <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              <span className="text-primary">
                 {' '}Tamanho de Condomínio
               </span>
             </h1>

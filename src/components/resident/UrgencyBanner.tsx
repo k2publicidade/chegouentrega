@@ -38,13 +38,12 @@ export function UrgencyBanner({ deliveries, onScanClick }: UrgencyBannerProps) {
   if (daysWaiting < 3) return null;
 
   const isUrgent = daysWaiting >= 7;
-  const urgencyColor = isUrgent ? 'red' : 'orange';
 
   return (
-    <Card className={`border-2 border-${urgencyColor}-400 bg-${urgencyColor}-50 ${isUrgent ? 'animate-pulse' : ''}`}>
+    <Card className={isUrgent ? 'border-2 border-red-400 bg-red-50' : 'border-2 border-orange-400 bg-orange-50'}>
       <CardContent className="p-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className={`text-3xl ${isUrgent ? 'animate-bounce' : ''}`}>
+          <div className="text-3xl">
             {isUrgent ? <AlertTriangle className="h-8 w-8 text-red-600" /> : <Clock className="h-8 w-8 text-orange-600" />}
           </div>
           <div className="flex-1">

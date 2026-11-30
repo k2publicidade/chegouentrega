@@ -41,7 +41,6 @@ export function PremiumAnimatedLogo({
     };
 
     const currentSize = sizeClasses[size || 'md'];
-    const totalDuration = 15;
 
     const alignClasses = {
         left: 'justify-start',
@@ -94,31 +93,17 @@ export function PremiumAnimatedLogo({
                     strokeLinejoin="round"
                     style={{ filter: `url(#${glowId})` }}
                     initial={{ pathLength: 0, opacity: 0 }}
-                    animate={{
-                        pathLength: [0, 1, 1, 1, 0],
-                        opacity: [0, 1, 1, 0, 0]
-                    }}
-                    transition={{
-                        duration: totalDuration,
-                        times: [0, 0.23, 0.91, 0.98, 1],
-                        ease: "easeInOut",
-                        repeat: Infinity,
-                    }}
+                    // Desenha uma vez e fica: o logo mora na navegação, vista o dia todo — nada de loop.
+                    animate={{ pathLength: 1, opacity: 1 }}
+                    transition={{ duration: 1.2, ease: [0.77, 0, 0.175, 1] }}
                 />
 
                 <motion.path
                     d={textPath}
                     fill={fillColor}
                     initial={{ opacity: 0 }}
-                    animate={{
-                        opacity: [0, 0, 1, 1, 0, 0]
-                    }}
-                    transition={{
-                        duration: totalDuration,
-                        times: [0, 0.21, 0.25, 0.91, 0.98, 1],
-                        ease: "easeOut",
-                        repeat: Infinity,
-                    }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.4, delay: 0.9, ease: [0.23, 1, 0.32, 1] }}
                 />
             </motion.svg>
         </div>

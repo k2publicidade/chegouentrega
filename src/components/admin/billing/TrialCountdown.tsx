@@ -78,7 +78,7 @@ export function TrialCountdown({ trialEndDate, planName, onUpgrade }: TrialCount
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
                 <h3 className="font-bold text-red-900 text-lg">Trial Expirado</h3>
-                <Badge variant="destructive" className="animate-pulse">EXPIRADO</Badge>
+                <Badge variant="destructive">EXPIRADO</Badge>
               </div>
               <p className="text-sm text-red-700 mb-4">
                 Seu período de teste gratuito terminou. Assine agora para continuar usando todos os recursos do plano {planName}.
@@ -100,7 +100,7 @@ export function TrialCountdown({ trialEndDate, planName, onUpgrade }: TrialCount
   return (
     <Card className={`border-2 transition-all ${
       isCritical
-        ? 'border-red-300 bg-red-50/50 animate-pulse'
+        ? 'border-red-300 bg-red-50/50'
         : isUrgent
         ? 'border-amber-300 bg-amber-50/50'
         : 'border-blue-300 bg-blue-50/50'
@@ -139,7 +139,7 @@ export function TrialCountdown({ trialEndDate, planName, onUpgrade }: TrialCount
           </div>
           <Badge
             variant={isCritical ? 'destructive' : isUrgent ? 'default' : 'secondary'}
-            className={isCritical ? 'animate-bounce' : ''}
+            className={isCritical ? '' : ''}
           >
             {isCritical ? 'CRÍTICO' : isUrgent ? 'URGENTE' : 'ATIVO'}
           </Badge>
@@ -212,7 +212,7 @@ export function TrialCountdown({ trialEndDate, planName, onUpgrade }: TrialCount
 
           <div className={`text-center p-3 rounded-xl ${
             isCritical
-              ? 'bg-red-100 border-2 border-red-300 animate-pulse'
+              ? 'bg-red-100 border-2 border-red-300'
               : isUrgent
               ? 'bg-amber-100 border-2 border-amber-300'
               : 'bg-blue-100 border-2 border-blue-300'
@@ -285,7 +285,7 @@ export function TrialCountdown({ trialEndDate, planName, onUpgrade }: TrialCount
               size="lg"
               className={`whitespace-nowrap ${
                 isCritical
-                  ? 'bg-red-600 hover:bg-red-700 animate-pulse'
+                  ? 'bg-red-600 hover:bg-red-700'
                   : isUrgent
                   ? 'bg-amber-600 hover:bg-amber-700'
                   : 'bg-blue-600 hover:bg-blue-700'

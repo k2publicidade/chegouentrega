@@ -60,7 +60,7 @@ export default function ForgotPasswordPage() {
 
     if (success) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4">
+            <div className="min-h-screen flex items-center justify-center bg-paper ce-ruled p-4">
                 <Card className="w-full max-w-md">
                     <CardContent className="pt-6">
                         <div className="text-center space-y-4">
@@ -93,7 +93,7 @@ export default function ForgotPasswordPage() {
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 animate-fade-in">
+        <div className="min-h-screen flex items-center justify-center bg-paper ce-ruled p-4 animate-fade-in">
             <div className="w-full max-w-md space-y-6">
                 {/* Logo Header */}
                 <div className="text-center space-y-2 animate-slide-down">

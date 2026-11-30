@@ -120,7 +120,7 @@ export default function CompleteRegistrationPage() {
 
     if (checkingAuth) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+            <div className="min-h-screen flex items-center justify-center bg-paper ce-ruled">
                 <div className="flex flex-col items-center gap-4">
                     <div className="h-8 w-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
                     <p className="text-muted-foreground">Verificando cadastro...</p>
@@ -131,7 +131,7 @@ export default function CompleteRegistrationPage() {
 
     if (success) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4">
+            <div className="min-h-screen flex items-center justify-center bg-paper ce-ruled p-4">
                 <Card className="w-full max-w-md">
                     <CardContent className="pt-6">
                         <div className="text-center space-y-4">
@@ -152,7 +152,7 @@ export default function CompleteRegistrationPage() {
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 animate-fade-in">
+        <div className="min-h-screen flex items-center justify-center bg-paper ce-ruled p-4 animate-fade-in">
             <div className="w-full max-w-md space-y-6">
                 {/* Logo Header */}
                 <div className="text-center space-y-2 animate-slide-down">
