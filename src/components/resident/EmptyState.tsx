@@ -15,8 +15,8 @@ export function EmptyState({ hasHistory = false, onViewHistory }: EmptyStateProp
       <CardContent className="p-8 sm:p-12 text-center">
         {/* Animação do ícone */}
         <div className="relative inline-block mb-6">
-          <div className="text-6xl animate-bounce">📪</div>
-          <div className="absolute -top-2 -right-2 text-2xl animate-pulse">
+          <div className="text-6xl">📪</div>
+          <div className="absolute -top-2 -right-2 text-2xl">
             <PartyPopper className="h-6 w-6 text-yellow-500" />
           </div>
         </div>

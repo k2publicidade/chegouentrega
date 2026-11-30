@@ -1,8 +1,25 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
+import { MotionProvider } from "@/components/shared/MotionProvider";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+// Corpo e interface
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+
+// Títulos (h1/h2) — a voz da marca
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+// Dados: códigos, horários, status
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+  weight: ["400", "500"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://chegou-entrega.com"),
@@ -85,19 +102,26 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={`${inter.variable} ${display.variable} ${mono.variable}`}>
       <body className={inter.className}>
+        {/* Sem JavaScript o conteúdo revelado ao rolar precisa aparecer mesmo assim */}
+        <noscript>
+          <style>{`.ce-reveal{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+
         {/* Skip to main content link for accessibility */}
         <a
           href="#main-content"
-          className="absolute -top-full left-0 z-50 bg-blue-600 text-white px-4 py-2 text-sm font-bold focus:top-0 transition-all"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
         >
           Pular para o conteúdo principal
         </a>
 
-        <main id="main-content" role="main">
-          {children}
-        </main>
+        <MotionProvider>
+          <main id="main-content" role="main">
+            {children}
+          </main>
+        </MotionProvider>
       </body>
     </html>
   );

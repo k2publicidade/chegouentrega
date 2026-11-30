@@ -167,7 +167,7 @@ export const AdminMobileNav = memo(function AdminMobileNav({ user }: AdminMobile
             {/* Drawer Header */}
             <div className="flex items-center justify-between p-5 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <AnimatedLogo size="sm" />
+                <AnimatedLogo size="sm" animated={false} />
                 <div>
                   <h2 className="text-sm font-bold text-slate-900 leading-none">
                     ChegouEntrega

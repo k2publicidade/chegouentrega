@@ -21,7 +21,7 @@ function SubmitButton() {
   return (
     <Button
       type="submit"
-      className="w-full gap-2 transition-smooth hover:gap-3"
+      className="w-full gap-2"
       disabled={pending}
     >
       {pending ? (
@@ -55,7 +55,7 @@ function AdminLoginContent() {
   });
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-6 animate-fade-in">
+    <div className="min-h-screen flex items-center justify-center bg-paper ce-ruled p-6 animate-fade-in">
       <div className="w-full max-w-md space-y-6">
         {/* Logo Header */}
         <div className="text-center space-y-2 animate-slide-down">
@@ -124,7 +124,7 @@ function AdminLoginContent() {
                   placeholder="admin@condominio.com"
                   {...register('email')}
                   error={!!errors.email}
-                  className="transition-smooth"
+                 
                 />
               </FormField>
 
@@ -140,7 +140,7 @@ function AdminLoginContent() {
                   placeholder="••••••••"
                   {...register('password')}
                   error={!!errors.password}
-                  className="transition-smooth"
+                 
                 />
               </FormField>
 
@@ -195,7 +195,7 @@ function AdminLoginContent() {
 export default function AdminLoginPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      <div className="min-h-screen flex items-center justify-center bg-paper ce-ruled">
         <div className="flex flex-col items-center gap-4">
           <div className="h-8 w-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
           <p className="text-muted-foreground">Carregando...</p>

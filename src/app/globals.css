@@ -4,7 +4,6 @@
 
 @layer base {
   :root {
-    /* Light Mode - Premium Corporate */
     --background: 210 40% 98%;
     --foreground: 222 47% 11%;
 
@@ -14,42 +13,53 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
 
-    /* Primary Blue - New Brand (#037fd2) */
+    /* Azul da marca (#037fd2) */
     --primary: 204 97% 42%;
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary - Light (Keep for UI balance) */
     --secondary: 214 32% 91%;
     --secondary-foreground: 222 47% 11%;
 
-    /* Custom Brand Colors for Gradients */
+    /* Extremos do degradê do logotipo: #037fd2 → #0204bf */
     --brand-light: 204 97% 42%;
-    /* #037fd2 */
     --brand-dark: 239 98% 38%;
-    /* #0204bf */
 
-    /* Muted */
     --muted: 214 32% 91%;
     --muted-foreground: 215 16% 47%;
 
-    /* Accent */
     --accent: 214 32% 91%;
     --accent-foreground: 222 47% 11%;
 
-    /* Destructive */
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
 
-    /* Borders */
     --border: 214 32% 91%;
     --input: 214 32% 91%;
     --ring: 204 97% 42%;
 
     --radius: 0.75rem;
+
+    /* Superfícies de marca: tinta, papel e a linha fina entre eles */
+    --ink: 226 57% 9%;
+    --ink-soft: 225 40% 14%;
+    --ink-muted: 220 20% 68%;
+    --paper: 210 40% 98%;
+    --paper-raised: 0 0% 100%;
+    --line: 214 32% 91%;
+
+    /*
+     * Curvas de movimento. As nativas do CSS são fracas demais para movimento
+     * deliberado; estas são a fonte única usada por CSS, Tailwind e animações.
+     *   --ease-out     entrar/sair e padrão de UI
+     *   --ease-in-out  algo que se move/transforma já na tela
+     *   --ease-drawer  gavetas e sheets (curva estilo iOS)
+     */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   .dark {
-    /* Dark Mode - Tech & Sleek */
     --background: 222 47% 11%;
     --foreground: 210 40% 98%;
 
@@ -93,8 +103,15 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
-  html {
-    scroll-behavior: smooth;
+  /* Títulos de página usam a display; o restante da interface segue em Inter */
+  h1,
+  h2 {
+    font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary) / 0.18);
   }
 }
 
@@ -103,175 +120,58 @@
     text-wrap: balance;
   }
 
-  .glass {
-    @apply bg-white/70 backdrop-blur-xl border border-white/40 shadow-xl;
+  .text-pretty {
+    text-wrap: pretty;
   }
 
-  .glass-dark {
-    @apply bg-slate-900/70 backdrop-blur-xl border border-white/10 shadow-xl;
+  /* Números que não "dançam" ao mudar (preços, contadores, horários) */
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 
-  .glass-premium {
-    background-color: rgba(255, 255, 255, 0.4);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  /* Sombras em duas camadas: contato nítido + ambiente difusa */
+  .shadow-soft {
+    box-shadow:
+      0 1px 2px hsl(var(--ink) / 0.04),
+      0 2px 8px hsl(var(--ink) / 0.03);
   }
 
-  /* Premium Shadows */
   .shadow-premium {
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+    box-shadow:
+      0 1px 2px hsl(var(--ink) / 0.04),
+      0 10px 28px -12px hsl(var(--ink) / 0.12);
   }
 
   .shadow-uplift {
-    box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.1);
+    box-shadow:
+      0 1px 2px hsl(var(--ink) / 0.05),
+      0 20px 40px -16px hsl(var(--ink) / 0.16);
   }
 
-  .shadow-soft {
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-  }
-
-  /* Animations */
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-
-  .animate-fade-in-up {
-    animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    opacity: 0;
-  }
-
-  .animate-scale-in {
-    animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  .animate-slide-down {
-    animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  .animate-slide-up {
-    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  .hover-lift {
-    @apply transition-transform duration-300 hover:-translate-y-1;
-  }
-
+  /*
+   * Feedback de toque: pressionar responde rápido (100ms), soltar volta um
+   * pouco mais devagar — a fase deliberada é a do usuário, a resposta é seca.
+   */
   .tap-feedback {
-    @apply active:scale-[0.97] transition-transform duration-100;
+    transition: transform 160ms var(--ease-out);
   }
 
-  .delay-100 {
-    animation-delay: 100ms;
+  .tap-feedback:active {
+    transform: scale(0.97);
+    transition-duration: 100ms;
   }
 
-  .delay-200 {
-    animation-delay: 200ms;
-  }
-
-  .delay-300 {
-    animation-delay: 300ms;
-  }
-
-  .delay-500 {
-    animation-delay: 500ms;
-  }
-
-  @keyframes float {
-
-    0%,
-    100% {
-      transform: translateY(0px);
-    }
-
-    50% {
-      transform: translateY(-20px);
-    }
-  }
-
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes scaleIn {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  @keyframes slideDown {
-    from {
-      opacity: 0;
-      transform: translateY(-10px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes slideUp {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
+  /* Degradê da marca aplicado ao texto — estático (sem loop infinito) */
   .text-gradient {
-    /* Update to new brand colors: #037fd2 -> #0204bf */
-    background-image: linear-gradient(to right, #037fd2, #0204bf, #037fd2);
-    background-size: 200% auto;
+    background-image: linear-gradient(to right, #037fd2, #0204bf);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: gradient 5s linear infinite;
-    /* Slower animation for elegance */
   }
 
-  .bg-premium-gradient {
-    background: radial-gradient(circle at top right, var(--tw-gradient-stops));
-    --tw-gradient-from: #eff6ff;
-    --tw-gradient-to: rgba(238, 242, 255, 0.3);
-    --tw-gradient-stops: var(--tw-gradient-from), #ffffff, var(--tw-gradient-to);
-  }
-
-  @keyframes gradient {
-    0% {
-      background-position: 0% 50%;
-    }
-
-    50% {
-      background-position: 100% 50%;
-    }
-
-    100% {
-      background-position: 0% 50%;
-    }
-  }
-
-  /* Mobile Optimization Utilities */
-  .safe-bottom {
+  /* Áreas seguras (notch / barra de gestos) */
+  .safe-bottom,
+  .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
   }
 
@@ -279,13 +179,8 @@
     height: calc(4.5rem + env(safe-area-inset-bottom));
   }
 
-  /* Safe Area Insets */
   .pt-safe {
     padding-top: env(safe-area-inset-top);
-  }
-
-  .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom);
   }
 
   .pl-safe {
@@ -296,79 +191,205 @@
     padding-right: env(safe-area-inset-right);
   }
 
-  /* Premium Mobile Card */
-  .mobile-card {
-    @apply bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl;
-  }
-
-  .mobile-card-hover {
-    @apply mobile-card transition-all duration-200 active:scale-[0.98] active:bg-white/10;
-  }
-
-  /* iOS-style haptic feedback visual */
-  .tap-highlight {
-    -webkit-tap-highlight-color: rgba(255, 255, 255, 0.1);
-  }
-
-  /* Smooth scrolling container */
-  .scroll-smooth-touch {
-    -webkit-overflow-scrolling: touch;
-    scroll-behavior: smooth;
-  }
-
-  /* Hide scrollbar but allow scrolling */
-  .scrollbar-hide {
+  .scrollbar-hide,
+  .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
 
-  .scrollbar-hide::-webkit-scrollbar {
+  .scrollbar-hide::-webkit-scrollbar,
+  .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+}
 
-  /* Mobile-optimized animations */
-  @media (prefers-reduced-motion: no-preference) {
-    .animate-slide-up {
-      animation: slideUp 0.3s ease-out forwards;
-    }
+/* ------------------------------------------------------------------ */
+/* Motion das páginas de marketing                                     */
+/* ------------------------------------------------------------------ */
 
-    .animate-slide-down {
-      animation: slideDown 0.3s ease-out forwards;
-    }
+/*
+ * Entrada em grupo (hero). Cada elemento carrega o próprio atraso em --d e a
+ * própria distância em --rise: o título viaja mais, o apoio menos, o enfeite
+ * só aparece. CSS puro porque roda no compositor enquanto a página carrega.
+ */
+.ce-enter {
+  animation: ce-rise 600ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
 
-    .animate-fade-in {
-      animation: fadeIn 0.2s ease-out forwards;
-    }
+.ce-enter-fade {
+  animation: ce-fade 500ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes ce-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 12px));
+  }
+}
+
+@keyframes ce-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Revelação ao rolar (uma única vez). É transição, não keyframe: o
+ * IntersectionObserver só troca data-visible.
+ */
+.ce-reveal {
+  opacity: 0;
+  transform: translateY(var(--rise, 12px));
+  transition:
+    opacity 600ms var(--ease-out),
+    transform 600ms var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+.ce-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/*
+ * Comprovante do hero: as etapas "acendem" em sequência e o carimbo assenta
+ * por último. Uma vez por visita — é a explicação do produto, não enfeite.
+ */
+.ce-step {
+  animation: ce-step 400ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.ce-step-mark {
+  animation: ce-mark 300ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.ce-stamp {
+  animation: ce-stamp 360ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes ce-step {
+  from {
+    opacity: 0.32;
+  }
+}
+
+@keyframes ce-mark {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes ce-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.35);
+  }
+}
+
+/* Sublinhado dos links: cresce por transform (não por width) */
+.ce-link {
+  position: relative;
+}
+
+.ce-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 250ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ce-link:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.ce-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Papel pautado: o caderno da portaria, ao fundo do hero */
+.ce-ruled {
+  background-image: linear-gradient(to bottom, transparent calc(100% - 1px), hsl(var(--line) / 0.7) 100%);
+  background-size: 100% 2.5rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Movimento reduzido: menos e mais suave — não zero.                   */
+/* Mantém opacidade e cor; remove deslocamento, escala e atrasos.       */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 
-  @keyframes slideUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .animate-slide-up,
+  .animate-slide-down,
+  .animate-slide-left,
+  .animate-slide-right,
+  .animate-scale-in,
+  .ce-enter,
+  .ce-step-mark,
+  .ce-stamp {
+    animation-name: ce-fade;
   }
 
-  @keyframes slideDown {
-    from {
-      opacity: 0;
-      transform: translateY(-20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .ce-enter,
+  .ce-enter-fade,
+  .ce-step,
+  .ce-step-mark,
+  .ce-stamp {
+    animation-delay: 0ms;
   }
 
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+  .ce-reveal {
+    transform: none;
+    transition-delay: 0ms;
+  }
+
+  .ce-link::after {
+    transition: none;
+  }
+
+  .tap-feedback:active {
+    transform: none;
+  }
+
+  /* tailwindcss-animate (diálogos, menus, selects): só o fade permanece */
+  *,
+  ::before,
+  ::after {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-enter-rotate: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-exit-rotate: 0 !important;
+  }
+
+  /* Loops de atenção param; spinners e o pulso de skeleton (só opacidade) ficam */
+  .animate-bounce,
+  .animate-ping {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }

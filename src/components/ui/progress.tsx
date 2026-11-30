@@ -25,10 +25,11 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
       >
         <div
           className={cn(
-            "h-full w-full flex-1 bg-slate-900 transition-all duration-300 ease-in-out",
+            // Avança por transform (compositor), não por width (layout a cada quadro).
+            "h-full w-full flex-1 rounded-full bg-slate-900 transition-transform duration-300 ease-out",
             indicatorClassName
           )}
-          style={{ width: `${Math.min(Math.max(value, 0), 100)}%` }}
+          style={{ transform: `translateX(-${100 - Math.min(Math.max(value, 0), 100)}%)` }}
         />
       </div>
     )

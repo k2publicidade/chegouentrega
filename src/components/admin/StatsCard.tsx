@@ -74,22 +74,20 @@ export function StatsCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 8 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
       className={cn(
-        "group p-6 md:p-8 rounded-[2.5rem] border shadow-soft hover:shadow-premium transition-all duration-500",
+        "group p-6 md:p-8 rounded-[2.5rem] border shadow-soft",
         variants[variant],
         className
       )}
     >
       <div className="flex items-start justify-between mb-6">
         <motion.div
-          whileHover={{ scale: 1.1, rotate: 5 }}
           className={cn(
-            "h-14 w-14 rounded-2xl flex items-center justify-center transition-all duration-500 shadow-sm",
+            "h-14 w-14 rounded-2xl flex items-center justify-center shadow-sm",
             iconColors[variant]
           )}
         >

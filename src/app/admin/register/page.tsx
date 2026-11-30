@@ -144,7 +144,7 @@ export default function RegisterPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4 animate-fade-in">
+        <div className="min-h-screen flex items-center justify-center bg-paper ce-ruled p-4 animate-fade-in">
             <div className="w-full max-w-4xl space-y-6">
                 {/* Logo Header */}
                 <div className="text-center space-y-2 animate-slide-down">
@@ -153,7 +153,7 @@ export default function RegisterPage() {
                             <Building2 className="h-9 w-9 text-primary-foreground" />
                         </div>
                     </div>
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+                    <h1 className="text-3xl font-semibold text-ink">
                         CondomTrack
                     </h1>
                     <p className="text-sm text-muted-foreground">

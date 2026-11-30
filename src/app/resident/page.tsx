@@ -751,11 +751,14 @@ export default function ResidentDashboardPage() {
                                         <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-primary -mb-1 -mr-1" />
 
                                         {/* Scan laser animation */}
+                                        {/* O laser desliza por transform (compositor), não por top (layout a cada quadro) */}
                                         <motion.div
-                                            animate={{ top: ['0%', '100%', '0%'] }}
+                                            animate={{ y: ['0%', '100%', '0%'] }}
                                             transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
-                                            className="absolute left-0 right-0 h-0.5 bg-primary/50 shadow-[0_0_15px_rgba(59,130,246,0.5)] z-20"
-                                        />
+                                            className="pointer-events-none absolute inset-0 z-20"
+                                        >
+                                            <div className="h-0.5 bg-primary/50 shadow-[0_0_15px_rgba(59,130,246,0.5)]" />
+                                        </motion.div>
                                     </motion.div>
                                 </div>
                             </div>
