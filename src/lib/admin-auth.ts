@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/lib/supabase/server';
-import { redirect } from 'next/navigation';
+import { adminLogin } from './admin-login';
 
 export const getAdminProfile = cache(async () => {
     const supabase = createClient();
@@ -23,5 +23,5 @@ export const getAdminProfile = cache(async () => {
         },
     });
 
-    return administrator;
+    return administrator ? { ...administrator, email: adminLogin(administrator) } : null;
 });

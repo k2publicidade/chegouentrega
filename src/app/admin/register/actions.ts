@@ -24,6 +24,9 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
     const password = formData.get('password') as string;
 
 
+    if (email.endsWith('@chegouentrega.com.br')) {
+        return { error: 'Este domínio é reservado para acessos emitidos pela equipe.', errorType: 'VALIDATION' };
+    }
     if (!condominiumName || !adminName || !email || !password) {
         return { error: 'Todos os campos sao obrigatorios', errorType: 'VALIDATION' };
     }
@@ -220,6 +223,9 @@ export async function completeIncompleteRegistration(formData: FormData): Promis
     const authUserId = user.id;
     const email = String(formData.get('email') || '').trim().toLowerCase();
 
+    if (email.endsWith('@chegouentrega.com.br')) {
+        return { error: 'Este domínio é reservado para acessos emitidos pela equipe.', errorType: 'VALIDATION' };
+    }
     if (!condominiumName || !adminName || !authUserId || !email) {
         return { error: 'Dados incompletos', errorType: 'VALIDATION' };
     }

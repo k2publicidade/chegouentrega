@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { forgotPasswordSchema, type ForgotPasswordInput } from '@/lib/validators';
-import { createClient } from '@/lib/supabase/client';
+import { requestReset } from './actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/shared/FormField';
@@ -32,21 +32,12 @@ export default function ForgotPasswordPage() {
         setError(null);
 
         try {
-            const supabase = createClient();
-
-            const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-                data.email,
-                {
-                    redirectTo: `${window.location.origin}/admin/reset-password`,
-                }
-            );
-
-            if (resetError) {
-                // Por seguranca, nao revelamos se email existe ou nao
-                console.error('Reset password error:', resetError);
+            const ok = await requestReset(data.email);
+            if (!ok) {
+                setError('Não foi possível solicitar a recuperação. Aguarde um momento e tente novamente.');
+                return;
             }
 
-            // Sempre mostrar sucesso para nao revelar se email existe
             setSuccess(true);
             setEmailSent(data.email);
 
@@ -69,19 +60,18 @@ export default function ForgotPasswordPage() {
                                     <CheckCircle className="h-8 w-8 text-green-600" />
                                 </div>
                             </div>
-                            <h2 className="text-xl font-bold">Email Enviado!</h2>
+                            <h2 className="text-xl font-bold">Solicitação recebida</h2>
                             <p className="text-muted-foreground">
-                                Se o email <strong>{emailSent}</strong> estiver cadastrado,
-                                voce recebera um link para redefinir sua senha.
+                                Se o login <strong>{emailSent}</strong> estiver cadastrado, o link será enviado ao e-mail de recuperação da conta.
                             </p>
                             <p className="text-sm text-muted-foreground">
-                                Verifique tambem sua caixa de spam.
+                                Verifique também sua caixa de spam.
                             </p>
                             <div className="pt-4">
                                 <Link href="/admin/login">
                                     <Button variant="outline" className="w-full">
                                         <ArrowLeft className="h-4 w-4 mr-2" />
-                                        Voltar para Login
+                                        Voltar ao login
                                     </Button>
                                 </Link>
                             </div>
@@ -123,7 +113,7 @@ export default function ForgotPasswordPage() {
                             </CardTitle>
                         </div>
                         <CardDescription>
-                            Digite seu email para receber um link de recuperacao
+                            Digite seu login para receber um link no e-mail de recuperação.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -172,7 +162,7 @@ export default function ForgotPasswordPage() {
                                 className="text-sm text-muted-foreground hover:text-primary flex items-center justify-center gap-1"
                             >
                                 <ArrowLeft className="h-4 w-4" />
-                                Voltar para Login
+                                Voltar ao login
                             </Link>
                         </div>
                     </CardContent>

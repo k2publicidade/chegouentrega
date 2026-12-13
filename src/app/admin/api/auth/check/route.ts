@@ -1,3 +1,5 @@
+import { adminLogin } from '@/lib/admin-login';
+export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { prisma } from '@/lib/prisma';
@@ -23,6 +25,7 @@ export async function GET(request: NextRequest) {
             select: {
                 id: true,
                 email: true,
+                authUserId: true,
                 condominiumId: true,
                 active: true,
                 name: true,
@@ -51,7 +54,7 @@ export async function GET(request: NextRequest) {
             adminId: admin.id,
             condominiumId: admin.condominiumId,
             adminName: admin.name,
-            adminEmail: admin.email
+            adminEmail: adminLogin(admin)
         });
 
     } catch (error) {

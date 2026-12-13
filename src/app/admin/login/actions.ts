@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { redirect } from 'next/navigation';
 import { loginSchema, type LoginInput } from '@/lib/validators';
-import { AuthError } from '@supabase/supabase-js';
+import { resolveAdminLogin } from '@/lib/admin-login';
 
 export type LoginState = {
     error?: string;
@@ -12,7 +12,7 @@ export type LoginState = {
 };
 
 export async function loginAction(prevState: LoginState, formData: FormData): Promise<LoginState> {
-    const email = formData.get('email') as string;
+    const email = String(formData.get('email') || '').trim().toLowerCase();
     const password = formData.get('password') as string;
 
     // Validate input
@@ -24,21 +24,18 @@ export async function loginAction(prevState: LoginState, formData: FormData): Pr
     const supabase = createClient();
 
     try {
-        // 1. Authenticate with Supabase
+        const identity = await resolveAdminLogin(email);
+        const denied = { error: 'E-mail ou senha incorretos.' };
+        if (!identity) return denied;
         const { data: { user }, error: signInError } = await supabase.auth.signInWithPassword({
-            email,
+            email: identity.email,
             password,
         });
 
-        if (signInError) {
-            if (signInError instanceof AuthError && signInError.message.includes('Invalid login credentials')) {
-                return { error: 'Email ou senha incorretos.' };
-            }
-            return { error: signInError.message };
-        }
-
-        if (!user) {
-            return { error: 'Erro ao autenticar.' };
+        if (signInError || !user) return denied;
+        if (user.id !== identity.authUserId) {
+            await supabase.auth.signOut();
+            return denied;
         }
 
         // 2. Check Admin Profile in Database
