@@ -31,12 +31,12 @@ function ScanVisual() {
 function NoticeVisual() {
   return (
     <div className="flex h-full items-center justify-center">
-      <div className="flex w-60 items-start gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-4">
+      <div className="flex w-full max-w-60 items-start gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-4">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-white">
           <Mail className="h-4 w-4" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-white">Sua encomenda chegou</p>
+          <p className="text-sm font-medium text-white">Sua encomenda chegou</p>
           <p className="mt-0.5 text-xs text-ink-muted">Retire na portaria com seu QR Code.</p>
           <p className="tabular mt-2 font-mono text-[11px] text-ink-muted">agora · 14:02</p>
         </div>
@@ -101,10 +101,10 @@ export function Flow() {
           </p>
         </Reveal>
 
-        <ol className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-3">
+        <ol className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-3">
           {steps.map((step, index) => (
             <li key={step.number} className="bg-ink">
-              <Reveal delay={delays[index]} rise={10} className="flex h-full flex-col p-8">
+              <Reveal delay={delays[index]} rise={10} className="flex h-full flex-col p-5 lg:p-8">
                 <div aria-hidden className="h-40">
                   {step.visual}
                 </div>

@@ -3,7 +3,7 @@ import { Settings as SettingsIcon } from 'lucide-react';
 
 export default function SettingsPage() {
     return (
-        <div className="p-6 space-y-6 max-w-5xl mx-auto">
+        <div className="sm:p-6 space-y-6 max-w-5xl mx-auto">
             <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2 text-primary">
                     <SettingsIcon className="h-6 w-6" />

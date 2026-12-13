@@ -138,7 +138,7 @@ export function SettingsForm() {
                         </div>
                     </CardHeader>
                     <CardContent className="space-y-6">
-                        <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg border border-border/50 transition-all hover:bg-muted/50">
+                        <div className="flex items-center justify-between gap-3 p-3 sm:p-4 bg-muted/30 rounded-lg border border-border/50 transition-all hover:bg-muted/50">
                             <div className="space-y-0.5">
                                 <Label htmlFor="notifyArrival" className="text-base font-semibold cursor-pointer">Notificar na Chegada</Label>
                                 <p className="text-sm text-muted-foreground">Enviar e-mail automático quando uma encomenda for recebida.</p>
@@ -146,12 +146,12 @@ export function SettingsForm() {
                             <input
                                 id="notifyArrival"
                                 type="checkbox"
-                                className="h-5 w-5 rounded border-gray-300 text-primary focus:ring-primary transition-all cursor-pointer"
+                                className="h-5 w-5 shrink-0 rounded border-gray-300 text-primary focus:ring-primary transition-all cursor-pointer"
                                 {...register('notifyResidentOnArrival')}
                             />
                         </div>
 
-                        <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg border border-border/50 transition-all hover:bg-muted/50">
+                        <div className="flex items-center justify-between gap-3 p-3 sm:p-4 bg-muted/30 rounded-lg border border-border/50 transition-all hover:bg-muted/50">
                             <div className="space-y-0.5">
                                 <Label htmlFor="allowPickup" className="text-base font-semibold cursor-pointer">Retirada pelo Morador</Label>
                                 <p className="text-sm text-muted-foreground">Permitir que moradores usem o scanner para confirmar a retirada.</p>
@@ -159,7 +159,7 @@ export function SettingsForm() {
                             <input
                                 id="allowPickup"
                                 type="checkbox"
-                                className="h-5 w-5 rounded border-gray-300 text-primary focus:ring-primary transition-all cursor-pointer"
+                                className="h-5 w-5 shrink-0 rounded border-gray-300 text-primary focus:ring-primary transition-all cursor-pointer"
                                 {...register('allowResidentPickup')}
                             />
                         </div>
@@ -237,7 +237,7 @@ export function SettingsForm() {
             </Card>
 
             {/* Actions */}
-            <div className="flex items-center justify-between p-6 bg-primary/5 rounded-2xl border border-primary/10 border-dashed">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 sm:p-6 bg-primary/5 rounded-2xl border border-primary/10 border-dashed">
                 <div className="flex items-center gap-3 text-sm text-primary font-medium">
                     {isDirty ? (
                         <div className="flex items-center gap-1.5 text-amber-600 animate-pulse">
@@ -255,7 +255,7 @@ export function SettingsForm() {
                 <Button
                     type="submit"
                     disabled={isLoading || !isDirty}
-                    className="gap-2 shadow-lg shadow-primary/20 px-8 transition-all active:scale-95"
+                    className="w-full sm:w-auto whitespace-normal gap-2 shadow-lg shadow-primary/20 px-4 sm:px-8 transition-all active:scale-95"
                 >
                     {isLoading ? (
                         <>

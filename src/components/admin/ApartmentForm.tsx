@@ -362,7 +362,7 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
               </FormField>
             </div>
 
-            <div className="flex gap-4">
+            <div className="flex flex-col gap-3 sm:flex-row [&>button]:min-h-11">
               <Button type="submit" disabled={isLoading}>
                 {isLoading ? 'Salvando...' : apartmentId ? 'Atualizar' : 'Cadastrar'}
               </Button>
@@ -382,8 +382,8 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
       <Dialog open={showAccessCode} onOpenChange={(open) => {
         if (!open) finishSubmission();
       }}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
+        <DialogContent className="w-[calc(100%-1.5rem)] max-h-[90dvh] grid-cols-1 overflow-y-auto overscroll-contain rounded-xl p-4 sm:p-6 sm:max-w-lg">
+          <DialogHeader className="pr-8 text-left">
             <DialogTitle className="text-2xl">{apartmentId ? 'Acesso atualizado' : 'Apartamento cadastrado'}</DialogTitle>
             <DialogDescription className="text-base pt-2">
               Este código é pessoal. Compartilhe apenas com o morador responsável.
@@ -398,7 +398,7 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 via-indigo-500 to-blue-400" />
 
                 <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Código de Acesso</p>
-                <span className="text-4xl md:text-6xl font-black font-mono tracking-[0.2em] md:tracking-[0.3em] text-slate-900 leading-tight text-center w-full break-all">
+                <span className="text-3xl sm:text-4xl md:text-5xl font-black font-mono tracking-[0.2em] md:tracking-[0.3em] text-slate-900 leading-tight text-center w-full break-all">
                   {accessCode}
                 </span>
 
@@ -440,7 +440,7 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
             </div>
           </div>
 
-          <DialogFooter className="flex-col sm:flex-col gap-2">
+          <DialogFooter className="flex-col sm:flex-col sm:space-x-0 gap-2 [&>button]:h-auto [&>button]:min-h-11 [&>button]:whitespace-normal">
             <Button
               type="button"
               className="w-full"

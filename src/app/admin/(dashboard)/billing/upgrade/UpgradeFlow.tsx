@@ -126,7 +126,7 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
         </Button>
 
         {/* Billing Period Toggle - Redesigned with 3 options */}
-        <div className="bg-gradient-to-br from-blue-50 via-white to-indigo-50 rounded-3xl p-8 border border-blue-100 shadow-sm">
+        <div className="bg-gradient-to-br from-blue-50 via-white to-indigo-50 rounded-3xl p-4 sm:p-8 border border-blue-100 shadow-sm">
           <div className="max-w-3xl mx-auto">
             <h3 className="text-lg font-black text-slate-900 mb-2 text-center">
               Escolha o Período de Pagamento
@@ -134,10 +134,10 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
             <p className="text-sm text-slate-500 text-center mb-6">
               Economize até 25% com o plano anual
             </p>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
               <button
                 onClick={() => setSelectedBillingPeriod('monthly')}
-                className={`p-5 rounded-2xl border-2 transition-all duration-200 ${
+                className={`p-3 md:p-4 rounded-2xl border-2 transition-all duration-200 ${
                   selectedBillingPeriod === 'monthly'
                     ? 'border-blue-600 bg-blue-50 shadow-md'
                     : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm'
@@ -158,7 +158,7 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
               </button>
               <button
                 onClick={() => setSelectedBillingPeriod('semiannual')}
-                className={`p-5 rounded-2xl border-2 transition-all duration-200 relative ${
+                className={`p-3 md:p-4 rounded-2xl border-2 transition-all duration-200 relative ${
                   selectedBillingPeriod === 'semiannual'
                     ? 'border-purple-600 bg-purple-50 shadow-md'
                     : 'border-slate-200 bg-white hover:border-purple-300 hover:shadow-sm'
@@ -182,7 +182,7 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
               </button>
               <button
                 onClick={() => setSelectedBillingPeriod('annual')}
-                className={`p-5 rounded-2xl border-2 transition-all duration-200 relative ${
+                className={`p-3 md:p-4 rounded-2xl border-2 transition-all duration-200 relative ${
                   selectedBillingPeriod === 'annual'
                     ? 'border-green-600 bg-green-50 shadow-md'
                     : 'border-slate-200 bg-white hover:border-green-300 hover:shadow-sm'
@@ -209,7 +209,7 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
         </div>
 
         {/* Plans Grid - Redesigned */}
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {availablePlans.map((plan, index) => {
             // When no subscription, all plans are selectable
             const isCurrent = currentSubscription ? plan.id === currentSubscription.planId : false;
@@ -248,7 +248,7 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
                 )}
 
                 {/* Card Content */}
-                <div className="p-8 space-y-6">
+                <div className="p-4 sm:p-6 space-y-6">
                   {/* Badges */}
                   <div className="flex flex-wrap gap-2 min-h-[28px]">
                     {isCurrent && (
@@ -268,7 +268,7 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
                     <h3 className="text-2xl font-black text-slate-900 mb-2">
                       {plan.name}
                     </h3>
-                    <div className="flex items-baseline gap-2">
+                    <div className="flex flex-wrap items-baseline gap-2">
                       <span className="text-4xl font-black text-blue-600">
                         {new Intl.NumberFormat('pt-BR', {
                           style: 'currency',
@@ -337,14 +337,14 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
                     {isCurrent ? (
                       <Button
                         variant="outline"
-                        className="w-full h-12 font-bold border-2"
+                        className="w-full h-auto min-h-12 whitespace-normal font-bold border-2"
                         disabled
                       >
                         Plano Atual
                       </Button>
                     ) : canUpgrade ? (
                       <Button
-                        className={`w-full h-12 font-bold text-white shadow-lg transition-all duration-200 ${
+                        className={`w-full h-auto min-h-12 whitespace-normal font-bold text-white shadow-lg transition-all duration-200 ${
                           isRecommended
                             ? 'bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 shadow-orange-200'
                             : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-blue-200'
@@ -359,7 +359,7 @@ export function UpgradeFlow({ currentSubscription, availablePlans }: UpgradeFlow
                     ) : (
                       <Button
                         variant="outline"
-                        className="w-full h-12 font-bold"
+                        className="w-full h-auto min-h-12 whitespace-normal font-bold"
                         disabled
                       >
                         Downgrade não disponível

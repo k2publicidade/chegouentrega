@@ -194,13 +194,14 @@ export default function ResidentLoginPage() {
               })()}
 
               {/* Code Input Grid */}
-              <div className="flex justify-center gap-2" onPaste={handlePaste}>
+              <div className="mx-auto grid w-full max-w-[328px] grid-cols-6 gap-1.5 sm:gap-2" onPaste={handlePaste}>
                 {code.map((digit, index) => (
                   <input
                     key={index}
                     ref={(el) => { inputRefs.current[index] = el; }}
                     type="text"
                     inputMode="numeric"
+                    aria-label={`Dígito ${index + 1} do código`}
                     pattern="[0-9]*"
                     maxLength={1}
                     value={digit}
@@ -208,7 +209,7 @@ export default function ResidentLoginPage() {
                     onKeyDown={(e) => handleKeyDown(index, e)}
                     disabled={isLoading}
                     className={`
-                      w-12 h-14 text-center text-2xl font-bold rounded-lg border-2
+                      min-w-0 w-full h-14 text-center text-2xl font-bold rounded-lg border-2
                       transition-all duration-200
                       focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary
                       ${digit ? 'border-primary bg-primary/5' : 'border-gray-300 bg-white'}

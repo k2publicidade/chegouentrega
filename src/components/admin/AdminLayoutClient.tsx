@@ -29,7 +29,7 @@ export function AdminLayoutClient({ user, children }: AdminLayoutClientProps) {
       />
 
       {/* Main Content */}
-      <div className="pt-16 pb-20 lg:pt-0 lg:pb-0">
+      <div className="pt-[calc(4rem+env(safe-area-inset-top))] pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pt-0 lg:pb-0">
         {children}
       </div>
 

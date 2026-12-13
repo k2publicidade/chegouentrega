@@ -179,7 +179,7 @@ export function DeliveryList({ deliveries: initialDeliveries }: DeliveryListProp
       ) : (
         <>
           {/* Desktop Table View */}
-          <div className="hidden md:block rounded-[2rem] border border-slate-100 overflow-hidden">
+          <div className="hidden xl:block rounded-[2rem] border border-slate-100 overflow-hidden">
             <Table>
               <TableHeader className="bg-slate-50/50">
                 <TableRow className="hover:bg-transparent border-slate-100">
@@ -207,7 +207,7 @@ export function DeliveryList({ deliveries: initialDeliveries }: DeliveryListProp
           </div>
 
           {/* Mobile Card View */}
-          <div className="md:hidden space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:hidden">
             {filteredDeliveries.map((delivery) => (
               <DeliveryListItem
                 key={delivery.id}
@@ -223,12 +223,12 @@ export function DeliveryList({ deliveries: initialDeliveries }: DeliveryListProp
       )}
 
       {/* Summary Footer */}
-      <div className="flex items-center justify-between px-6 py-4 bg-slate-50/50 rounded-2xl">
+      <div className="flex flex-wrap gap-2 items-center justify-between px-4 py-4 bg-slate-50/50 rounded-2xl">
         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
           {filteredDeliveries.length} de {deliveries.length} Volumes
         </p>
         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest italic">
-          CondomTrack v2.0
+          Chegou Entrega
         </p>
       </div>
     </div>

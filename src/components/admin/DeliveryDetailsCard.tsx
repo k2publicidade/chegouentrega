@@ -143,10 +143,10 @@ export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetai
 
   return (
     <Card className={statusChanged ? 'ring-2 ring-green-500 ring-offset-2 transition-all' : 'transition-all'}>
-      <CardHeader>
-        <div className="flex items-start justify-between">
+      <CardHeader className="[overflow-wrap:anywhere]">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex flex-wrap items-center gap-2 text-xl sm:text-2xl">
               Detalhes da Entrega
               {statusChanged && (
                 <span className="inline-flex items-center gap-1 text-xs font-normal bg-green-100 text-green-800 px-2 py-1 rounded-full animate-pulse">
@@ -165,7 +165,7 @@ export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetai
         </div>
 
         {/* Real-time indicator */}
-        <div className="flex items-center justify-between mt-2 pt-2 border-t">
+        <div className="flex flex-wrap gap-2 items-center justify-between mt-2 pt-2 border-t">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <div className={`h-2 w-2 rounded-full ${isPolling ? 'bg-green-500 animate-pulse' : 'bg-gray-300'}`} />
             <span>
@@ -179,7 +179,7 @@ export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetai
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6"
+              aria-label="Atualizar entrega" className="h-10 w-10"
               onClick={handleManualRefresh}
               disabled={isUpdating}
             >
@@ -188,7 +188,7 @@ export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetai
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 text-xs"
+              className="h-10 text-xs"
               onClick={() => setIsPolling(!isPolling)}
             >
               {isPolling ? 'Pausar' : 'Retomar'}
@@ -196,7 +196,7 @@ export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetai
           </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 [overflow-wrap:anywhere]">
         {/* Delivery Information */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -263,7 +263,7 @@ export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetai
         {/* History Timeline */}
         {delivery.status !== 'PICKED_UP' && delivery.apartment.residentEmail && (
           <div className="space-y-2">
-            <Button type="button" variant="outline" disabled={sending} onClick={async () => {
+            <Button type="button" variant="outline" className="max-w-full h-auto min-h-11 whitespace-normal" disabled={sending} onClick={async () => {
               setSending(true);
               try {
                 const res = await fetch('/admin/api/deliveries/' + delivery.id + '/notify', { method: 'POST' });
@@ -308,7 +308,7 @@ export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetai
         )}
 
         {/* Actions */}
-        <div className="flex gap-2 pt-4 border-t border-border">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] [&>button]:h-auto [&>button]:min-h-11 [&>button]:whitespace-normal gap-2 pt-4 border-t border-border">
           {nextStatus && (
             <Button
               onClick={handleUpdateStatus}

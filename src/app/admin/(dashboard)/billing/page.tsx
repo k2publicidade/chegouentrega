@@ -88,9 +88,9 @@ export default async function BillingPage() {
 
   return (
     <BillingClientWrapper subscription={subscription}>
-      <DashboardEntrance className="space-y-8 md:space-y-10 pb-20 pt-16 lg:pt-0">
+      <DashboardEntrance className="space-y-8 md:space-y-10 pb-4">
         {/* Header */}
-        <DashboardEntranceItem className="flex flex-col gap-2 px-6 md:px-1">
+        <DashboardEntranceItem className="flex flex-col gap-2 px-1">
           <div className="flex items-center gap-3 text-blue-600">
             <div className="h-8 w-8 rounded-lg bg-blue-100 flex items-center justify-center">
               💳
@@ -106,13 +106,13 @@ export default async function BillingPage() {
 
         {/* Trial Countdown - Full Width */}
         {subscription && subscription.status === 'TRIAL' && subscription.currentPeriodEnd && (
-          <DashboardEntranceItem className="px-6 md:px-1">
-            <div className="rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-6">
-              <div className="flex items-center justify-between">
+          <DashboardEntranceItem className="px-1">
+            <div className="rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-4 sm:p-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h3 className="font-semibold text-lg">Período de Trial</h3>
+                  <h3 className="font-semibold text-lg">Período de teste</h3>
                   <p className="text-blue-100 mt-1">
-                    Seu trial expira em: {subscription.currentPeriodEnd.toLocaleDateString('pt-BR', {
+                    Seu teste termina em {subscription.currentPeriodEnd.toLocaleDateString('pt-BR', {
                       day: '2-digit',
                       month: 'long',
                       year: 'numeric',
@@ -120,7 +120,7 @@ export default async function BillingPage() {
                   </p>
                 </div>
                 {!subscription.stripeCustomerId && (
-                  <div className="text-right">
+                  <div className="sm:text-right">
                     <p className="text-yellow-300 font-semibold">⚠️ Pagamento Pendente</p>
                     <p className="text-blue-100 text-sm">Configure seu cartão</p>
                   </div>
@@ -136,28 +136,28 @@ export default async function BillingPage() {
           <DashboardEntranceItem className="lg:col-span-8 space-y-8">
             {/* Subscription Card */}
             {subscription && (
-              <div className="rounded-lg border border-slate-200 bg-white p-6">
+              <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
                 <h3 className="font-semibold text-lg mb-4">Detalhes da Assinatura</h3>
                 <div className="space-y-3">
-                  <div className="flex justify-between items-center">
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 justify-between items-center">
                     <span className="text-slate-600">Plano:</span>
                     <span className="font-semibold">{subscription.plan.name}</span>
                   </div>
-                  <div className="flex justify-between items-center">
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 justify-between items-center">
                     <span className="text-slate-600">Status:</span>
                     <span className={`font-semibold ${subscription.status === 'TRIAL' ? 'text-blue-600' : 'text-green-600'}`}>
                       {subscription.status === 'TRIAL' ? 'Trial Gratuito' : 'Ativo'}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center">
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 justify-between items-center">
                     <span className="text-slate-600">Período:</span>
                     <span className="font-semibold capitalize">
                       {subscription.billingPeriod === 'monthly' ? 'Mensal' :
                         subscription.billingPeriod === 'semiannual' ? 'Semestral' : 'Anual'}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-slate-600">Próxima Cobrança:</span>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 justify-between items-center">
+                    <span className="text-slate-600">Próxima cobrança:</span>
                     <span className="font-semibold">
                       {subscription.renewalDate.toLocaleDateString('pt-BR', {
                         day: '2-digit',
@@ -167,12 +167,12 @@ export default async function BillingPage() {
                     </span>
                   </div>
                   {subscription.stripeCustomerId ? (
-                    <div className="flex justify-between items-center text-green-600">
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 justify-between items-center text-green-600">
                       <span className="text-green-700">Pagamento:</span>
                       <span className="font-semibold">✓ Configurado</span>
                     </div>
                   ) : (
-                    <div className="flex justify-between items-center text-orange-600">
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 justify-between items-center text-orange-600">
                       <span className="text-orange-700">Pagamento:</span>
                       <span className="font-semibold">⚠️ Pendente</span>
                     </div>
@@ -198,18 +198,18 @@ export default async function BillingPage() {
 
             {/* Invoices Table */}
             {invoices.length > 0 && (
-              <div className="rounded-lg border border-slate-200 bg-white p-6">
+              <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
                 <h3 className="font-semibold text-lg mb-4">Histórico de Faturas</h3>
                 <div className="space-y-2">
                   {invoices.map((invoice) => (
-                    <div key={invoice.id} className="flex justify-between items-center p-3 bg-slate-50 rounded">
+                    <div key={invoice.id} className="flex flex-wrap gap-x-3 gap-y-1 justify-between items-center p-3 bg-slate-50 rounded">
                       <div>
                         <p className="font-medium">{invoice.invoiceNumber}</p>
                         <p className="text-sm text-slate-600">
                           {invoice.issuedAt.toLocaleDateString('pt-BR')}
                         </p>
                       </div>
-                      <div className="text-right">
+                      <div className="sm:text-right">
                         <p className="font-semibold">
                           R$ {invoice.totalAmount.toFixed(2)}
                         </p>
@@ -235,7 +235,7 @@ export default async function BillingPage() {
             {subscription && (
               <>
                 {/* Usage Card */}
-                <div className="rounded-lg border border-slate-200 bg-white p-6">
+                <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
                   <h3 className="font-semibold text-lg mb-4">Uso Atual</h3>
                   <div className="space-y-4">
                     <div>

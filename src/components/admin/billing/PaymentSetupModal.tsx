@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
   CreditCard,
@@ -26,6 +25,8 @@ interface PaymentSetupModalProps {
   isOpen: boolean;
   onClose: () => void;
   planName: string;
+  planId: string;
+  billingPeriod: string;
   trialEndDate: Date | null;
   daysRemaining: number;
   monthlyPrice?: number;
@@ -35,21 +36,30 @@ export function PaymentSetupModal({
   isOpen,
   onClose,
   planName,
+  planId,
+  billingPeriod,
   trialEndDate,
   daysRemaining,
   monthlyPrice,
 }: PaymentSetupModalProps) {
-  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [checkoutError, setCheckoutError] = useState(false);
 
   const handleSetupPayment = async () => {
     setIsLoading(true);
+    setCheckoutError(false);
     try {
-      // Redirecionar para billing page com flag de retry
-      router.push('/admin/billing?setup_payment=true');
-      onClose();
-    } catch (error) {
-      console.error('Error navigating to billing:', error);
+      const response = await fetch('/api/admin/checkout/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planId, billingPeriod, mode: 'subscription' }),
+      });
+      if (!response.ok) throw new Error();
+      const { url } = await response.json();
+      if (new URL(url).origin !== 'https://checkout.stripe.com') throw new Error();
+      window.location.assign(url);
+    } catch {
+      setCheckoutError(true);
       setIsLoading(false);
     }
   };
@@ -90,24 +100,24 @@ export function PaymentSetupModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
+      <DialogContent className="w-[calc(100%-1.5rem)] max-w-2xl max-h-[90dvh] grid-cols-1 overflow-y-auto overscroll-contain rounded-xl p-4 sm:p-6 [overflow-wrap:anywhere]">
+        <DialogHeader className="pr-9 text-left">
           <div className="flex items-start justify-between">
-            <div className="flex items-center gap-4">
-              <div className={`rounded-lg ${config.bgColor} p-3`}>
+            <div className="flex items-start gap-4">
+              <div className={`hidden sm:block rounded-lg ${config.bgColor} p-3`}>
                 {config.icon}
               </div>
               <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <DialogTitle className="text-2xl font-semibold">
-                    Configure seu Pagamento
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <DialogTitle className="text-xl sm:text-2xl font-semibold">
+                    Configure seu pagamento
                   </DialogTitle>
                   <Badge className={config.badgeColor}>
                     {config.badgeText}
                   </Badge>
                 </div>
                 <DialogDescription className="text-base">
-                  Para continuar usando o CondomTrack sem interrupções
+                  Para continuar usando o Chegou Entrega sem interrupções
                 </DialogDescription>
               </div>
             </div>
@@ -125,8 +135,8 @@ export function PaymentSetupModal({
               <div className="space-y-1">
                 <p className="font-semibold text-slate-900">
                   {urgencyLevel === 'critical'
-                    ? `Seu trial expira em ${daysRemaining} dia(s)!`
-                    : `Seu trial expira em ${daysRemaining} dias`}
+                    ? `Seu teste termina em ${daysRemaining} dia(s)!`
+                    : `Seu teste termina em ${daysRemaining} dias`}
                 </p>
                 <p className="text-sm text-slate-700">
                   {trialEndDate &&
@@ -152,7 +162,7 @@ export function PaymentSetupModal({
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-slate-600">Valor mensal:</span>
                   <span className="font-semibold">
-                    R$ {monthlyPrice.toFixed(2)}/mês
+                    {monthlyPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/mês
                   </span>
                 </div>
               )}
@@ -186,7 +196,7 @@ export function PaymentSetupModal({
                 <div>
                   <p className="font-medium">Sem surpresas</p>
                   <p className="text-slate-600">
-                    Você será cobrado apenas após o período de trial de 7 dias
+                    Confira o valor e a data da primeira cobrança no Stripe antes de confirmar.
                   </p>
                 </div>
               </div>
@@ -197,13 +207,13 @@ export function PaymentSetupModal({
           {urgencyLevel === 'critical' && (
             <div className="rounded-lg bg-red-50 border border-red-200 p-4 space-y-2">
               <h4 className="font-semibold text-red-900">
-                O acontece se não configurar?
+                O que acontece se não configurar?
               </h4>
               <ul className="space-y-1 text-sm text-red-800">
                 <li className="flex items-start gap-2">
                   <div className="rounded-full bg-red-200 w-1.5 h-1.5 mt-2 shrink-0" />
                   <span>
-                    Seu acesso ao CondomTrack será suspenso após o trial
+                    Seu acesso ao Chegou Entrega será suspenso após o trial
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -229,25 +239,30 @@ export function PaymentSetupModal({
               <div className="space-y-1 text-sm text-slate-700">
                 <p className="font-semibold">Pagamento Seguro</p>
                 <p className="text-slate-600">
-                  Seus dados de cartão são processados com segurança pelo Stripe, a plataforma líder em pagamentos online. O CondomTrack não armazena informações sensíveis do seu cartão.
+                  Seus dados de cartão são processados com segurança pelo Stripe, a plataforma líder em pagamentos online. O Chegou Entrega não armazena informações sensíveis do seu cartão.
                 </p>
               </div>
             </div>
           </div>
         </div>
 
+        {checkoutError && (
+          <p role="alert" className="text-sm text-red-700">
+            Não foi possível abrir o pagamento. Tente novamente ou entre em contato com o suporte.
+          </p>
+        )}
         <DialogFooter className="flex-col sm:flex-row gap-3">
           <Button
             variant="outline"
             onClick={onClose}
-            className="w-full sm:w-auto"
+            className="w-full sm:w-auto h-auto min-h-11 whitespace-normal"
           >
             Configurar Depois
           </Button>
           <Button
             onClick={handleSetupPayment}
             disabled={isLoading}
-            className="w-full sm:w-auto"
+            className="w-full sm:w-auto h-auto min-h-11 whitespace-normal"
           >
             {isLoading ? (
               <>
@@ -257,7 +272,7 @@ export function PaymentSetupModal({
             ) : (
               <>
                 <CreditCard className="mr-2 h-4 w-4" />
-                Configurar Pagamento Agora
+                Continuar no Stripe
               </>
             )}
           </Button>

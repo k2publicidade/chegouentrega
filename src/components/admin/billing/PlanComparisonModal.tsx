@@ -89,9 +89,9 @@ export function PlanComparisonModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-2xl">Compare Planos</DialogTitle>
+      <DialogContent className="w-[calc(100%-1.5rem)] max-w-6xl max-h-[90dvh] grid-cols-1 overflow-y-auto overscroll-contain rounded-xl p-4 sm:p-6 [overflow-wrap:anywhere]">
+        <DialogHeader className="pr-9 text-left">
+          <DialogTitle className="text-xl sm:text-2xl">Compare planos</DialogTitle>
           <DialogDescription>
             Escolha o plano ideal para o seu condomínio
           </DialogDescription>
@@ -106,7 +106,7 @@ export function PlanComparisonModal({
         </div>
 
         {/* Plans Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {sortedPlans.map((plan, index) => {
             const isCurrent = plan.id === currentPlanId;
             const canUpgrade = canUpgradeTo(index);
@@ -118,7 +118,7 @@ export function PlanComparisonModal({
               <div
                 key={plan.id}
                 className={cn(
-                  'relative rounded-lg border p-6 transition-all',
+                  'relative min-w-0 rounded-lg border p-4 sm:p-6 transition-all [&_button]:h-auto [&_button]:min-h-11 [&_button]:whitespace-normal',
                   isCurrent && 'border-blue-600 bg-blue-50/50 shadow-lg ring-2 ring-blue-600',
                   !isCurrent && canUpgrade && 'border-border hover:border-blue-300 hover:shadow-md',
                   !isCurrent && !canUpgrade && 'border-border opacity-60'
@@ -144,7 +144,7 @@ export function PlanComparisonModal({
                   </p>
 
                   <div className="space-y-1">
-                    <div className="flex items-baseline justify-center gap-1">
+                    <div className="flex flex-wrap items-baseline justify-center gap-1">
                       <span className="text-3xl font-bold">
                         R$ {pricePerMonth.toFixed(2)}
                       </span>

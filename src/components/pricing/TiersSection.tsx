@@ -86,13 +86,13 @@ export function TiersSection() {
 
         {loading ? (
           // Mesma grade e mesma altura dos cartões: quando os preços chegam, nada pula.
-          <div aria-hidden className="mt-16 grid gap-4 md:grid-cols-3">
+          <div aria-hidden className="mt-16 grid grid-cols-1 gap-4 lg:grid-cols-3">
             {[0, 1, 2].map((index) => (
               <div key={index} className="h-[34rem] animate-pulse rounded-2xl border border-line bg-paper-raised" />
             ))}
           </div>
         ) : (
-          <div className={cn('mt-16 grid gap-4', plans.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
+          <div className={cn('mt-16 grid grid-cols-1 gap-4', plans.length >= 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2')}>
             {plans.map((tier, index) => (
               <Reveal key={tier.id} delay={delays[Math.min(index, delays.length - 1)]} rise={10}>
                 <TierCard tier={tier} />

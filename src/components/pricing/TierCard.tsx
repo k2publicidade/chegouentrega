@@ -21,11 +21,11 @@ export function TierCard({ tier }: TierCardProps) {
   return (
     <article
       className={cn(
-        'relative flex h-full flex-col rounded-2xl border p-8',
+        'relative flex h-full flex-col rounded-2xl border p-5 sm:p-8',
         featured ? 'border-ink bg-ink text-white shadow-ticket' : 'border-line bg-paper-raised text-ink'
       )}
     >
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-mono text-xs uppercase tracking-[0.18em]">{tier.name}</h3>
         {tier.badge && (
           <span className="rounded-full bg-primary px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white">
@@ -34,8 +34,8 @@ export function TierCard({ tier }: TierCardProps) {
         )}
       </div>
 
-      <p className="mt-8 flex items-baseline gap-2">
-        <span className="tabular font-display text-5xl font-semibold tracking-[-0.03em]">
+      <p className="mt-8 flex flex-wrap items-baseline gap-2">
+        <span className="tabular font-display text-4xl sm:text-5xl font-semibold tracking-[-0.03em]">
           {formatPrice(tier.price)}
         </span>
         {tier.price > 0 && (

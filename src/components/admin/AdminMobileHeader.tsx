@@ -48,11 +48,12 @@ export const AdminMobileHeader = memo(function AdminMobileHeader({
       )}
     >
       {/* Main Header */}
-      <div className="flex items-center justify-between h-16 px-4 pt-safe">
+      <div className="flex items-center justify-between h-[calc(4rem+env(safe-area-inset-top))] px-4 pt-safe">
         {/* Left Side */}
         <div className="flex items-center gap-3">
           {showBack ? (
             <motion.button
+              aria-label="Voltar"
               onClick={() => router.back()}
               className="p-2 -ml-2 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition-colors"
               whileTap={{ scale: 0.9 }}
@@ -121,7 +122,7 @@ export const AdminMobileHeader = memo(function AdminMobileHeader({
             exit={{ opacity: 0 }}
             className="absolute inset-0 bg-white/95 backdrop-blur-xl z-10"
           >
-            <div className="flex items-center h-16 px-4 pt-safe gap-3">
+            <div className="flex items-center h-[calc(4rem+env(safe-area-inset-top))] px-4 pt-safe gap-3">
               {/* Search Input */}
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />

@@ -60,9 +60,8 @@ export function BillingQuickActions({ subscription, plans }: BillingQuickActions
             }
 
             const data = await response.json();
-            if (data.url) {
-                window.location.href = data.url;
-            }
+            if (!data.url) throw new Error('Portal indisponível');
+            window.location.href = data.url;
         } catch (error) {
             console.error('Error opening portal:', error);
             toast({
@@ -136,17 +135,17 @@ export function BillingQuickActions({ subscription, plans }: BillingQuickActions
 
     return (
         <>
-            <div className="rounded-lg border border-slate-200 bg-white p-6">
+            <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
                 <h3 className="font-semibold text-lg mb-4">Ações Rápidas</h3>
                 <div className="space-y-3">
                     {subscription.stripeCustomerId ? (
                         <Button
                             variant="secondary"
-                            className="w-full justify-start h-auto py-3 px-4"
-                            onClick={() => setShowPlansModal(true)}
+                            className="w-full whitespace-normal justify-start h-auto py-3 px-4"
+                            onClick={handleManagePayment}
                             disabled={isLoading}
                         >
-                            <CreditCard className="mr-2 h-4 w-4 text-slate-500" />
+                            <CreditCard className="shrink-0 mr-2 h-4 w-4 text-slate-500" />
                             <div className="text-left">
                                 <span className="block font-medium text-slate-900">Gerenciar Pagamento</span>
                                 <span className="block text-xs text-slate-500">Alterar cartão ou ver faturas</span>
@@ -154,11 +153,11 @@ export function BillingQuickActions({ subscription, plans }: BillingQuickActions
                         </Button>
                     ) : (
                         <Button
-                            className="w-full justify-start h-auto py-3 px-4 bg-orange-500 hover:bg-orange-600 text-white"
-                            onClick={() => setShowPlansModal(true)}
+                            className="w-full whitespace-normal justify-start h-auto py-3 px-4 bg-orange-500 hover:bg-orange-600 text-white"
+                            onClick={() => setShowPaymentModal(true)}
                             disabled={isLoading}
                         >
-                            <CreditCard className="mr-2 h-4 w-4" />
+                            <CreditCard className="shrink-0 mr-2 h-4 w-4" />
                             <div className="text-left">
                                 <span className="block font-medium">Configurar Pagamento</span>
                                 <span className="block text-xs text-orange-100">Adicione um método de pagamento</span>
@@ -168,11 +167,11 @@ export function BillingQuickActions({ subscription, plans }: BillingQuickActions
 
                     <Button
                         variant="outline"
-                        className="w-full justify-start h-auto py-3 px-4"
+                        className="w-full whitespace-normal justify-start h-auto py-3 px-4"
                         onClick={() => setShowPlansModal(true)}
                         disabled={isLoading}
                     >
-                        <List className="mr-2 h-4 w-4 text-slate-500" />
+                        <List className="shrink-0 mr-2 h-4 w-4 text-slate-500" />
                         <div className="text-left">
                             <span className="block font-medium text-slate-900">Ver Todos os Planos</span>
                             <span className="block text-xs text-slate-500">Compare recursos e preços</span>
@@ -184,6 +183,8 @@ export function BillingQuickActions({ subscription, plans }: BillingQuickActions
             <PaymentSetupModal
                 isOpen={showPaymentModal}
                 onClose={() => setShowPaymentModal(false)}
+                planId={subscription.planId}
+                billingPeriod={subscription.billingPeriod}
                 planName={subscription.plan.name}
                 trialEndDate={subscription.currentPeriodEnd ? new Date(subscription.currentPeriodEnd) : null}
                 daysRemaining={getDaysRemaining()}

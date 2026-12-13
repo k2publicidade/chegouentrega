@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
 export type BillingPeriod = 'monthly' | 'semiannual' | 'annual';
@@ -23,14 +22,16 @@ export function BillingPeriodToggle({
   className,
 }: BillingPeriodToggleProps) {
   return (
-    <div className={cn('flex flex-col items-center gap-3', className)}>
-      <div className="inline-flex items-center gap-2 rounded-lg bg-muted p-1">
+    <div className={cn('flex w-full min-w-0 max-w-sm flex-col items-center gap-3', className)}>
+      <div className="grid w-full grid-cols-[1fr_1.25fr_1fr] gap-1 rounded-lg bg-muted p-1">
         {PERIODS.map((period) => (
           <button
+            type="button"
+            aria-pressed={value === period.value}
             key={period.value}
             onClick={() => onChange(period.value)}
             className={cn(
-              'relative px-4 py-2 text-sm font-medium transition-all duration-200',
+              'relative min-h-11 px-1 py-2 text-xs sm:text-sm font-medium transition-all duration-200',
               'rounded-md',
               value === period.value
                 ? 'bg-background text-foreground shadow-sm'
@@ -38,11 +39,6 @@ export function BillingPeriodToggle({
             )}
           >
             {period.label}
-            {period.discount && value === period.value && (
-              <span className="ml-2 text-xs text-green-600 dark:text-green-400">
-                {period.discount}
-              </span>
-            )}
           </button>
         ))}
       </div>

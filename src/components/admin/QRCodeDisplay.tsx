@@ -102,17 +102,17 @@ export function QRCodeDisplay({ qrCodeImage, qrCodeUnique, deliveryInfo }: QRCod
       <CardContent className="space-y-4">
         {/* QR Code Image */}
         <div className="flex justify-center">
-          <div className="border-2 border-border rounded-lg p-4 bg-white">
+          <div className="w-full max-w-[292px] border-2 border-border rounded-lg p-4 bg-white">
             <img
               src={qrCodeImage}
               alt="QR Code"
-              className="w-64 h-64"
+              className="w-full h-auto aspect-square"
             />
           </div>
         </div>
 
         {/* Delivery Info */}
-        <div className="text-center space-y-1">
+        <div className="text-center space-y-1 [overflow-wrap:anywhere]">
           <p className="text-sm text-muted-foreground">
             <strong>Rastreio:</strong> {deliveryInfo.trackingNumber}
           </p>
@@ -122,7 +122,7 @@ export function QRCodeDisplay({ qrCodeImage, qrCodeUnique, deliveryInfo }: QRCod
         </div>
 
         {/* Actions */}
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-2">
           <Button onClick={handleDownload} variant="outline" className="flex-1">
             📥 Baixar PNG
           </Button>

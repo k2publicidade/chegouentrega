@@ -89,8 +89,8 @@ export default async function UpgradePage() {
   }
 
   return (
-    <DashboardEntrance className="pb-20 pt-16 lg:pt-0">
-      <DashboardEntranceItem className="px-6 md:px-1">
+    <DashboardEntrance className="pb-4">
+      <DashboardEntranceItem className="px-1">
         {/* Header */}
         <div className="mb-8 space-y-2">
           <div className="flex items-center gap-3 text-blue-600">

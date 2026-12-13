@@ -36,8 +36,8 @@ const ApartmentListItemComponent = ({
   if (isMobile) {
     // Mobile Card View
     return (
-      <div className="p-6 bg-white border border-slate-100 rounded-[2rem] shadow-soft space-y-4">
-        <div className="flex justify-between items-start">
+      <div className="p-4 sm:p-6 [overflow-wrap:anywhere] bg-white border border-slate-100 rounded-[2rem] shadow-soft space-y-4">
+        <div className="flex flex-wrap gap-2 justify-between items-start">
           <div className="flex items-center gap-3">
             <div className="h-12 w-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600">
               <Building2 className="h-6 w-6" />
@@ -70,7 +70,7 @@ const ApartmentListItemComponent = ({
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex flex-wrap gap-2 items-center justify-between pt-2">
           <div className="flex items-center gap-2">
             <Package className="h-4 w-4 text-slate-300" />
             <span className="text-xs font-black text-slate-900">{apt._count.deliveries} Entregas</span>

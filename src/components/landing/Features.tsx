@@ -27,11 +27,11 @@ function QrFragment() {
 
 function CodeFragment() {
   return (
-    <div className="flex gap-2">
+    <div className="grid w-full max-w-[17.5rem] grid-cols-6 gap-1.5 sm:gap-2">
       {["4", "0", "2", "7", "1", "9"].map((digit, index) => (
         <span
           key={index}
-          className="tabular flex h-12 w-10 items-center justify-center rounded-lg border border-line bg-paper font-mono text-lg text-ink"
+          className="tabular flex h-12 min-w-0 items-center justify-center rounded-lg border border-line bg-paper font-mono text-lg text-ink"
         >
           {digit}
         </span>
@@ -70,7 +70,7 @@ function HistoryFragment() {
   return (
     <ul className="divide-y divide-line font-mono text-xs">
       {rows.map(([time, event, actor]) => (
-        <li key={event} className="flex items-center gap-4 py-2.5">
+        <li key={event} className="flex items-center gap-2 sm:gap-4 py-2.5">
           <span className="tabular text-slate-400">{time}</span>
           <span className="flex-1 text-ink">{event}</span>
           <span className="text-slate-400">{actor}</span>
@@ -125,11 +125,11 @@ export function Features() {
           <h2 className={cn(sectionTitle, "mt-5 text-ink")}>Feito para a rotina da portaria.</h2>
         </Reveal>
 
-        <div className="mt-16 grid gap-4 md:grid-cols-12">
+        <div className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-12">
           {features.map((feature, index) => (
             <Reveal key={feature.title} delay={delays[index]} rise={10} className={feature.span}>
-              <article className="flex h-full flex-col rounded-2xl border border-line bg-paper-raised p-8">
-                <div aria-hidden className="flex min-h-[7rem] items-center">
+              <article className="flex h-full flex-col rounded-2xl border border-line bg-paper-raised p-5 sm:p-8">
+                <div aria-hidden className="flex min-h-[7rem] items-center [&>*]:min-w-0">
                   {feature.fragment}
                 </div>
                 <h3 className="mt-8 font-display text-2xl font-semibold tracking-[-0.02em] text-ink">

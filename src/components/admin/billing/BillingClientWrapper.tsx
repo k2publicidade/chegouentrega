@@ -60,6 +60,8 @@ export function BillingClientWrapper({
         <PaymentSetupModal
           isOpen={showPaymentModal}
           onClose={() => setShowPaymentModal(false)}
+          planId={subscription.planId}
+          billingPeriod={subscription.billingPeriod}
           planName={subscription.plan.name}
           trialEndDate={subscription.currentPeriodEnd}
           daysRemaining={getDaysRemaining()}

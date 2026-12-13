@@ -345,7 +345,7 @@ export function DeliveryForm({ apartments }: DeliveryFormProps) {
               />
             </FormField>
 
-            <div className="flex gap-4">
+            <div className="flex flex-col gap-3 sm:flex-row [&>button]:min-h-11">
               <Button type="submit" disabled={isLoading}>
                 {isLoading ? 'Registrando...' : 'Registrar Entrega'}
               </Button>

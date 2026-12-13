@@ -39,8 +39,8 @@ const DeliveryListItemComponent = ({
   if (isMobile) {
     // Mobile Card View
     return (
-      <div className="p-6 bg-white border border-slate-100 rounded-[2rem] shadow-soft space-y-4">
-        <div className="flex justify-between items-start">
+      <div className="p-4 sm:p-6 [overflow-wrap:anywhere] bg-white border border-slate-100 rounded-[2rem] shadow-soft space-y-4">
+        <div className="flex flex-wrap gap-2 justify-between items-start">
           <div>
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">RASTREIO</p>
             <p className="font-black text-slate-900 text-lg">{delivery.trackingNumber}</p>
@@ -48,7 +48,7 @@ const DeliveryListItemComponent = ({
           <StatusBadge status={delivery.status} />
         </div>
 
-        <div className="grid grid-cols-2 gap-4 py-4 border-y border-slate-50">
+        <div className="grid grid-cols-[1.25fr_1fr] gap-2 py-4 border-y border-slate-50">
           <div>
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">APARTAMENTO</p>
             <p className="font-bold text-slate-900">{formatApartment(delivery.apartment.number, delivery.apartment.block)}</p>
@@ -59,7 +59,7 @@ const DeliveryListItemComponent = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex flex-wrap gap-3 items-center justify-between pt-2">
           <div className="flex gap-2">
             {delivery.status !== 'PICKED_UP' && delivery.apartment.residentEmail && (
               <Button

@@ -82,10 +82,10 @@ export function UpgradeSection({
             <div className="rounded-full bg-green-100 p-3">
               <Check className="h-6 w-6 text-green-600" />
             </div>
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <h3 className="font-semibold text-lg">Você está no Melhor Plano!</h3>
               <p className="text-sm text-muted-foreground">
-                Você já tem acesso a todos os recursos premium do CondomTrack.
+                Você já tem acesso a todos os recursos premium do Chegou Entrega.
               </p>
             </div>
           </div>
@@ -97,10 +97,10 @@ export function UpgradeSection({
   return (
     <>
       <Card className={cn('border-border/50 shadow-sm', className)}>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
+        <CardHeader className="p-4 pb-3 sm:p-6 sm:pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="mb-1 flex items-center gap-2 text-xl sm:text-2xl">
                 <TrendingUp className="h-5 w-5 text-primary" />
                 Upgrade de Plano
               </CardTitle>
@@ -114,16 +114,16 @@ export function UpgradeSection({
             </Badge>
           </div>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 px-4 pb-4 sm:px-6 sm:pb-6 [overflow-wrap:anywhere]">
           {/* Current Plan Info */}
-          <div className="rounded-lg border bg-card p-4">
+          <div className="rounded-lg border bg-card p-3 sm:p-4">
             <div className="flex items-start justify-between gap-4">
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <p className="text-sm text-muted-foreground">Plano Atual:</p>
+                  <p className="text-sm text-muted-foreground">Plano atual:</p>
                   <Badge>{currentPlan.name}</Badge>
                 </div>
-                <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-2 text-sm">
                   <div>
                     <p className="text-muted-foreground">Apartamentos</p>
                     <p className="font-semibold">
@@ -143,75 +143,69 @@ export function UpgradeSection({
 
           {/* Next Plan Preview */}
           {nextPlan && (
-            <div className="rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-4">
-              <div className="flex items-start gap-4">
-                <div className="rounded-full bg-blue-100 p-2 shrink-0">
-                  <ArrowUpCircle className="h-5 w-5 text-blue-600" />
-                </div>
-                <div className="flex-1">
-                  <h4 className="font-semibold mb-2">
-                    Próximo Nível: {nextPlan.name}
-                  </h4>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    {nextPlan.description}
+            <div className="rounded-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-3 sm:p-4">
+              <h4 className="mb-2 flex items-center gap-2 font-semibold">
+                <ArrowUpCircle className="h-5 w-5 shrink-0 text-blue-600" />
+                Próximo nível: {nextPlan.name}
+              </h4>
+              <p className="text-sm text-muted-foreground mb-3">
+                {nextPlan.description}
+              </p>
+
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-2 mb-4">
+                <div className="rounded-lg bg-white/50 p-2">
+                  <p className="text-xs text-muted-foreground">Apartamentos</p>
+                  <p className="font-semibold text-sm">
+                    {nextPlan.maxApartments === -1 ? 'Ilimitado' : nextPlan.maxApartments}
+                    {nextPlan.maxApartments > currentPlan.maxApartments && (
+                      <span className="text-green-600 text-xs ml-1">
+                        (+{nextPlan.maxApartments - currentPlan.maxApartments})
+                      </span>
+                    )}
                   </p>
-
-                  <div className="grid grid-cols-2 gap-3 mb-4">
-                    <div className="rounded-lg bg-white/50 p-2">
-                      <p className="text-xs text-muted-foreground">Apartamentos</p>
-                      <p className="font-semibold text-sm">
-                        {nextPlan.maxApartments === -1 ? 'Ilimitado' : nextPlan.maxApartments}
-                        {nextPlan.maxApartments > currentPlan.maxApartments && (
-                          <span className="text-green-600 text-xs ml-1">
-                            (+{nextPlan.maxApartments - currentPlan.maxApartments})
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                    <div className="rounded-lg bg-white/50 p-2">
-                      <p className="text-xs text-muted-foreground">Administradores</p>
-                      <p className="font-semibold text-sm">
-                        {nextPlan.maxAdmins === -1 ? 'Ilimitado' : nextPlan.maxAdmins}
-                        {nextPlan.maxAdmins > currentPlan.maxAdmins && (
-                          <span className="text-green-600 text-xs ml-1">
-                            (+{nextPlan.maxAdmins - currentPlan.maxAdmins})
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2 mb-4">
-                    <p className="text-xs font-semibold text-muted-foreground">
-                      Recursos Adicionais:
-                    </p>
-                    <div className="grid grid-cols-1 gap-1">
-                      {nextPlan.features.slice(0, 3).map((feature, idx) => (
-                        <div key={idx} className="flex items-start gap-2 text-xs">
-                          <Check className="h-3 w-3 text-green-600 shrink-0 mt-0.5" />
-                          <span>{feature}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Button
-                      className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-                      onClick={() => setShowComparison(true)}
-                      disabled={isUpgrading}
-                    >
-                      {isUpgrading ? 'Processando...' : 'Fazer Upgrade Agora'}
-                      {!isUpgrading && <ArrowUpCircle className="ml-2 h-4 w-4" />}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => setShowComparison(true)}
-                    >
-                      Ver Todos os Planos
-                    </Button>
-                  </div>
                 </div>
+                <div className="rounded-lg bg-white/50 p-2">
+                  <p className="text-xs text-muted-foreground">Administradores</p>
+                  <p className="font-semibold text-sm">
+                    {nextPlan.maxAdmins === -1 ? 'Ilimitado' : nextPlan.maxAdmins}
+                    {nextPlan.maxAdmins > currentPlan.maxAdmins && (
+                      <span className="text-green-600 text-xs ml-1">
+                        (+{nextPlan.maxAdmins - currentPlan.maxAdmins})
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2 mb-4">
+                <p className="text-xs font-semibold text-muted-foreground">
+                  Recursos adicionais:
+                </p>
+                <div className="grid grid-cols-1 gap-1">
+                  {nextPlan.features.slice(0, 3).map((feature, idx) => (
+                    <div key={idx} className="flex items-start gap-2 text-xs">
+                      <Check className="h-3 w-3 text-green-600 shrink-0 mt-0.5" />
+                      <span>{feature}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-2 [&>button]:h-auto [&>button]:min-h-11 [&>button]:whitespace-normal">
+                <Button
+                  className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                  onClick={() => setShowComparison(true)}
+                  disabled={isUpgrading}
+                >
+                  {isUpgrading ? 'Processando...' : 'Fazer upgrade agora'}
+                  {!isUpgrading && <ArrowUpCircle className="ml-2 h-4 w-4" />}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowComparison(true)}
+                >
+                  Ver todos os planos
+                </Button>
               </div>
             </div>
           )}

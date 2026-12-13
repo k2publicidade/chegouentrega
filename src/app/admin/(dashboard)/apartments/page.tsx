@@ -27,7 +27,7 @@ export default async function ApartmentsPage() {
   });
 
   return (
-    <div className="space-y-8 md:space-y-10 pb-20 pt-16 lg:pt-0 animate-fade-in">
+    <div className="space-y-8 md:space-y-10 pb-4 animate-fade-in">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-1">
         <div className="space-y-1.5">
@@ -41,7 +41,7 @@ export default async function ApartmentsPage() {
         <Link href="/admin/apartments/new">
           <Button className="bg-blue-600 hover:bg-blue-700 text-white rounded-[1.2rem] px-8 py-6 font-black uppercase tracking-widest text-[10px] shadow-uplift shadow-blue-100 tap-feedback">
             <Plus className="h-4 w-4 mr-2" />
-            Novo Unidade
+            Nova unidade
           </Button>
         </Link>
       </div>

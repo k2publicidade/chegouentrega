@@ -71,7 +71,7 @@ export const AdminMobileNav = memo(function AdminMobileNav({ user }: AdminMobile
     if (pathname.startsWith("/admin/deliveries")) return "deliveries";
     if (pathname.startsWith("/admin/apartments")) return "apartments";
     if (pathname.startsWith("/admin/settings")) return "settings";
-    return "dashboard";
+    return "menu";
   }, [pathname]);
 
   const activeTab = getActiveTab();
@@ -161,7 +161,7 @@ export const AdminMobileNav = memo(function AdminMobileNav({ user }: AdminMobile
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed top-0 right-0 bottom-0 w-[85%] max-w-[320px] z-50 bg-white shadow-2xl lg:hidden"
+            className="fixed top-0 right-0 bottom-0 w-[85%] max-w-[320px] flex flex-col pt-safe z-50 bg-white shadow-2xl lg:hidden"
           >
             {/* Drawer Header */}
             <div className="flex items-center justify-between p-5 border-b border-slate-100">
@@ -203,7 +203,7 @@ export const AdminMobileNav = memo(function AdminMobileNav({ user }: AdminMobile
             </div>
 
             {/* Navigation Items */}
-            <div className="flex-1 overflow-y-auto px-4 py-2">
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
               {drawerItems.map((item, index) => {
                 if ("divider" in item) {
                   return (
