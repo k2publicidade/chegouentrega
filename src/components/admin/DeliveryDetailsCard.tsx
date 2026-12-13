@@ -22,6 +22,8 @@ const POLLING_INTERVAL = 5000;
 export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetailsCardProps) {
   const router = useRouter();
   const [delivery, setDelivery] = useState(initialDelivery);
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [isPolling, setIsPolling] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
@@ -259,6 +261,24 @@ export function DeliveryDetailsCard({ delivery: initialDelivery }: DeliveryDetai
         </div>
 
         {/* History Timeline */}
+        {delivery.status !== 'PICKED_UP' && delivery.apartment.residentEmail && (
+          <div className="space-y-2">
+            <Button type="button" variant="outline" disabled={sending} onClick={async () => {
+              setSending(true);
+              try {
+                const res = await fetch('/admin/api/deliveries/' + delivery.id + '/notify', { method: 'POST' });
+                const result = await res.json();
+                setNotice(result.success ? result.message : 'Aviso não enviado. Confira o endereço e a configuração do Resend.');
+                if (result.success) await fetchDelivery();
+              } catch {
+                setNotice('Não foi possível confirmar o envio. Confira o histórico antes de tentar novamente.');
+              } finally { setSending(false); }
+            }}>
+              <Bell className="mr-2 h-4 w-4" />{sending ? 'Enviando…' : 'Reenviar aviso por e-mail'}
+            </Button>
+            <p role="status" className="text-sm text-slate-600">{notice}</p>
+          </div>
+        )}
         {delivery.history && delivery.history.length > 0 && (
           <div>
             <h3 className="text-sm font-medium text-muted-foreground mb-2">Histórico</h3>

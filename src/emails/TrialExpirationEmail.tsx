@@ -27,7 +27,7 @@ const TrialExpirationEmail = ({
   planName = 'Basic',
   daysRemaining = 2,
   trialEndDate = '15/01/2026',
-  billingUrl = 'http://localhost:3000/admin/billing',
+  billingUrl = 'https://chegouentrega.com.br/admin/billing',
 }: TrialExpirationEmailProps) => {
   const getUrgencyColor = () => {
     if (daysRemaining === 0) return '#DC2626'; // red-600

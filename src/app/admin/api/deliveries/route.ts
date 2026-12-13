@@ -165,40 +165,56 @@ export async function POST(request: NextRequest) {
       return created;
     });
 
-    // Send email notification if resident has email
+    // A saved delivery remains valid even if the mail provider rejects the message.
+    let notification = 'no_address';
     if (delivery.apartment.residentEmail && delivery.apartment.accessCode) {
       try {
         // Get condominium info using standard prisma client
         const condominium = await prisma.condominium.findUnique({
           where: { id: context.condominiumId },
+          include: { settings: { select: { notifyResidentOnArrival: true } } },
         });
 
-        const sizeLabels: Record<string, string> = {
-          SMALL: 'Pequeno',
-          MEDIUM: 'Médio',
-          LARGE: 'Grande',
-          EXTRA_LARGE: 'Extra Grande',
-        };
+        if (condominium?.settings?.notifyResidentOnArrival === false) {
+          notification = 'disabled';
+        } else {
+          const sizeLabels: Record<string, string> = {
+            SMALL: 'Pequeno',
+            MEDIUM: 'Médio',
+            LARGE: 'Grande',
+            EXTRA_LARGE: 'Extra Grande',
+          };
 
-        // Dynamic import to prevent build-time analysis
-        const { sendDeliveryNotification } = await import('@/lib/email');
-        await sendDeliveryNotification({
-          to: delivery.apartment.residentEmail,
-          residentName: delivery.apartment.residentName || 'Morador',
-          apartmentNumber: delivery.apartment.number,
-          apartmentBlock: delivery.apartment.block || undefined,
-          trackingNumber: delivery.trackingNumber,
-          accessCode: delivery.apartment.accessCode,
-          arrivalDate: format(new Date(delivery.arrivalDate), 'dd/MM/yyyy', { locale: ptBR }),
-          arrivalTime: delivery.arrivalTime,
-          sizeType: sizeLabels[delivery.sizeType] || delivery.sizeType,
-          condominiumName: condominium?.name || 'Condomínio',
-        });
+          // Dynamic import to prevent build-time analysis
+          const { sendDeliveryNotification } = await import('@/lib/email');
+          await sendDeliveryNotification({
+            to: delivery.apartment.residentEmail,
+            residentName: delivery.apartment.residentName || 'Morador',
+            apartmentNumber: delivery.apartment.number,
+            apartmentBlock: delivery.apartment.block || undefined,
+            trackingNumber: delivery.trackingNumber,
+            accessCode: delivery.apartment.accessCode,
+            arrivalDate: format(new Date(delivery.arrivalDate), 'dd/MM/yyyy', { locale: ptBR }),
+            arrivalTime: delivery.arrivalTime,
+            sizeType: sizeLabels[delivery.sizeType] || delivery.sizeType,
+            condominiumName: condominium?.name || 'Condomínio',
+          });
 
-        console.log(`Email sent to ${delivery.apartment.residentEmail}`);
-      } catch (emailError) {
-        // Log error but don't fail the delivery creation
-        console.error('Failed to send delivery notification email:', emailError);
+          notification = 'accepted';
+        }
+      } catch {
+        notification = 'failed';
+        console.error('Falha no aviso de chegada pelo Resend.');
+      }
+      if (notification !== 'disabled') {
+        await prisma.deliveryHistory.create({
+          data: {
+            deliveryId: delivery.id, previousStatus: 'PENDING', newStatus: 'PENDING',
+            userType: 'ADMIN', userId: context.userId,
+            notes: notification === 'accepted' ? 'Aviso aceito pelo Resend para envio.' :
+              'Aviso por e-mail não enviado. Avise o morador e tente reenviar.',
+          },
+        }).catch(() => console.error('Não foi possível registrar o resultado do aviso.'));
       }
     }
 
@@ -211,6 +227,7 @@ export async function POST(request: NextRequest) {
         data: {
           ...delivery,
           qrCodeImage,
+          notification,
         },
       },
       { status: 201 }

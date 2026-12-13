@@ -8,6 +8,7 @@ if (typeof global.setImmediate === 'undefined') {
 }
 
 // Mock environment variables for tests
+process.env.DATABASE_URL = 'postgresql://localhost:5498/chegou_test'
 process.env.JWT_SECRET = 'test-secret-key-64-chars-long-test-secret-key-64-chars'
 process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-64-chars-test-refresh-secret-64-chars'
 process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000'

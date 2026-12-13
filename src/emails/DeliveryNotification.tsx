@@ -48,7 +48,7 @@ const DeliveryNotificationEmail = ({
 
   const loginUrl = process.env.NEXT_PUBLIC_APP_URL
     ? `${process.env.NEXT_PUBLIC_APP_URL}/resident/login`
-    : 'http://localhost:3000/resident/login';
+    : 'https://chegouentrega.com.br/resident/login';
 
   return (
     <Html>
@@ -90,17 +90,6 @@ const DeliveryNotificationEmail = ({
               <Text style={infoValue}>{sizeLabels[sizeType] || sizeType}</Text>
             </Section>
 
-            {/* Access Code Section */}
-            <Section style={accessCodeSection}>
-              <Text style={accessCodeLabel}>🔑 Seu Código de Acesso</Text>
-              <Section style={accessCodeBox}>
-                <Text style={accessCodeText}>{accessCode}</Text>
-              </Section>
-              <Text style={accessCodeHint}>
-                Use este código como senha para fazer login e liberar sua entrega
-              </Text>
-            </Section>
-
             {/* CTA Button */}
             <Section style={buttonContainer}>
               <Button style={button} href={loginUrl}>
@@ -115,13 +104,13 @@ const DeliveryNotificationEmail = ({
                 <strong>1.</strong> Acesse o Portal do Morador usando o link acima
               </Text>
               <Text style={instructionStep}>
-                <strong>2.</strong> Faça login com seu email e o código de acesso
+                <strong>2.</strong> Entre com seu código de acesso
               </Text>
               <Text style={instructionStep}>
-                <strong>3.</strong> Use o botão &quot;Escanear Entrega&quot; para confirmar a retirada
+                <strong>3.</strong> Apresente-se na portaria para receber sua encomenda
               </Text>
               <Text style={instructionStep}>
-                <strong>4.</strong> Dirija-se à portaria para retirar seu pacote
+                <strong>4.</strong> Leia o QR Code e confirme a retirada após receber o pacote
               </Text>
             </Section>
           </Section>

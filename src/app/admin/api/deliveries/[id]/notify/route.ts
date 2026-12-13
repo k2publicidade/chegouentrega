@@ -97,13 +97,13 @@ export async function POST(
         newStatus: delivery.status,
         userType: 'ADMIN',
         userId: context.userId,
-        notes: `Lembrete de entrega enviado por email para ${delivery.apartment.residentEmail}`,
+        notes: 'Lembrete aceito pelo Resend para envio.',
       },
     });
 
     return NextResponse.json({
       success: true,
-      message: `Email enviado com sucesso para ${delivery.apartment.residentEmail}`,
+      message: 'O Resend aceitou o lembrete para envio.',
     });
   } catch (error) {
     console.error('Notify error:', error);

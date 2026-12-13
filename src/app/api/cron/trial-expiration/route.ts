@@ -5,36 +5,7 @@ import { prisma } from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-/**
- * API Route para verificar e enviar alertas de expiração de trial
- *
- * Esta rota deve ser chamada diariamente por um cron job.
- *
- * **Configuração do Cron:**
- *
- * 1. **Vercel Cron** (recomendado para deploy na Vercel):
- *    - Criar arquivo `vercel.json` na raiz do projeto:
- *    ```json
- *    {
- *      "crons": [{
- *        "path": "/api/cron/trial-expiration",
- *        "schedule": "0 10 * * *"
- *      }]
- *    }
- *    ```
- *    - Adicionar CRON_SECRET ao .env e variáveis de ambiente da Vercel
- *
- * 2. **Cron externo** (ex: cron-job.org):
- *    - Configurar job para chamar: https://seu-dominio.com/api/cron/trial-expiration
- *    - Método: POST
- *    - Header: Authorization: Bearer SEU_CRON_SECRET
- *    - Frequência: 1x por dia às 10h
- *
- * 3. **Linux cron**:
- *    ```bash
- *    0 10 * * * curl -X POST -H "Authorization: Bearer SEU_CRON_SECRET" https://seu-dominio.com/api/cron/trial-expiration
- *    ```
- */
+// The Vercel scheduler calls GET. Both methods require CRON_SECRET.
 export async function POST(request: NextRequest) {
   try {
     // Verificar autenticação do cron job
@@ -62,10 +33,7 @@ export async function POST(request: NextRequest) {
     // Calcular datas para 2 dias, 1 dia e hoje
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const twoDaysFromNow = new Date(today);
-    twoDaysFromNow.setDate(twoDaysFromNow.getDate() + 2);
+
     const threeDaysFromNow = new Date(today);
     threeDaysFromNow.setDate(threeDaysFromNow.getDate() + 3);
 
@@ -73,6 +41,7 @@ export async function POST(request: NextRequest) {
     const expiringTrials = await prisma.subscription.findMany({
       where: {
         status: 'TRIAL',
+        condominium: { active: true },
         currentPeriodEnd: {
           gte: today, // Expira hoje ou depois
           lt: threeDaysFromNow, // Mas antes de 3 dias
@@ -134,7 +103,7 @@ export async function POST(request: NextRequest) {
         continue;
       }
 
-      console.log(`[TRIAL EXPIRATION CRON] Sending alert to ${admin.email} - ${daysRemaining} days remaining`);
+      console.log(`[TRIAL EXPIRATION CRON] Sending alert to administrador - ${daysRemaining} days remaining`);
 
       try {
         // Dynamic import to prevent build-time analysis
@@ -153,10 +122,10 @@ export async function POST(request: NextRequest) {
         });
 
         results.sent++;
-        console.log(`[TRIAL EXPIRATION CRON] Email sent successfully to ${admin.email}`);
+        console.log(`[TRIAL EXPIRATION CRON] Email sent successfully to administrador`);
       } catch (emailError) {
         results.failed++;
-        console.error(`[TRIAL EXPIRATION CRON] Failed to send email to ${admin.email}:`, emailError);
+        console.error(`[TRIAL EXPIRATION CRON] Failed to send email to administrador:`, emailError);
       }
     }
 
@@ -173,18 +142,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error: 'Internal server error',
-        message: error instanceof Error ? error.message : 'Unknown error',
+
       },
       { status: 500 }
     );
   }
 }
 
-// Permitir GET para health check
-export async function GET() {
-  return NextResponse.json({
-    status: 'ok',
-    message: 'Trial expiration cron endpoint is running',
-    note: 'Use POST method to trigger the cron job',
-  });
+export async function GET(request: NextRequest) {
+  return POST(request);
 }

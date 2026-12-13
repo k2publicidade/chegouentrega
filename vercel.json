@@ -8,6 +8,10 @@
   },
   "crons": [
     {
+      "path": "/api/cron/trial-expiration",
+      "schedule": "0 13 * * *"
+    },
+    {
       "path": "/api/cron/reset-usage",
       "schedule": "0 0 1 * *"
     }

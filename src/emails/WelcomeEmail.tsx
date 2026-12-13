@@ -29,11 +29,11 @@ const WelcomeEmail = ({
 }: WelcomeEmailProps) => {
   const dashboardUrl = process.env.NEXT_PUBLIC_APP_URL
     ? `${process.env.NEXT_PUBLIC_APP_URL}/admin/login`
-    : 'http://localhost:3000/admin/login';
+    : 'https://chegouentrega.com.br/admin/login';
 
   const billingUrl = process.env.NEXT_PUBLIC_APP_URL
     ? `${process.env.NEXT_PUBLIC_APP_URL}/admin/billing`
-    : 'http://localhost:3000/admin/billing';
+    : 'https://chegouentrega.com.br/admin/billing';
 
   return (
     <Html>
