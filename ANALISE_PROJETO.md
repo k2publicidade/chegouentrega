@@ -132,8 +132,8 @@ O arquivo `.env` contém credenciais reais expostas:
 
 **Arquivo:** `.env`
 ```
-JWT_SECRET=dev-secret-change-in-production-a1b2c3d4e5f6g7h8i9j0
-JWT_REFRESH_SECRET=dev-refresh-secret-change-in-production-x1y2z3a4b5c6
+JWT_SECRET=GERAR_SEGREDO_ALEATORIO
+JWT_REFRESH_SECRET=GERAR_SEGREDO_ALEATORIO
 ```
 
 **Ação:** Gerar secrets fortes com `openssl rand -base64 64`

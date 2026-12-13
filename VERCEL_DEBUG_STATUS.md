@@ -17,9 +17,9 @@
 - ✅ Todas as outras variáveis necessárias
 
 ### Webhook Stripe - CONFIGURADO:
-- ✅ URL: `https://condomtrack-k2publicidade2-9832s-projects.vercel.app/api/webhooks/stripe`
+- ✅ URL: `https://condomtrack-sua-equipe.vercel.app/api/webhooks/stripe`
 - ✅ ID: `we_1Sqf1jGr1ulKLu77Z8PEnqvQ`
-- ✅ Secret: `whsec_h0lgON9pORhOmI2EgDBl02jSzOzRzr4e`
+- ✅ Secret: `CONFIGURE_NO_PROVEDOR`
 - ✅ Eventos configurados: 8 tipos (subscription, invoice, checkout, payment)
 
 ---
@@ -105,10 +105,10 @@ npm run build
 ## 🎯 PRÓXIMOS PASSOS NECESSÁRIOS
 
 ### 1. Acessar Dashboard do Vercel
-**URL:** https://vercel.com/k2publicidade2-9832s-projects/condomtrack
+**URL:** https://vercel.com/sua-equipe/condomtrack
 
 **Ações necessárias:**
-1. Clicar no deployment mais recente (`https://condomtrack-d5c2quur8-k2publicidade2-9832s-projects.vercel.app`)
+1. Clicar no deployment mais recente (`https://condomtrack-d5c2quur8-sua-equipe.vercel.app`)
 2. Visualizar **Build Logs** completos
 3. Identificar erro específico que causa falha em 2 minutos
 
@@ -160,7 +160,7 @@ npm run build
 - **Último commit:** c96d291 (vercel.json auto-detecção)
 
 ### Projeto Vercel:
-- **ID:** prj_cqcDfgbMLOYqPAE7rvBY1KQAdIyX
+- **ID:** PROJECT_ID
 - **Team:** team_F0av3VBs0RcO77cTmLYxIuWF
 - **Região:** gru1 (São Paulo)
 
@@ -175,7 +175,7 @@ npm run build
 
 **Acesse o dashboard do Vercel e verifique os logs de build do deployment:**
 ```
-https://vercel.com/k2publicidade2-9832s-projects/condomtrack/d5c2quur8
+https://vercel.com/sua-equipe/condomtrack/d5c2quur8
 ```
 
 Procure por:

@@ -224,7 +224,7 @@ export default function RegisterPage() {
                                 </FormField>
 
                                 <FormField
-                                    label="Seu Nome"
+                                    label="Seu nome"
                                     error={errors.adminName?.message}
                                     required
                                 >

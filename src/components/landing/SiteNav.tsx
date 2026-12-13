@@ -60,11 +60,11 @@ export function SiteNav() {
               width={160}
               height={40}
               priority
-              className="h-8 w-auto"
+              className="h-11 w-auto"
             />
           </Link>
 
-          <ul className="hidden items-center gap-8 md:flex">
+          <ul className="hidden items-center gap-8 lg:flex">
             {links.map((link) => (
               <li key={link.href}>
                 <Link
@@ -77,13 +77,14 @@ export function SiteNav() {
             ))}
           </ul>
 
-          <div className="hidden items-center gap-6 md:flex">
+          <div className="hidden items-center gap-6 lg:flex">
             <Link
               href="/resident/login"
               className="ce-link text-sm text-slate-600 transition-colors duration-150 hover:text-ink"
             >
-              Entrar
+              Morador
             </Link>
+            <Link href="/admin/login" className="ce-link text-sm font-medium text-ink">Portaria</Link>
             <Link href="/register" className={cn(ctaPrimary, "h-10 px-4 text-sm")}>
               Começar grátis
             </Link>
@@ -91,7 +92,7 @@ export function SiteNav() {
 
           <button
             type="button"
-            className="-mr-2 flex h-10 w-10 items-center justify-center rounded-md text-ink transition-transform duration-150 ease-out active:scale-[0.97] md:hidden"
+            className="-mr-2 flex h-10 w-10 items-center justify-center rounded-md text-ink transition-transform duration-150 ease-out active:scale-[0.97] lg:hidden"
             aria-expanded={open}
             aria-controls="menu-mobile"
             aria-label={open ? "Fechar menu" : "Abrir menu"}
@@ -109,7 +110,7 @@ export function SiteNav() {
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE_OUT } }}
               exit={{ opacity: 0, y: -8, transition: { duration: 0.15, ease: EASE_OUT } }}
-              className="border-t border-line bg-paper md:hidden"
+              className="border-t border-line bg-paper lg:hidden"
             >
               <div className={cn(container, "flex flex-col gap-1 pb-6 pt-3")}>
                 {links.map((link) => (
@@ -124,9 +125,10 @@ export function SiteNav() {
                 ))}
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   <Link href="/resident/login" onClick={() => setOpen(false)} className={ctaGhost}>
-                    Entrar
+                    Morador
                   </Link>
-                  <Link href="/register" onClick={() => setOpen(false)} className={ctaPrimary}>
+                  <Link href="/admin/login" onClick={() => setOpen(false)} className={ctaGhost}>Portaria</Link>
+                  <Link href="/register" onClick={() => setOpen(false)} className={cn(ctaPrimary, "col-span-2")}>
                     Começar grátis
                   </Link>
                 </div>

@@ -30,10 +30,10 @@ import { registerAdmin } from '@/app/admin/register/actions';
 
 // Schema para o formulário do admin
 const adminFormSchema = z.object({
-  condominiumName: z.string().min(3, 'Nome do condominio deve ter no minimo 3 caracteres'),
-  adminName: z.string().min(3, 'Seu nome deve ter no minimo 3 caracteres'),
-  email: z.string().email('Email invalido'),
-  password: z.string().min(6, 'Senha deve ter no minimo 6 caracteres'),
+  condominiumName: z.string().min(3, 'Nome do condomínio deve ter no mínimo 3 caracteres'),
+  adminName: z.string().min(3, 'Seu nome deve ter no mínimo 3 caracteres'),
+  email: z.string().email('Email inválido'),
+  password: z.string().min(8, 'Senha deve ter no mínimo 8 caracteres'),
 });
 
 type AdminFormInput = z.infer<typeof adminFormSchema>;
@@ -210,7 +210,7 @@ export default function RegisterPage() {
         {step === 'role' && (
           <div className="space-y-4 animate-slide-up">
             <div className="text-center mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">Quem e voce?</h2>
+              <h2 className="text-2xl font-bold text-gray-900">Quem é você?</h2>
               <p className="text-muted-foreground mt-1">Escolha seu perfil para continuar</p>
             </div>
 
@@ -227,10 +227,10 @@ export default function RegisterPage() {
                         <Building2 className="h-10 w-10 text-blue-600" />
                       </div>
                       <h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">
-                        Sindico / Admin
+                        Síndico / Admin
                       </h3>
                       <p className="text-sm text-muted-foreground mb-4">
-                        Vou gerenciar as entregas do condominio
+                        Vou gerenciar as entregas do condomínio
                       </p>
                       <ul className="text-xs text-left space-y-1 text-gray-600 w-full">
                         <li className="flex items-center gap-2">
@@ -243,7 +243,7 @@ export default function RegisterPage() {
                         </li>
                         <li className="flex items-center gap-2">
                           <CheckCircle className="h-3 w-3 text-green-500" />
-                          Enviar notificacoes
+                          Enviar notificações
                         </li>
                       </ul>
                     </div>
@@ -271,7 +271,7 @@ export default function RegisterPage() {
                       <ul className="text-xs text-left space-y-1 text-gray-600 w-full">
                         <li className="flex items-center gap-2">
                           <Bell className="h-3 w-3 text-emerald-500" />
-                          Notificacoes de entrega
+                          Notificações de entrega
                         </li>
                         <li className="flex items-center gap-2">
                           <QrCode className="h-3 w-3 text-emerald-500" />
@@ -279,7 +279,7 @@ export default function RegisterPage() {
                         </li>
                         <li className="flex items-center gap-2">
                           <Clock className="h-3 w-3 text-emerald-500" />
-                          Historico completo
+                          Histórico completo
                         </li>
                       </ul>
                     </div>
@@ -290,7 +290,7 @@ export default function RegisterPage() {
 
             {/* Login Links */}
             <div className="text-center pt-4 text-sm text-muted-foreground">
-              <p>Ja possui conta?{' '}
+              <p>Já possui conta?{' '}
                 <Link href="/admin/login" className="text-primary hover:underline">Login Admin</Link>
                 {' '}ou{' '}
                 <Link href="/resident/login" className="text-primary hover:underline">Login Morador</Link>
@@ -303,7 +303,7 @@ export default function RegisterPage() {
         {step === 'details' && role === 'admin' && (
           <Card className="animate-slide-up">
             <CardHeader className="text-center pb-4">
-              <CardTitle className="text-xl">Dados do Condominio</CardTitle>
+              <CardTitle className="text-xl">Dados do Condomínio</CardTitle>
               <CardDescription>Configure em menos de 60 segundos</CardDescription>
             </CardHeader>
             <CardContent>
@@ -348,14 +348,14 @@ export default function RegisterPage() {
                 )}
 
                 <FormField
-                  label="Nome do Condominio"
+                  label="Nome do Condomínio"
                   error={errors.condominiumName?.message}
                   required
                   htmlFor="condominiumName"
                 >
                   <Input
                     id="condominiumName"
-                    placeholder="Ex: Condominio Jardins"
+                    placeholder="Ex: Condomínio Jardins"
                     {...register('condominiumName')}
                     error={!!errors.condominiumName}
                     disabled={isLoading}
@@ -363,7 +363,7 @@ export default function RegisterPage() {
                 </FormField>
 
                 <FormField
-                  label="Seu Nome"
+                  label="Seu nome"
                   error={errors.adminName?.message}
                   required
                   htmlFor="adminName"
@@ -402,7 +402,7 @@ export default function RegisterPage() {
                   <Input
                     id="password"
                     type="password"
-                    placeholder="Minimo 6 caracteres"
+                    placeholder="Mínimo 8 caracteres"
                     {...register('password')}
                     error={!!errors.password}
                     disabled={isLoading}
@@ -432,7 +432,7 @@ export default function RegisterPage() {
                       </>
                     ) : (
                       <>
-                        Criar Conta
+                        Criar conta
                         <ArrowRight className="h-4 w-4 ml-2" />
                       </>
                     )}
@@ -454,10 +454,10 @@ export default function RegisterPage() {
               {/* Steps visuais */}
               <div className="grid gap-4">
                 {[
-                  { icon: Building2, text: 'Seu sindico cadastra o condominio', color: 'blue' },
+                  { icon: Building2, text: 'Seu síndico cadastra o condomínio', color: 'blue' },
                   { icon: User, text: 'Ele adiciona seu apartamento', color: 'indigo' },
-                  { icon: Mail, text: 'Voce recebe o codigo por email', color: 'purple' },
-                  { icon: Bell, text: 'Acessa e recebe notificacoes!', color: 'green' },
+                  { icon: Mail, text: 'Você recebe o código por email', color: 'purple' },
+                  { icon: Bell, text: 'Acessa e recebe notificações!', color: 'green' },
                 ].map((item, idx) => (
                   <div key={idx} className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
                     <div className={`h-10 w-10 rounded-full bg-${item.color}-100 flex items-center justify-center flex-shrink-0`}>
@@ -473,7 +473,7 @@ export default function RegisterPage() {
                 <Link href="/resident/login">
                   <Button className="w-full gap-2" size="lg">
                     <Mail className="h-4 w-4" />
-                    Ja tenho codigo de acesso
+                    Já tenho código de acesso
                   </Button>
                 </Link>
 
@@ -500,13 +500,13 @@ export default function RegisterPage() {
                   ) : (
                     <>
                       <Copy className="h-4 w-4" />
-                      Copiar email para enviar ao sindico
+                      Copiar email para enviar ao síndico
                     </>
                   )}
                 </Button>
 
                 <p className="text-xs text-center text-muted-foreground">
-                  Envie o email copiado para seu sindico sugerindo o sistema
+                  Envie o email copiado para seu síndico sugerindo o sistema
                 </p>
               </div>
 
@@ -536,7 +536,7 @@ export default function RegisterPage() {
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900">🎉 Conta criada com sucesso!</h2>
                   <p className="text-muted-foreground mt-2">
-                    Seu condominio <strong>{formValues.condominiumName}</strong> esta pronto
+                    Seu condomínio <strong>{formValues.condominiumName}</strong> está pronto
                   </p>
                 </div>
 
@@ -544,7 +544,7 @@ export default function RegisterPage() {
                 <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-6 max-w-md mx-auto">
                   <div className="flex items-center justify-center gap-2 mb-3">
                     <Sparkles className="h-5 w-5 text-green-600" />
-                    <h3 className="font-bold text-green-900">Trial Gratuito Ativado!</h3>
+                    <h3 className="font-bold text-green-900">Período de teste ativado</h3>
                   </div>
                   <div className="space-y-2">
                     <p className="text-sm text-green-800">
@@ -563,7 +563,7 @@ export default function RegisterPage() {
                       </strong>
                     </p>
                     <p className="text-xs text-green-600 mt-2">
-                      ✅ Sem cartao de credito necessario
+                      ✅ Sem cartão de crédito
                       <br />
                       ✅ Cancele a qualquer momento
                       <br />
@@ -574,7 +574,7 @@ export default function RegisterPage() {
 
                 {/* Checklist de próximos passos */}
                 <div className="bg-gray-50 rounded-lg p-6 text-left max-w-md mx-auto">
-                  <h3 className="font-semibold mb-4">Proximos passos:</h3>
+                  <h3 className="font-semibold mb-4">Próximos passos</h3>
                   <ul className="space-y-3">
                     <li className="flex items-start gap-3">
                       <div className="h-6 w-6 rounded border-2 border-gray-300 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -592,22 +592,14 @@ export default function RegisterPage() {
                       <div className="h-6 w-6 rounded border-2 border-gray-300 flex items-center justify-center flex-shrink-0 mt-0.5">
                         <span className="text-xs text-gray-400">3</span>
                       </div>
-                      <span className="text-sm">Explorar recursos do trial</span>
+                      <span className="text-sm">Explorar recursos do plano</span>
                     </li>
                   </ul>
                 </div>
 
-                {/* Social Proof */}
-                <div className="bg-blue-50 rounded-lg p-4 max-w-md mx-auto">
-                  <p className="text-sm text-blue-800 italic">
-                    &quot;Reduzimos 80% do tempo gasto na portaria com gestao de entregas&quot;
-                  </p>
-                  <p className="text-xs text-blue-600 mt-2">— Joao Silva, Sindico em SP</p>
-                </div>
-
                 <Link href="/admin?firstLogin=true">
                   <Button size="lg" className="gap-2">
-                    Acessar Dashboard
+                    Acessar painel
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>

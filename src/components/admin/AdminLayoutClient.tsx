@@ -24,7 +24,8 @@ export function AdminLayoutClient({ user, children }: AdminLayoutClientProps) {
       {/* Mobile Header */}
       <AdminMobileHeader
         showBack={isDetailPage}
-        notificationCount={2}
+        showSearch={false}
+        showNotifications={false}
       />
 
       {/* Main Content */}

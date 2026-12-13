@@ -286,7 +286,7 @@ export async function sendCodeRecoveryEmail(params: SendCodeRecoveryParams) {
             </div>
 
             <p style="margin-top: 25px;">
-              Acesse o sistema em: <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://chegou-entrega.vercel.app'}/resident/login" style="color: #667eea;">Fazer Login</a>
+              Acesse o sistema em: <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://chegouentrega.com.br'}/resident/login" style="color: #667eea;">Fazer Login</a>
             </p>
           </div>
 

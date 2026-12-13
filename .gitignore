@@ -48,3 +48,9 @@ nul
 .claude_settings.json
 
 .vercel
+
+# Credentials and environment backups
+.env*
+!.env.example
+!.env.production.example
+*.env.bak

@@ -46,7 +46,9 @@ export async function POST(request: NextRequest) {
     // Find delivery with this QR code
     const delivery = await prisma.delivery.findFirst({
       where: {
-        qrCodeUnique: qrCodeUnique,
+        qrCodeUnique,
+        condominiumId: session.condominiumId,
+        apartmentId: session.apartmentId,
       },
       include: {
         apartment: {
@@ -106,6 +108,9 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'P2025') {
+      return NextResponse.json({ error: 'Retirada já registrada.' }, { status: 409 });
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: error.errors[0].message },

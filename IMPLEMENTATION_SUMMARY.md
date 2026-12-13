@@ -127,7 +127,7 @@ The delivery notification email includes:
 ## 📝 Environment Variables Required
 
 ```env
-RESEND_API_KEY=re_K9ahQQVK_3ccbHrnyrHVZnQpyBtEGdNE1
+RESEND_API_KEY=CONFIGURE_NO_PROVEDOR
 RESEND_FROM="Chegou Entrega <onboarding@resend.dev>"
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```

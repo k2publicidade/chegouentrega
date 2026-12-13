@@ -56,7 +56,7 @@ SUPABASE_SERVICE_ROLE_KEY="sua-service-role-key"
 
 ```
 Nome: DATABASE_URL
-Valor: postgresql://postgres:SUA_SENHA@db.xxxxx.supabase.co:5432/postgres?sslmode=require
+Valor: CONFIGURE_NO_PROVEDOR
 Ambientes: ✓ Production ✓ Preview ✓ Development
 ```
 

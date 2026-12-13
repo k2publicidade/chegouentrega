@@ -34,16 +34,15 @@ const navItems = [
   { id: "home", title: "Início", href: "/resident", icon: Home },
   { id: "history", title: "Histórico", href: "/resident#historico", icon: Clock },
   { id: "scan", title: "Escanear", href: "#scan", icon: ScanLine, isMain: true },
-  { id: "deliveries", title: "Entregas", href: "/resident", icon: Package },
+  { id: "deliveries", title: "Entregas", href: "/resident#encomendas", icon: Package },
   { id: "menu", title: "Menu", href: "#menu", icon: Menu },
 ];
 
 const drawerItems = [
   { title: "Início", href: "/resident", icon: Home },
-  { title: "Minhas Entregas", href: "/resident", icon: Package },
+  { title: "Minhas Entregas", href: "/resident#encomendas", icon: Package },
   { title: "Escanear QR Code", href: "/resident/scan", icon: ScanLine },
-  { divider: true },
-  { title: "Ajuda", href: "/resident/help", icon: HelpCircle },
+
 ];
 
 export const ResidentMobileNav = memo(function ResidentMobileNav({

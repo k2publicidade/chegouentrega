@@ -13,28 +13,28 @@ Clique no seu projeto `chegouentrega` > Settings > Environment Variables
 #### ✅ Variável 1: DATABASE_URL
 ```
 Nome: DATABASE_URL
-Valor: postgresql://postgres:Frajola%40212@db.ymwkhihsvkrxqqbizpbm.supabase.co:5432/postgres?sslmode=require
+Valor: CONFIGURE_NO_PROVEDOR
 Ambientes: ✓ Production ✓ Preview ✓ Development
 ```
 
 #### ✅ Variável 2: JWT_SECRET
 ```
 Nome: JWT_SECRET
-Valor: prod-secret-2026-ChegouEntrega-JWT-Main-Key-Secure
+Valor: GERAR_SEGREDO_ALEATORIO
 Ambientes: ✓ Production ✓ Preview ✓ Development
 ```
 
 #### ✅ Variável 3: JWT_REFRESH_SECRET
 ```
 Nome: JWT_REFRESH_SECRET
-Valor: prod-refresh-2026-ChegouEntrega-JWT-Refresh-Key-Secure
+Valor: CONFIGURE_NO_PROVEDOR
 Ambientes: ✓ Production ✓ Preview ✓ Development
 ```
 
 #### ✅ Variável 4: RESEND_API_KEY
 ```
 Nome: RESEND_API_KEY
-Valor: re_K9ahQQVK_3ccbHrnyrHVZnQpyBtEGdNE1
+Valor: CONFIGURE_NO_PROVEDOR
 Ambientes: ✓ Production ✓ Preview ✓ Development
 ```
 
@@ -48,14 +48,14 @@ Ambientes: ✓ Production ✓ Preview ✓ Development
 #### ✅ Variável 6: NEXT_PUBLIC_SUPABASE_URL
 ```
 Nome: NEXT_PUBLIC_SUPABASE_URL
-Valor: https://ymwkhihsvkrxqqbizpbm.supabase.co
+Valor: https://seu-projeto.supabase.co
 Ambientes: ✓ Production ✓ Preview ✓ Development
 ```
 
 #### ✅ Variável 7: NEXT_PUBLIC_SUPABASE_ANON_KEY
 ```
 Nome: NEXT_PUBLIC_SUPABASE_ANON_KEY
-Valor: sb_publishable_ffHDS1A57LlLW4hE8YE6Wg_2My2Orz7
+Valor: CONFIGURE_NO_PROVEDOR
 Ambientes: ✓ Production ✓ Preview ✓ Development
 ```
 

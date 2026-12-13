@@ -74,7 +74,7 @@ export default function ForgotCodePage() {
               <h2 className="text-xl font-bold">Verifique seu Email!</h2>
               <p className="text-muted-foreground">
                 Se o email <strong>{emailSent}</strong> estiver cadastrado no sistema,
-                voce recebera um novo codigo de acesso.
+                você receberá seu código de acesso.
               </p>
               <div className="bg-blue-50 p-4 rounded-lg text-sm text-blue-800 text-left">
                 <p className="font-medium mb-2">Dicas:</p>
@@ -168,7 +168,7 @@ export default function ForgotCodePage() {
                     Enviando...
                   </>
                 ) : (
-                  'Enviar Novo Codigo'
+                  'Reenviar código'
                 )}
               </Button>
             </form>
@@ -181,7 +181,7 @@ export default function ForgotCodePage() {
                   <p className="font-medium text-foreground">Prefere falar com a portaria?</p>
                   <p className="text-muted-foreground mt-1">
                     Entre em contato com a administracao do seu condominio
-                    para solicitar um novo codigo de acesso.
+                    para solicitar seu código de acesso.
                   </p>
                 </div>
               </div>

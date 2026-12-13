@@ -1,3 +1,4 @@
+import { publicApiRateLimiter, getClientIp } from '@/lib/rate-limiter';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
@@ -7,6 +8,8 @@ export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
   try {
+    const check = await publicApiRateLimiter.consume('recover:' + getClientIp(request.headers));
+    if (!check.allowed) return NextResponse.json({ error: 'Aguarde antes de tentar novamente.' }, { status: 429 });
     const body = await request.json();
     const { email } = body;
 
@@ -29,7 +32,8 @@ export async function POST(request: NextRequest) {
     // Find apartment by resident email
     const apartment = await prisma.apartment.findFirst({
       where: {
-        residentEmail: email.toLowerCase().trim(),
+        residentEmail: { equals: email.toLowerCase().trim(), mode: 'insensitive' },
+        condominium: { active: true },
         active: true,
       },
       include: {
@@ -39,25 +43,18 @@ export async function POST(request: NextRequest) {
 
     // Always return success for security (don't reveal if email exists)
     // But only send email if apartment found
-    if (apartment && apartment.condominium) {
-      // Generate new 6-digit access code
-      const newAccessCode = Math.floor(100000 + Math.random() * 900000).toString();
-
-      // Update apartment with new code
-      await prisma.apartment.update({
-        where: { id: apartment.id },
-        data: { accessCode: newAccessCode },
-      });
-
+    // Re-send the current code. An unauthenticated request must never
+    // invalidate the resident's only login method.
+    if (apartment?.accessCode && apartment.residentEmail) {
       // Send recovery email (dynamic import to prevent build-time analysis)
       try {
         const { sendCodeRecoveryEmail } = await import('@/lib/email');
         await sendCodeRecoveryEmail({
-          to: email,
+          to: apartment.residentEmail,
           residentName: apartment.residentName || 'Morador',
           apartmentNumber: apartment.number,
           apartmentBlock: apartment.block || undefined,
-          accessCode: newAccessCode,
+          accessCode: apartment.accessCode,
           condominiumName: apartment.condominium.name,
         });
         console.log(`Recovery code sent to ${email}`);
@@ -65,15 +62,10 @@ export async function POST(request: NextRequest) {
         console.error('Failed to send recovery email:', emailError);
         // Don't fail the request, just log the error
       }
-    } else {
-      // Log for debugging but don't reveal to user
-      console.log(`Recovery requested for unknown email: ${email}`);
     }
-
-    // Always return success message
     return NextResponse.json({
       success: true,
-      message: 'Se o email estiver cadastrado, voce recebera um novo codigo de acesso.',
+      message: 'Se o email estiver cadastrado, voce recebera seu código de acesso.',
     });
   } catch (error: any) {
     console.error('Forgot code error:', error);

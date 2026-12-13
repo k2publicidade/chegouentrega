@@ -43,8 +43,7 @@ const drawerItems = [
   { title: "Apartamentos", href: "/admin/apartments", icon: Building2 },
   { title: "Assinatura", href: "/admin/billing", icon: CreditCard },
   { title: "Configurações", href: "/admin/settings", icon: Settings },
-  { divider: true },
-  { title: "Suporte", href: "/admin/support", icon: HelpCircle },
+
 ];
 
 export const AdminMobileNav = memo(function AdminMobileNav({ user }: AdminMobileNavProps) {

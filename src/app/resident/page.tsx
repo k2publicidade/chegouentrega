@@ -347,7 +347,7 @@ export default function ResidentDashboardPage() {
                                 <div className="absolute -bottom-0.5 -right-0.5 h-4 w-4 bg-green-500 border-2 border-white rounded-full shadow-sm" />
                             </motion.div>
                             <div className="min-w-0">
-                                <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight truncate">
+                                <h1 className="text-xl md:text-2xl font-semibold text-slate-900 tracking-tight truncate">
                                     {session?.residentName?.split(' ')[0] || 'Morador'}
                                 </h1>
                                 <div className="flex items-center gap-1.5 text-slate-500 font-bold text-[10px] md:text-xs uppercase tracking-wider">
@@ -425,31 +425,31 @@ export default function ResidentDashboardPage() {
                     onScanClick={() => setShowScanner(true)}
                 />
 
-                {/* Gamification Card */}
-                <GamificationCard
-                    stats={stats ? {
-                        totalPickups: stats.totalPickups,
-                        fastestPickupFormatted: stats.fastestPickupFormatted,
-                        currentStreak: stats.currentStreak,
-                        badge: stats.badge,
-                        badgeName: stats.badgeName,
-                        nextBadge: stats.nextBadge
-                    } : null}
-                    isLoading={statsLoading}
-                />
+                <DashboardEntranceItem className="relative isolate overflow-hidden rounded-2xl bg-ink p-6 text-white sm:p-8">
+                    <div aria-hidden className="ce-blueprint absolute inset-y-0 right-0 -z-10 w-1/2" />
+                    <p className="mb-2 font-mono text-xs text-blue-200">{session?.condominiumName} · Apto {session?.apartmentNumber}</p>
+                    <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+                        {pendingDeliveries.length === 0 ? 'Nenhuma retirada pendente' : pendingDeliveries.length === 1 ? 'Uma encomenda na portaria' : pendingDeliveries.length + ' encomendas na portaria'}
+                    </h2>
+                    {pendingDeliveries.length > 0 ?
+                        <button onClick={() => setShowScanner(true)} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-ink transition motion-safe:active:scale-95 hover:bg-blue-50">
+                            <ScanLine size={18}/> Ler QR Code na portaria
+                        </button> :
+                        <p className="mt-2 text-sm text-blue-100">As próximas entregas vão aparecer nesta tela.</p>}
+                </DashboardEntranceItem>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10">
                     <DashboardEntranceItem className="lg:col-span-8 space-y-8 md:space-y-10">
                         {/* New Deliveries Section */}
-                        <section className="space-y-6">
+                        <section id="encomendas" className="scroll-mt-24 space-y-6">
                             <div className="flex items-center justify-between px-1">
                                 <div className="space-y-0.5">
-                                    <h2 className="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-2.5">
+                                    <h2 className="text-xl md:text-2xl font-semibold text-slate-900 flex items-center gap-2.5">
                                         <Package className="h-6 w-6 md:h-7 md:w-7 text-primary" />
                                         Encomendas
                                     </h2>
-                                    <p className="text-slate-400 font-bold text-xs md:text-sm uppercase tracking-widest">
-                                        {pendingDeliveries.length} volumes pendentes
+                                    <p className="text-slate-500 font-bold text-xs md:text-sm uppercase tracking-widest">
+                                        {pendingDeliveries.length === 1 ? '1 volume pendente' : pendingDeliveries.length + ' volumes pendentes'}
                                     </p>
                                 </div>
                                 <Button
@@ -466,20 +466,20 @@ export default function ResidentDashboardPage() {
                             <div className="flex items-center gap-3 px-4 py-3 bg-white border border-slate-100 shadow-soft rounded-2xl">
                                 <div className={`h-2 w-2 rounded-full ${isPolling ? 'bg-green-500 animate-pulse' : 'bg-slate-300'}`} />
                                 <div className="flex-1">
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 leading-none mb-1">Status</p>
+                                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-300 leading-none mb-1">Status</p>
                                     <p className="text-xs font-bold text-slate-600">
                                         {isPolling ? 'Tempo real' : 'Atualização desat.'}
                                     </p>
                                 </div>
                                 <div className="text-right mr-2">
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 leading-none mb-1">Última</p>
+                                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-300 leading-none mb-1">Última</p>
                                     <p className="text-xs font-mono font-bold text-slate-500 italic">
                                         {lastUpdated.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                                     </p>
                                 </div>
                                 <button
                                     onClick={() => setIsPolling(!isPolling)}
-                                    className={`p-2 rounded-lg transition-colors ${isPolling ? 'bg-green-50 text-green-600' : 'bg-slate-50 text-slate-400'}`}
+                                    className={`p-2 rounded-lg transition-colors ${isPolling ? 'bg-green-50 text-green-600' : 'bg-slate-50 text-slate-500'}`}
                                 >
                                     <RefreshCw className="h-4 w-4" />
                                 </button>
@@ -499,10 +499,11 @@ export default function ResidentDashboardPage() {
                             )}
                         </section>
 
+                        {completedDeliveries.length === 0 && <p id="historico" className="scroll-mt-24 text-sm text-slate-600">Ainda não há retiradas no histórico.</p>}
                         {/* Recent History - Mobile Scrollable */}
                         {completedDeliveries.length > 0 && (
-                            <section className="space-y-6">
-                                <h3 className="text-lg md:text-xl font-black text-slate-900 px-1 flex items-center gap-3">
+                            <section id="historico" className="scroll-mt-24 space-y-6">
+                                <h3 className="text-lg md:text-xl font-semibold text-slate-900 px-1 flex items-center gap-3">
                                     <div className="h-2 w-2 rounded-full bg-slate-300" />
                                     Histórico
                                 </h3>
@@ -511,10 +512,10 @@ export default function ResidentDashboardPage() {
                                         <Card key={delivery.id} className="min-w-[280px] md:min-w-0 border-none bg-white shadow-soft hover:shadow-premium transition-all duration-300 rounded-[2rem] flex-shrink-0">
                                             <CardContent className="p-5 flex flex-col justify-between h-full">
                                                 <div className="flex justify-between items-start mb-4">
-                                                    <div className="font-black text-slate-800 font-mono text-xs md:text-sm tracking-tighter">
+                                                    <div className="font-semibold text-slate-800 font-mono text-xs md:text-sm tracking-tighter">
                                                         {delivery.trackingNumber}
                                                     </div>
-                                                    <div className="px-3 py-1 bg-slate-50 rounded-full text-[9px] font-black uppercase tracking-[0.15em] text-slate-400 border border-slate-100">
+                                                    <div className="px-3 py-1 bg-slate-50 rounded-full text-[9px] font-semibold uppercase tracking-[0.15em] text-slate-500 border border-slate-100">
                                                         Retirada
                                                     </div>
                                                 </div>
@@ -531,6 +532,19 @@ export default function ResidentDashboardPage() {
                     </DashboardEntranceItem>
 
                     <DashboardEntranceItem className="lg:col-span-4 space-y-6">
+                {/* Gamification Card */}
+                <GamificationCard
+                    stats={stats ? {
+                        totalPickups: stats.totalPickups,
+                        fastestPickupFormatted: stats.fastestPickupFormatted,
+                        currentStreak: stats.currentStreak,
+                        badge: stats.badge,
+                        badgeName: stats.badgeName,
+                        nextBadge: stats.nextBadge
+                    } : null}
+                    isLoading={statsLoading}
+                />
+
                         {/* Condominium Stats */}
                         <CondominiumStats
                             stats={stats ? {
@@ -543,15 +557,15 @@ export default function ResidentDashboardPage() {
 
                         {/* Quick Validation Action - App Card Style */}
                         <section className="md:sticky md:top-28 space-y-6">
-                            <Card className="border-none bg-slate-900 shadow-uplift rounded-[2.5rem] overflow-hidden">
+                            <Card className="border-none bg-slate-900 shadow-uplift rounded-2xl overflow-hidden">
                                 <CardContent className="p-8 space-y-8 relative overflow-hidden">
                                     <div className="absolute top-0 right-0 -mr-20 -mt-20 w-48 h-48 bg-primary/20 rounded-full blur-3xl" />
 
                                     <div className="space-y-2 relative z-10">
-                                        <h2 className="text-2xl font-black text-white tracking-tight leading-tight">
+                                        <h2 className="text-2xl font-semibold text-white tracking-tight leading-tight">
                                             Está na portaria?
                                         </h2>
-                                        <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">
+                                        <p className="text-slate-500 font-bold text-xs uppercase tracking-widest">
                                             Libere sua encomenda agora
                                         </p>
                                     </div>
@@ -561,13 +575,13 @@ export default function ResidentDashboardPage() {
                                             <Input
                                                 value={validationCode}
                                                 onChange={(e) => setValidationCode(e.target.value)}
-                                                placeholder="Código CT-..."
+                                                aria-label="Código da encomenda" placeholder="Código CT-..."
                                                 className="h-14 bg-white/5 border-white/10 text-white placeholder:text-slate-600 rounded-2xl font-mono text-center text-lg focus:ring-primary focus:border-primary/50 transition-all pr-12"
                                                 disabled={isValidating}
                                             />
                                             <button
                                                 type="button"
-                                                onClick={handlePaste}
+                                                aria-label="Colar código" onClick={handlePaste}
                                                 className="absolute right-3 top-1/2 -translate-y-1/2 p-2 hover:bg-white/10 rounded-xl transition-colors text-slate-500"
                                             >
                                                 <ClipboardPaste className="h-5 w-5" />
@@ -576,14 +590,14 @@ export default function ResidentDashboardPage() {
                                         <Button
                                             type="submit"
                                             disabled={!validationCode.trim() || isValidating}
-                                            className="w-full h-14 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-black text-lg shadow-xl shadow-blue-900/40 transition-all tap-feedback"
+                                            className="w-full h-14 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-semibold text-lg shadow-xl shadow-blue-900/40 transition-all tap-feedback"
                                         >
                                             {isValidating ? (
                                                 <Loader2 className="h-6 w-6 animate-spin text-white" />
                                             ) : (
                                                 <>
                                                     <CheckCircle className="h-5 w-5 mr-3" />
-                                                    Validar Retirada
+                                                    Validar retirada
                                                 </>
                                             )}
                                         </Button>
@@ -591,7 +605,7 @@ export default function ResidentDashboardPage() {
 
                                     <div className="flex items-center gap-4 relative z-10">
                                         <div className="flex-1 h-px bg-white/10" />
-                                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-600">ou</span>
+                                        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-600">ou</span>
                                         <div className="flex-1 h-px bg-white/10" />
                                     </div>
 
@@ -611,7 +625,7 @@ export default function ResidentDashboardPage() {
                                     <AlertCircle className="h-5 w-5 text-blue-600" />
                                 </div>
                                 <div>
-                                    <p className="font-black text-blue-900 text-[10px] uppercase tracking-widest mb-1">Dica Pro</p>
+                                    <p className="font-semibold text-blue-900 text-[10px] uppercase tracking-widest mb-1">Dica Pro</p>
                                     <p className="text-blue-700/70 text-xs font-bold leading-relaxed">
                                         Mantenha seu app aberto na portaria para uma retirada ultra-rápida.
                                     </p>
@@ -645,10 +659,10 @@ export default function ResidentDashboardPage() {
                                     <CardContent className="p-8 sm:p-10 space-y-8">
                                         <div className="flex items-center justify-between">
                                             <div className="space-y-0.5">
-                                                <h2 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Confirmação</h2>
-                                                <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">Verifique os dados abaixo</p>
+                                                <h2 className="text-2xl md:text-3xl font-semibold text-slate-900 tracking-tight">Confirmação</h2>
+                                                <p className="text-slate-500 font-bold text-xs uppercase tracking-widest">Verifique os dados abaixo</p>
                                             </div>
-                                            <button onClick={() => setShowConfirmation(false)} disabled={isConfirming} className="p-3 bg-slate-50 text-slate-400 hover:text-slate-600 rounded-2xl transition-colors tap-feedback">
+                                            <button onClick={() => setShowConfirmation(false)} disabled={isConfirming} className="p-3 bg-slate-50 text-slate-500 hover:text-slate-600 rounded-2xl transition-colors tap-feedback">
                                                 <X className="h-6 w-6" />
                                             </button>
                                         </div>
@@ -656,26 +670,26 @@ export default function ResidentDashboardPage() {
                                         <div className="bg-slate-50/80 rounded-[2rem] p-6 md:p-8 space-y-6 border border-slate-100">
                                             <div className="grid grid-cols-2 gap-y-6 gap-x-8">
                                                 <div className="space-y-0.5">
-                                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">Rastreio</p>
+                                                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-300">Rastreio</p>
                                                     <p className="font-bold text-slate-800 font-mono text-sm tracking-tight">{deliveryPreview.trackingNumber}</p>
                                                 </div>
                                                 <div className="space-y-0.5 text-right">
-                                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">Tamanho</p>
+                                                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-300">Tamanho</p>
                                                     <p className="font-bold text-slate-800 text-sm tracking-tight">{sizeLabels[deliveryPreview.sizeType] || deliveryPreview.sizeType}</p>
                                                 </div>
                                                 <div className="space-y-0.5">
-                                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">Chegada</p>
+                                                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-300">Chegada</p>
                                                     <p className="font-bold text-slate-800 text-sm tracking-tight">{formatDate(deliveryPreview.arrivalDate)}</p>
                                                 </div>
                                                 <div className="space-y-0.5 text-right">
-                                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">Local</p>
+                                                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-300">Local</p>
                                                     <p className="font-bold text-slate-800 text-sm tracking-tight">Apt {deliveryPreview.apartment.number}</p>
                                                 </div>
                                             </div>
 
                                             {deliveryPreview.notes && (
                                                 <div className="pt-5 border-t border-slate-200">
-                                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-300 mb-1">Anotação</p>
+                                                    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-300 mb-1">Anotação</p>
                                                     <p className="text-slate-500 font-medium italic text-sm leading-relaxed">&quot;{deliveryPreview.notes}&quot;</p>
                                                 </div>
                                             )}
@@ -700,7 +714,7 @@ export default function ResidentDashboardPage() {
                                             <Button
                                                 onClick={confirmPickup}
                                                 disabled={isConfirming}
-                                                className="flex-2 h-14 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-black text-lg shadow-xl shadow-blue-100 transition-all tap-feedback"
+                                                className="flex-2 h-14 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-semibold text-lg shadow-xl shadow-blue-100 transition-all tap-feedback"
                                             >
                                                 {isConfirming ? (
                                                     <Loader2 className="h-6 w-6 animate-spin" />
@@ -725,7 +739,7 @@ export default function ResidentDashboardPage() {
                             className="fixed inset-0 z-[110] bg-black flex flex-col"
                         >
                             <div className="p-6 flex justify-between items-center bg-black/40 backdrop-blur-md relative z-10">
-                                <h3 className="text-white font-black uppercase tracking-[0.2em] text-sm">Escaneando...</h3>
+                                <h3 className="text-white font-semibold uppercase tracking-[0.2em] text-sm">Escaneando...</h3>
                                 <button onClick={() => setShowScanner(false)} className="p-3 bg-white/10 text-white rounded-2xl tap-feedback">
                                     <X className="h-6 w-6" />
                                 </button>
@@ -779,7 +793,7 @@ export default function ResidentDashboardPage() {
                         className="h-10 w-auto opacity-30 grayscale hover:opacity-50 hover:grayscale-0 transition-all duration-500"
                     />
                 </div>
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-slate-500">
                     © 2026 Chegou Entrega • Sistema de Logística Premium
                 </p>
             </footer>

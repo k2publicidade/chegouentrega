@@ -24,52 +24,45 @@ const enter = (delay: number, rise?: number) =>
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden bg-paper pb-20 pt-32 sm:pt-40 lg:pb-28">
-      {/* O caderno de portaria que o produto aposenta: pautas ao fundo, sumindo para baixo */}
-      <div
-        aria-hidden
-        className="ce-ruled pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black_30%,transparent_90%)]"
-      />
-
-      <div className={cn(container, "relative grid items-center gap-16 lg:grid-cols-12 lg:gap-10")}>
-        <div className="lg:col-span-7">
-          <p className={cn(eyebrow, "ce-enter-fade text-slate-500")}>Gestão de encomendas para condomínios</p>
+    <section className="ce-hero relative overflow-hidden pb-16 pt-24 sm:pt-32 lg:pb-24 lg:pt-36">
+      <div className={cn(container, "relative grid items-center gap-12 lg:grid-cols-2 lg:gap-14")}>
+        <div className="min-w-0">
+          <p className={cn(eyebrow, "ce-enter-fade text-slate-500")}>Encomendas em condomínios</p>
 
           <h1
-            className="ce-enter mt-6 font-display text-[clamp(3.25rem,10vw,6.5rem)] font-semibold leading-[0.92] tracking-[-0.04em] text-ink"
+            className="ce-enter mt-6 font-display text-[clamp(3.6rem,8.2vw,6.8rem)] font-semibold leading-[0.92] tracking-[-0.04em] text-ink"
             style={enter(0, 16)}
           >
             Chegou.
             <br />
             Avisou.
             <br />
-            <span className="text-primary">Entregou.</span>
+            <span className="text-blue-700">Entregou.</span>
           </h1>
 
           <p
-            className="ce-enter mt-8 max-w-xl text-pretty text-lg leading-relaxed text-slate-600 sm:text-xl"
+            className="ce-enter mt-6 max-w-md text-pretty text-base leading-relaxed text-slate-600 sm:text-lg"
             style={enter(80, 10)}
           >
-            A portaria registra a encomenda em segundos, o morador é avisado na hora e confirma a retirada
-            com um QR Code único. Sem caderno, sem pacote perdido.
+            A portaria registra a encomenda. O morador recebe um aviso por e-mail e confirma a retirada com um QR Code.
           </p>
 
-          <div className="ce-enter mt-10 flex flex-col gap-3 sm:flex-row sm:items-center" style={enter(140, 8)}>
+          <div className="ce-enter mt-7 flex flex-wrap gap-3 sm:flex-row sm:items-center" style={enter(140, 8)}>
             <Link href="/register" className={ctaPrimary}>
               Começar grátis
               <ArrowRight className={ctaArrow} aria-hidden />
             </Link>
             <Link href="#como-funciona" className={ctaGhost}>
-              Ver como funciona
+              Como funciona
             </Link>
           </div>
 
-          <p className="ce-enter-fade mt-6 text-sm text-slate-500" style={enter(200)}>
-            7 dias grátis · Sem cartão de crédito · Cancele quando quiser
+          <p className="ce-enter-fade mt-4 text-sm text-slate-500" style={enter(200)}>
+            7 dias grátis · Sem cartão de crédito
           </p>
         </div>
 
-        <div className="flex justify-center lg:col-span-5 lg:justify-end">
+        <div className="min-w-0">
           <DeliveryTicket />
         </div>
       </div>

@@ -12,7 +12,7 @@ export const getAdminProfile = cache(async () => {
     }
 
     const administrator = await prisma.administrator.findUnique({
-        where: { authUserId: user.id },
+        where: { authUserId: user.id, condominium: { active: true } },
         select: {
             id: true,
             authUserId: true,

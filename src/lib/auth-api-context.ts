@@ -44,7 +44,7 @@ export async function getAdminApiContext(request: NextRequest): Promise<AdminApi
     }
 
     const admin = await prisma.administrator.findUnique({
-        where: { authUserId: user.id },
+        where: { authUserId: user.id, condominium: { active: true } },
         select: {
             id: true,
             condominiumId: true,

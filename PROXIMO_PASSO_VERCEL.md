@@ -16,8 +16,8 @@ Você precisa adicionar 3 variáveis de ambiente no Vercel para **Production**:
 
 | Variável | Valor |
 |----------|-------|
-| `STRIPE_SECRET_KEY` | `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` |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | `pk_live_51RgRQ2Gr1ulKLu77ZFqTzELqdiT9y3xDYmJUQoP6zceBPUC8FoSh3bigmzSUoJTnBu4KpCegRUxa9qDQChmw9DpG00TDhILaWI` |
+| `STRIPE_SECRET_KEY` | `CONFIGURE_NO_PROVEDOR` |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | `CONFIGURE_NO_PROVEDOR` |
 | `STRIPE_WEBHOOK_SECRET` | *(ainda não configurado - veja passo 2)* |
 
 ---
@@ -49,11 +49,11 @@ Se tiver o Vercel CLI instalado:
 ```bash
 # 1. Adicionar STRIPE_SECRET_KEY
 vercel env add STRIPE_SECRET_KEY production
-# Cole: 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
+# Cole: CONFIGURE_NO_PROVEDOR
 
 # 2. Adicionar NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 vercel env add NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY production
-# Cole: pk_live_51RgRQ2Gr1ulKLu77ZFqTzELqdiT9y3xDYmJUQoP6zceBPUC8FoSh3bigmzSUoJTnBu4KpCegRUxa9qDQChmw9DpG00TDhILaWI
+# Cole: CONFIGURE_NO_PROVEDOR
 
 # 3. Redesploy
 vercel --prod

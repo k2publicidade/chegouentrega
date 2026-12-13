@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
 
         // Check if user exists in Administrator table
         const admin = await prisma.administrator.findUnique({
-            where: { authUserId: user.id },
+            where: { authUserId: user.id, condominium: { active: true } },
             select: {
                 id: true,
                 email: true,
@@ -30,13 +30,6 @@ export async function GET(request: NextRequest) {
         });
 
         if (!admin) {
-            console.warn(`Auth check: No administrator found for authUserId: ${user.id}, email: ${user.email}`);
-            // Debug: Check if there are any administrators at all
-            const allAdmins = await prisma.administrator.findMany({
-                select: { authUserId: true, email: true, active: true }
-            });
-            console.log(`Available administrators in database: ${JSON.stringify(allAdmins)}`);
-
             return NextResponse.json({
                 isAdmin: false,
                 error: 'Administrator record not found'

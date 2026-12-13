@@ -17,42 +17,39 @@ export type RegisterResult =
     | { incompleteRegistration: true; message: string };
 
 export async function registerAdmin(formData: FormData): Promise<RegisterResult> {
-    console.log('[REGISTER ACTION] Starting registration process...');
 
     const condominiumName = formData.get('condominiumName') as string;
     const adminName = formData.get('adminName') as string;
-    const email = formData.get('email') as string;
+    const email = String(formData.get('email') || '').trim().toLowerCase();
     const password = formData.get('password') as string;
 
-    console.log('[REGISTER ACTION] Form data:', { condominiumName, adminName, email, hasPassword: !!password });
 
     if (!condominiumName || !adminName || !email || !password) {
-        console.log('[REGISTER ACTION] Validation failed - missing fields');
         return { error: 'Todos os campos sao obrigatorios', errorType: 'VALIDATION' };
     }
 
+    if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 8 || !condominiumName.trim() || !adminName.trim()) {
+        return { error: 'Confira os dados e use uma senha com pelo menos 8 caracteres.', errorType: 'VALIDATION' };
+    }
+
     // Verificar se ja existe admin no Prisma com este email
-    console.log('[REGISTER ACTION] Checking for existing admin...');
     const existingAdmin = await prisma.administrator.findUnique({
         where: { email },
         select: { id: true, active: true }
     });
 
     if (existingAdmin) {
-        console.log('[REGISTER ACTION] Email already in use');
         return {
             error: 'Este email ja esta cadastrado como administrador. Tente fazer login.',
             errorType: 'EMAIL_IN_USE'
         };
     }
 
-    console.log('[REGISTER ACTION] Creating Supabase client...');
     const supabase = createClient();
 
     // 1. SignUp in Supabase Auth
     let authUser = null;
 
-    console.log('[REGISTER ACTION] Attempting Supabase signup...');
     const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
@@ -65,10 +62,8 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
     });
 
     if (signUpError) {
-        console.log('[REGISTER ACTION] Supabase signup error:', signUpError.message, signUpError.status);
         // Se usuario ja existe no Supabase mas NAO existe no Prisma = CADASTRO INCOMPLETO
         if (signUpError.message.includes('already registered') || signUpError.status === 400) {
-            console.log('[REGISTER ACTION] Detected incomplete registration for:', email);
 
             // Tentar fazer login para verificar se a senha e a mesma
             const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
@@ -101,11 +96,9 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
 
 
     try {
-        console.log('[REGISTER ACTION] Starting database transaction...');
         // 2. Create Condominium, Admin, and Trial Subscription in DB
         // ALL registrations MUST be administrators with full privileges
         const result = await prisma.$transaction(async (tx) => {
-            console.log('[REGISTER ACTION] Creating condominium...');
             const condominium = await tx.condominium.create({
                 data: {
                     name: condominiumName,
@@ -114,7 +107,6 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
                 },
             });
 
-            console.log('[REGISTER ACTION] Creating administrator...');
             const admin = await tx.administrator.create({
                 data: {
                     name: adminName,
@@ -126,7 +118,6 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
             });
 
             // 3. Get Basic plan (or first active plan)
-            console.log('[REGISTER ACTION] Finding Basic plan for trial...');
             const basicPlan = await tx.subscriptionPlan.findFirst({
                 where: {
                     isActive: true,
@@ -143,7 +134,6 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
             }
 
             // 4. Create trial subscription (7 days)
-            console.log('[REGISTER ACTION] Creating 7-day trial subscription...');
             const now = new Date();
             const trialEndDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 dias
 
@@ -160,7 +150,6 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
                 },
             });
 
-            console.log('[REGISTER ACTION] Transaction completed successfully');
             return { condominium, admin, subscription, plan: basicPlan };
         });
 
@@ -174,7 +163,6 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
         }
 
         // 4. Send welcome email
-        console.log('[REGISTER ACTION] Sending welcome email...');
         try {
             // Dynamic import to prevent build-time analysis
             const { sendWelcomeEmail } = await import('@/lib/email');
@@ -190,7 +178,6 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
                 }),
                 email,
             });
-            console.log('[REGISTER ACTION] Welcome email sent successfully');
         } catch (emailError) {
             // Don't fail registration if email fails - just log it
             console.error('[REGISTER ACTION] Failed to send welcome email:', emailError);
@@ -208,7 +195,6 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
             planName: result.plan.name,
             trialEndDate: result.subscription.currentPeriodEnd!.toISOString(),
         };
-        console.log('[REGISTER ACTION] Returning success result:', JSON.stringify(successResult, null, 2));
         return successResult;
     } catch (dbError: any) {
         console.error('Database Error:', dbError);
@@ -219,9 +205,6 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
             error: `Erro ao salvar dados no banco. Por favor, use "Esqueci minha senha" com o email ${email} para completar seu cadastro.`,
             errorType: 'DATABASE'
         };
-    } finally {
-        // Always disconnect to release connection back to pool
-        await prisma.$disconnect();
     }
 }
 
@@ -229,8 +212,13 @@ export async function registerAdmin(formData: FormData): Promise<RegisterResult>
 export async function completeIncompleteRegistration(formData: FormData): Promise<RegisterResult> {
     const condominiumName = formData.get('condominiumName') as string;
     const adminName = formData.get('adminName') as string;
-    const authUserId = formData.get('authUserId') as string;
-    const email = formData.get('email') as string;
+    const { data: { user } } = await createClient().auth.getUser();
+    if (!user?.email || user.id !== formData.get('authUserId') ||
+        user.email.toLowerCase() !== String(formData.get('email')).trim().toLowerCase()) {
+        return { error: 'Entre novamente para concluir o cadastro.', errorType: 'VALIDATION' };
+    }
+    const authUserId = user.id;
+    const email = String(formData.get('email') || '').trim().toLowerCase();
 
     if (!condominiumName || !adminName || !authUserId || !email) {
         return { error: 'Dados incompletos', errorType: 'VALIDATION' };
@@ -343,10 +331,8 @@ export async function completeIncompleteRegistration(formData: FormData): Promis
     } catch (dbError: any) {
         console.error('Complete registration error:', dbError);
         return {
-            error: `Erro ao completar cadastro: ${dbError.message || 'Erro desconhecido'}`,
+            error: 'Erro ao completar cadastro. Tente novamente.',
             errorType: 'DATABASE'
         };
-    } finally {
-        await prisma.$disconnect();
     }
 }

@@ -131,7 +131,7 @@
 4. Verify Resend API key is correct in `.env`
 
 ### Resend API Key Issues?
-- Current key: `re_K9ahQQVK_3ccbHrnyrHVZnQpyBtEGdNE1`
+- Current key: `CONFIGURE_NO_PROVEDOR`
 - Make sure it's active in your Resend dashboard
 - Check rate limits (free tier has limits)
 

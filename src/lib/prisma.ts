@@ -41,6 +41,10 @@ export function createTenantPrisma(condominiumId: string) {
     query: {
       // Apartment queries
       apartment: {
+        async count({ args, query }) {
+          args.where = { ...args.where, condominiumId };
+          return query(args);
+        },
         async findMany({ args, query }) {
           args.where = { ...args.where, condominiumId };
           return query(args);
@@ -50,12 +54,8 @@ export function createTenantPrisma(condominiumId: string) {
           return query(args);
         },
         async findUnique({ args, query }) {
-          // For findUnique, we check after the query
-          const result = await query(args);
-          if (result && result.condominiumId !== condominiumId) {
-            return null;
-          }
-          return result;
+          args.where = { ...args.where, condominiumId };
+          return query(args);
         },
         async create({ args, query }) {
           args.data = { ...args.data, condominiumId } as any;
@@ -89,6 +89,10 @@ export function createTenantPrisma(condominiumId: string) {
 
       // Delivery queries
       delivery: {
+        async count({ args, query }) {
+          args.where = { ...args.where, condominiumId };
+          return query(args);
+        },
         async findMany({ args, query }) {
           args.where = { ...args.where, condominiumId };
           return query(args);
@@ -98,11 +102,8 @@ export function createTenantPrisma(condominiumId: string) {
           return query(args);
         },
         async findUnique({ args, query }) {
-          const result = await query(args);
-          if (result && result.condominiumId !== condominiumId) {
-            return null;
-          }
-          return result;
+          args.where = { ...args.where, condominiumId };
+          return query(args);
         },
         async create({ args, query }) {
           args.data = { ...args.data, condominiumId } as any;

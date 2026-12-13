@@ -11,7 +11,7 @@ DATABASE_URL
 ```
 **Valor:**
 ```
-postgresql://postgres:Frajola%40212@db.ymwkhihsvkrxqqbizpbm.supabase.co:5432/postgres?sslmode=require
+postgresql://USER:PASSWORD@db.seu-projeto.supabase.co:5432/postgres?sslmode=require
 ```
 **Ambientes:** Production, Preview, Development
 
@@ -23,7 +23,7 @@ NEXT_PUBLIC_SUPABASE_URL
 ```
 **Valor:**
 ```
-https://ymwkhihsvkrxqqbizpbm.supabase.co
+https://seu-projeto.supabase.co
 ```
 **Ambientes:** Production, Preview, Development
 
@@ -35,7 +35,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY
 ```
 **Valor:**
 ```
-sb_publishable_ffHDS1A57LlLW4hE8YE6Wg_2My2Orz7
+CONFIGURE_NO_PROVEDOR
 ```
 **Ambientes:** Production, Preview, Development
 
@@ -47,7 +47,7 @@ OPENROUTER_API_KEY
 ```
 **Valor:**
 ```
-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
+CONFIGURE_NO_PROVEDOR
 ```
 (Ou sua chave atualizada da OpenRouter)
 
@@ -66,7 +66,7 @@ openssl rand -base64 32
 ```
 **Valor temporário (use apenas para testar):**
 ```
-dev-secret-change-in-production-a1b2c3d4e5f6g7h8i9j0
+GERAR_SEGREDO_ALEATORIO
 ```
 **Ambientes:** Production, Preview, Development
 
@@ -83,7 +83,7 @@ openssl rand -base64 32
 ```
 **Valor temporário (use apenas para testar):**
 ```
-dev-refresh-secret-change-in-production-x1y2z3a4b5c6
+GERAR_SEGREDO_ALEATORIO
 ```
 **Ambientes:** Production, Preview, Development
 
@@ -121,7 +121,7 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_USER=your-email@gmail.com
-SMTP_PASSWORD=your-app-password
+SMTP_PASSWORD=CONFIGURE_NO_PROVEDOR
 SMTP_FROM=CondomTrack <noreply@condomtrack.com>
 ```
 
@@ -288,11 +288,11 @@ Para facilitar, aqui estão todas as variáveis formatadas:
 
 ```bash
 # OBRIGATÓRIAS
-DATABASE_URL=postgresql://postgres:Frajola%40212@db.ymwkhihsvkrxqqbizpbm.supabase.co:5432/postgres?sslmode=require
-NEXT_PUBLIC_SUPABASE_URL=https://ymwkhihsvkrxqqbizpbm.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_ffHDS1A57LlLW4hE8YE6Wg_2My2Orz7
-JWT_SECRET=dev-secret-change-in-production-a1b2c3d4e5f6g7h8i9j0
-JWT_REFRESH_SECRET=dev-refresh-secret-change-in-production-x1y2z3a4b5c6
+DATABASE_URL=postgresql://USER:PASSWORD@db.seu-projeto.supabase.co:5432/postgres?sslmode=require
+NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=CONFIGURE_NO_PROVEDOR
+JWT_SECRET=GERAR_SEGREDO_ALEATORIO
+JWT_REFRESH_SECRET=GERAR_SEGREDO_ALEATORIO
 NEXT_PUBLIC_APP_URL=https://SEU-PROJETO.vercel.app
 
 # OPCIONAIS (configurar depois)

@@ -1,7 +1,11 @@
 import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-do-not-use-in-production';
+function sessionSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < 32) throw new Error('Configure JWT_SECRET com pelo menos 32 caracteres.');
+  return secret;
+}
 const JWT_ISSUER = 'condomtrack';
 const JWT_AUDIENCE = 'condomtrack-resident';
 
@@ -40,7 +44,7 @@ interface FullJWTPayload extends ResidentJWTPayload {
  * @returns Signed JWT token
  */
 export function generateResidentToken(payload: ResidentJWTPayload): string {
-  return jwt.sign(payload, JWT_SECRET, {
+  return jwt.sign(payload, sessionSecret(), {
     expiresIn: TOKEN_EXPIRATION,
     issuer: JWT_ISSUER,
     audience: JWT_AUDIENCE,
@@ -55,7 +59,8 @@ export function generateResidentToken(payload: ResidentJWTPayload): string {
  */
 export function verifyResidentToken(token: string): ResidentJWTPayload | null {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET, {
+    const decoded = jwt.verify(token, sessionSecret(), {
+      algorithms: ['HS256'],
       issuer: JWT_ISSUER,
       audience: JWT_AUDIENCE,
     }) as FullJWTPayload;
@@ -126,5 +131,16 @@ export async function getResidentSession(): Promise<ResidentJWTPayload | null> {
     return null;
   }
 
-  return verifyResidentToken(sessionCookie.value);
+  const session = verifyResidentToken(sessionCookie.value);
+  if (!session?.isResident || !session.apartmentId || !session.condominiumId) return null;
+  const { prisma } = await import('./prisma');
+  const unit = await prisma.apartment.findFirst({
+    where: {
+      id: session.apartmentId, condominiumId: session.condominiumId,
+      active: true, condominium: { active: true },
+    },
+    select: { updatedAt: true },
+  });
+  if (!unit || !(Date.parse(session.loginAt) >= unit.updatedAt.getTime())) return null;
+  return session;
 }

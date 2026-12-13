@@ -22,11 +22,11 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://chegou-entrega.com"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://chegouentrega.com.br"),
   title: "Chegou Entrega - Sistema de Gerenciamento de Entregas",
   description: "Sistema completo de gerenciamento de entregas em condomínios com suporte para administradores e moradores. Rastreie, confirme e gerencie suas entregas com facilidade.",
   keywords: ["entrega", "condomínio", "gerenciamento", "rastreamento", "QR code"],
-  authors: [{ name: "Chegou Entrega", url: "https://chegou-entrega.com" }],
+  authors: [{ name: "Chegou Entrega", url: "https://chegouentrega.com.br" }],
   creator: "Chegou Entrega",
   publisher: "Chegou Entrega",
 
@@ -34,17 +34,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    url: "https://chegou-entrega.com",
+    url: "https://chegouentrega.com.br",
     siteName: "Chegou Entrega",
     title: "Chegou Entrega - Sistema de Gerenciamento de Entregas",
     description: "Sistema completo de gerenciamento de entregas em condomínios",
     images: [
       {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
+        url: "/logo.webp",
+        width: 600,
+        height: 220,
         alt: "Chegou Entrega",
-        type: "image/png",
+        type: "image/webp",
       },
     ],
   },
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     creator: "@chegouEntrega",
     title: "Chegou Entrega - Sistema de Gerenciamento de Entregas",
     description: "Sistema completo de gerenciamento de entregas em condomínios",
-    images: ["/og-image.png"],
+    images: ["/logo.webp"],
   },
 
   manifest: "/manifest.json",
@@ -92,7 +92,7 @@ export const metadata: Metadata = {
     "max-video-preview": -1,
   },
   alternates: {
-    canonical: "https://chegou-entrega.com",
+    canonical: "https://chegouentrega.com.br",
   },
 };
 

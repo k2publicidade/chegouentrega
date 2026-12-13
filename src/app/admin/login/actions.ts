@@ -43,7 +43,7 @@ export async function loginAction(prevState: LoginState, formData: FormData): Pr
 
         // 2. Check Admin Profile in Database
         const admin = await prisma.administrator.findUnique({
-            where: { authUserId: user.id },
+            where: { authUserId: user.id, condominium: { active: true } },
             select: { active: true },
         });
 

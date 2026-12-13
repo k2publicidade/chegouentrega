@@ -23,7 +23,7 @@ OPENROUTER_API_KEY=sua-chave-openrouter-aqui
 
 Exemplo (NÃO USE esta chave, é apenas demonstração):
 ```env
-OPENROUTER_API_KEY=sk-or-v1-a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0
+OPENROUTER_API_KEY=CONFIGURE_NO_PROVEDOR
 ```
 
 ### 3. Reinicie o servidor

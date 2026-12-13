@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { verifyResidentToken, ResidentJWTPayload } from '@/lib/resident-jwt';
+import { getResidentSession, ResidentJWTPayload } from '@/lib/resident-jwt';
 
 // Re-export for backwards compatibility
 export type ResidentSession = ResidentJWTPayload;
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Verify JWT token (checks signature, expiration, issuer, audience)
-    const sessionData = verifyResidentToken(sessionCookie.value);
+    const sessionData = await getResidentSession();
 
     if (!sessionData) {
       // Invalid or expired token, clear it

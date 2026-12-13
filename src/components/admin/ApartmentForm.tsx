@@ -27,6 +27,7 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
 
   // State for Access Code Modal
   const [accessCode, setAccessCode] = useState<string | null>(null);
+  const [emailAccepted, setEmailAccepted] = useState(false);
   const [showAccessCode, setShowAccessCode] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -130,7 +131,8 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
       }
 
       // If we have an access code (new apartment), show it
-      if (result.data.accessCode && !apartmentId) {
+      if (result.data.accessCode && (!apartmentId || result.codeChanged)) {
+        setEmailAccepted(result.emailAccepted === true);
         setAccessCode(result.data.accessCode);
         setShowAccessCode(true);
         return; // Don't redirect yet
@@ -380,11 +382,11 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
       <Dialog open={showAccessCode} onOpenChange={(open) => {
         if (!open) finishSubmission();
       }}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-2xl">✅ Apartamento Cadastrado!</DialogTitle>
+            <DialogTitle className="text-2xl">{apartmentId ? 'Acesso atualizado' : 'Apartamento cadastrado'}</DialogTitle>
             <DialogDescription className="text-base pt-2">
-              O código de acesso foi gerado com sucesso e um email foi enviado automaticamente para o morador.
+              Este código é pessoal. Compartilhe apenas com o morador responsável.
             </DialogDescription>
           </DialogHeader>
 
@@ -417,9 +419,9 @@ export function ApartmentForm({ apartmentId, initialValues, onSuccess }: Apartme
                   <span className="text-xl">📧</span>
                 </div>
                 <div>
-                  <p className="text-sm font-black text-emerald-900">Convite Enviado</p>
+                  <p className="text-sm font-black text-emerald-900">{emailAccepted ? 'Convite enviado' : 'Entregue o código ao morador'}</p>
                   <p className="text-xs font-medium text-emerald-700/80 leading-relaxed mt-1">
-                    O morador recebeu um email com este código e os links para baixar o app ou acessar o portal.
+                    {emailAccepted ? 'Se o e-mail não chegar, confira o endereço cadastrado e a pasta de spam.' : 'O envio por e-mail não foi confirmado. Oriente o morador a usar o código no portal.'}
                   </p>
                 </div>
               </div>

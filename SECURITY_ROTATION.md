@@ -10,7 +10,7 @@
 ## Checklist de Rotação de Credenciais
 
 ### 1. Banco de Dados Supabase PostgreSQL
-- [ ] Acessar: https://app.supabase.com/project/ymwkhihsvkrxqqbizpbm/settings/database
+- [ ] Acessar: https://app.supabase.com/project/seu-projeto/settings/database
 - [ ] Clicar em "Reset Database Password"
 - [ ] Copiar nova connection string (URI com pgbouncer)
 - [ ] Copiar connection string direta (porta 5432)
@@ -51,8 +51,8 @@ npm run prisma:studio
 ### 3. Resend API Key
 - [ ] Acessar: https://resend.com/api-keys
 - [ ] Copiar valores das chaves antigas (se houver):
-  - `re_K9ahQQVK_3ccbHrnyrHVZnQpyBtEGdNE1` (antiga 1)
-  - `re_QWSbVfmz_3yu4L8ch9XbweTbb5t4Nrpmt` (antiga 2)
+  - `CONFIGURE_NO_PROVEDOR` (antiga 1)
+  - `CONFIGURE_NO_PROVEDOR` (antiga 2)
 - [ ] Criar NOVA chave com nome: "CondomTrack Production"
 - [ ] Copiar nova chave
 - [ ] Revogar chaves antigas (clique em "Delete" ou "Revoke")
@@ -68,7 +68,7 @@ npm run prisma:studio
 ### 4. OpenRouter API Key (Vision API)
 - [ ] Acessar: https://openrouter.ai/keys
 - [ ] Copiar chave antiga (se houver):
-  - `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`
+  - `CONFIGURE_NO_PROVEDOR`
 - [ ] Criar NOVA chave com nome: "CondomTrack Prod - Vision API"
 - [ ] Copiar nova chave
 - [ ] Revogar chave antiga

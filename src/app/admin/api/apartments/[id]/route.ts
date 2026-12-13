@@ -1,3 +1,4 @@
+import { withResidentCode } from '@/lib/resident-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { createTenantPrisma } from '@/lib/prisma';
 import { apartmentSchema } from '@/lib/validators';
@@ -100,13 +101,14 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       }
     }
 
-    const apartment = await db.apartment.update({
-      where: { id: params.id },
-      data: {
+    const residentEmail = validated.residentEmail?.trim().toLowerCase() || null;
+    const changedResident = residentEmail !== (existing.residentEmail || null) ||
+      (validated.residentName || null) !== (existing.residentName || null);
+    const data = {
         number: validated.number,
         block: validated.block || null,
         residentName: validated.residentName || null,
-        residentEmail: validated.residentEmail || null,
+        residentEmail,
         residentPhone: validated.residentPhone || null,
         // Address fields for Smart Scan
         street: validated.street || null,
@@ -114,12 +116,16 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
         neighborhood: validated.neighborhood || null,
         cep: validated.cep || null,
         complement: validated.complement || null,
-      },
-    });
+    };
+    const where = { id: params.id, condominiumId: context.condominiumId };
+    const apartment = changedResident
+      ? await withResidentCode((tx, accessCode) => tx.apartment.update({ where, data: { ...data, accessCode } }))
+      : await db.apartment.update({ where, data });
 
     return NextResponse.json({
       success: true,
       data: apartment,
+      codeChanged: changedResident,
     });
   } catch (error) {
     if (error instanceof z.ZodError) {

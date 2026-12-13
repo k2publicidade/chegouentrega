@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { PremiumAnimatedLogo } from "@/components/ui/PremiumAnimatedLogo";
 
 const navItems = [
-  { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { name: "Visão geral", href: "/admin", icon: LayoutDashboard },
   { name: "Entregas", href: "/admin/deliveries", icon: Package },
   { name: "Apartamentos", href: "/admin/apartments", icon: Building2 },
   { name: "Assinatura", href: "/admin/billing", icon: CreditCard },

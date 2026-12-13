@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://chegou-entrega.com';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://chegouentrega.com.br';
 
   // Main public routes
   const routes: MetadataRoute.Sitemap = [

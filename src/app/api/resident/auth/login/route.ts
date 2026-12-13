@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { cookies } from 'next/headers';
 import { generateResidentToken, ResidentJWTPayload } from '@/lib/resident-jwt';
-import { publicApiRateLimiter, getClientIp } from '@/lib/rate-limiter';
+import { RateLimiter, getClientIp } from '@/lib/rate-limiter';
 
 // Rate limiter específico para login: 5 tentativas por minuto por IP
-const loginRateLimiter = publicApiRateLimiter;
+const loginRateLimiter = new RateLimiter({ maxTokens: 5, refillRate: 5 / 60, windowSeconds: 60 });
 
 export async function POST(request: NextRequest) {
   try {
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
       accessCode = accessCode.toString();
     }
 
-    if (!accessCode || typeof accessCode !== 'string' || accessCode.length !== 6) {
+    if (!accessCode || typeof accessCode !== 'string' || !/^\d{6}$/.test(accessCode)) {
       return NextResponse.json(
         { success: false, error: 'Código de acesso deve ter 6 dígitos' },
         { status: 400 }
@@ -46,9 +46,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Find apartment by access code
-    const apartment = await prisma.apartment.findFirst({
+    const matches = await prisma.apartment.findMany({
+      take: 2,
       where: {
-        accessCode: accessCode,
+        accessCode,
+        condominium: { active: true },
         active: true,
       },
       include: {
@@ -56,6 +58,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    const apartment = matches.length === 1 ? matches[0] : null;
     if (!apartment) {
       return NextResponse.json(
         { success: false, error: 'Código de acesso inválido' },
@@ -113,7 +116,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: `Erro ao processar login: ${error.message || 'Erro desconhecido'}`,
+        error: 'Erro ao processar login. Tente novamente.',
         details: process.env.NODE_ENV === 'development' ? JSON.stringify(error) : undefined
       },
       { status: 500 }

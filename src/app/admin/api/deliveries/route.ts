@@ -121,38 +121,49 @@ export async function POST(request: NextRequest) {
 
     const db = createTenantPrisma(context.condominiumId);
 
+    const apartment = await db.apartment.findFirst({
+      where: { id: validated.apartmentId, active: true },
+      select: { id: true },
+    });
+    if (!apartment) {
+      return NextResponse.json({ success: false, error: 'Apartamento não encontrado' }, { status: 404 });
+    }
+
     const qrCodeUnique = await generateUniqueQRCode();
 
-    const delivery = await db.delivery.create({
-      data: {
-        condominiumId: context.condominiumId,
-        apartmentId: validated.apartmentId,
-        trackingNumber: validated.trackingNumber,
-        orderNumber: validated.orderNumber || null,
-        qrCodeUnique,
-        sizeType: validated.sizeType,
-        arrivalDate: new Date(validated.arrivalDate),
-        arrivalTime: validated.arrivalTime,
-        notes: validated.notes || null,
-        status: 'PENDING',
-      },
-      include: {
-        apartment: true,
-      },
-    });
-
-    await db.deliveryHistory.create({
-      data: {
-        deliveryId: delivery.id,
-        previousStatus: 'PENDING',
-        newStatus: 'PENDING',
-        userType: 'ADMIN',
-        userId: context.userId,
-        notes: 'Entrega registrada no sistema',
-      },
-    });
-
     const qrCodeImage = await generateQRCodeImage(qrCodeUnique);
+    const delivery = await prisma.$transaction(async tx => {
+      const created = await tx.delivery.create({
+        data: {
+          condominiumId: context.condominiumId,
+          apartmentId: validated.apartmentId,
+          trackingNumber: validated.trackingNumber,
+          orderNumber: validated.orderNumber || null,
+          qrCodeUnique,
+          sizeType: validated.sizeType,
+          arrivalDate: new Date(validated.arrivalDate),
+          arrivalTime: validated.arrivalTime,
+          notes: validated.notes || null,
+          status: 'PENDING',
+        },
+        include: {
+          apartment: true,
+        },
+      });
+
+      await tx.deliveryHistory.create({
+        data: {
+          deliveryId: created.id,
+          previousStatus: 'PENDING',
+          newStatus: 'PENDING',
+          userType: 'ADMIN',
+          userId: context.userId,
+          notes: 'Entrega registrada no sistema',
+        },
+      });
+
+      return created;
+    });
 
     // Send email notification if resident has email
     if (delivery.apartment.residentEmail && delivery.apartment.accessCode) {

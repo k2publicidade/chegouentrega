@@ -3,28 +3,14 @@ import { createTenantPrisma, prisma } from '@/lib/prisma';
 import { apartmentSchema } from '@/lib/validators';
 import { z } from 'zod';
 import { getAdminApiContext } from '@/lib/auth-api-context';
-import { createClient } from '@supabase/supabase-js';
+
 import { canCreateApartment } from '@/lib/subscription-limits';
 import { trackApartmentCreated } from '@/services/usage-tracking-service';
-import { randomInt } from 'crypto';
+import { withResidentCode } from '@/lib/resident-access';
 
 // Force dynamic rendering - don't pre-render during build
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-
-// Admin client for user management (optional - only if service role key is provided)
-const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
-  ? createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false
-        }
-      }
-    )
-  : null;
 
 export async function GET(request: NextRequest) {
   try {
@@ -155,68 +141,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Generate cryptographically secure Access Code
-    const accessCode = randomInt(100000, 999999).toString();
-
-    let authUserId: string | null = null;
-
-    // Create Supabase User if email is provided and Supabase admin is configured
-    if (validated.residentEmail && supabaseAdmin) {
-      try {
-        // Check if a resident with this email already exists in our database
-        const existingResident = await prisma.resident.findFirst({
-          where: {
-            apartment: {
-              residentEmail: validated.residentEmail,
-            },
-          },
-          select: { authUserId: true },
-        });
-
-        if (existingResident?.authUserId) {
-          // User already exists, reuse their auth ID
-          authUserId = existingResident.authUserId;
-        } else {
-          // Try to create new user
-          const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
-            email: validated.residentEmail,
-            password: accessCode,
-            email_confirm: true,
-            user_metadata: {
-              name: validated.residentName,
-              phone: validated.residentPhone,
-              role: 'RESIDENT'
-            }
-          });
-
-          if (createError) {
-            // If user already exists in Supabase but not in our DB, get their ID
-            if (createError.message?.includes('already been registered') ||
-                createError.message?.includes('already exists')) {
-              // User exists in Supabase but not linked - we can't easily get their ID
-              // So we'll just skip linking for now
-              console.warn('User exists in Supabase but not linked to any apartment');
-            } else {
-              console.error('Error creating auth user:', createError.message);
-            }
-          } else if (newUser.user) {
-            authUserId = newUser.user.id;
-          }
-        }
-      } catch (error) {
-        console.error('Supabase admin error:', error);
-        // Continue without auth user creation
-      }
-    }
-
-    // Create apartment (condominiumId auto-added by tenant client)
-    const apartment = await db.apartment.create({
+    // Resident authentication uses the apartment code, independent of admin auth.
+    const apartment = await withResidentCode((tx, accessCode) => tx.apartment.create({
       data: {
         condominiumId: context.condominiumId,
         number: validated.number,
-        block: validated.block ?? null,
+        block: validated.block || null,
         residentName: validated.residentName ?? null,
-        residentEmail: validated.residentEmail ?? null,
+        residentEmail: validated.residentEmail?.trim().toLowerCase() || null,
         residentPhone: validated.residentPhone ?? null,
         accessCode: accessCode,
         // Address fields for Smart Scan
@@ -226,26 +158,10 @@ export async function POST(request: NextRequest) {
         cep: validated.cep ?? null,
         complement: validated.complement ?? null,
       },
-    });
+    }));
+    const accessCode = apartment.accessCode!;
 
-    // Create Resident record if we have an auth user
-    if (authUserId) {
-      try {
-        await db.resident.create({
-          data: {
-            apartmentId: apartment.id,
-            authUserId: authUserId,
-            name: validated.residentName || 'Morador',
-            phone: validated.residentPhone,
-            active: true
-          }
-        });
-      } catch (error) {
-        console.error('Error creating resident record:', error);
-        // Continue - apartment was created successfully
-      }
-    }
-
+    let emailAccepted = false;
     // Send access code email if resident email is provided
     if (validated.residentEmail) {
       try {
@@ -265,7 +181,7 @@ export async function POST(request: NextRequest) {
           accessCode: accessCode,
           condominiumName: condominium?.name || 'Condomínio'
         });
-        console.log('Access code email sent to:', validated.residentEmail);
+        emailAccepted = true;
       } catch (emailError) {
         console.error('Error sending access code email:', emailError);
         // Don't fail the apartment creation if email fails
@@ -279,6 +195,7 @@ export async function POST(request: NextRequest) {
       {
         success: true,
         data: apartment,
+        emailAccepted,
       },
       { status: 201 }
     );
