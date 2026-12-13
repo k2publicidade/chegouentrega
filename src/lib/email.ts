@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { emailSettings } from './email-settings';
 import { Resend } from 'resend';
 import AccessCodeEmail from '@/emails/AccessCode';
 import DeliveryNotificationEmail from '@/emails/DeliveryNotification';
@@ -55,13 +56,10 @@ export interface SendTrialExpirationParams {
   trialEndDate: string;
 }
 
-const defaultFrom = 'Chegou Entrega <notificacoes@chegouentrega.com.br>';
-
 async function send(to: string, subject: string, component: React.ReactElement, category: string) {
   const key = process.env.RESEND_API_KEY?.trim();
   if (!key || !key.startsWith('re_')) throw new Error('RESEND_API_KEY ausente ou inválida');
-  const configured = process.env.RESEND_FROM?.trim();
-  const from = configured && !/@resend\.dev\b/i.test(configured) ? configured : defaultFrom;
+  const { fromEmail: from } = emailSettings();
   // Render here so a template error cannot be mistaken for provider acceptance.
   const html = await render(component);
   const text = await render(component, { plainText: true });

@@ -57,7 +57,6 @@ export async function POST(request: NextRequest) {
           accessCode: apartment.accessCode,
           condominiumName: apartment.condominium.name,
         });
-        console.log(`Recovery code sent to ${email}`);
       } catch (emailError) {
         console.error('Failed to send recovery email:', emailError);
         // Don't fail the request, just log the error

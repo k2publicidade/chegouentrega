@@ -1,3 +1,4 @@
+import { emailSettings } from "@/lib/email-settings";
 import { NextRequest, NextResponse } from "next/server";
 import { getMasterApiContext, logAuditAction } from "@/lib/master-auth";
 import { prisma } from "@/lib/prisma";
@@ -54,22 +55,15 @@ export async function GET(request: NextRequest) {
       authProvider: "Supabase",
     };
 
+    const mail = emailSettings();
     // Feature flags (could be stored in DB in production)
     const featureFlags = {
-      emailNotifications: true,
+      emailNotifications: mail.keyPresent,
       smsNotifications: false,
       webhooks: false,
       apiAccess: true,
       advancedReports: true,
       multiLanguage: false,
-    };
-
-    // Email settings (masked for security)
-    const emailSettings = {
-      smtpHost: process.env.SMTP_HOST ? `${process.env.SMTP_HOST.substring(0, 10)}...` : "Não configurado",
-      smtpPort: process.env.SMTP_PORT || "587",
-      smtpUser: process.env.SMTP_USER ? `${process.env.SMTP_USER.substring(0, 5)}...` : "Não configurado",
-      fromEmail: process.env.SMTP_FROM || "noreply@chegauentrega.com",
     };
 
     return NextResponse.json({
@@ -84,7 +78,7 @@ export async function GET(request: NextRequest) {
       },
       systemInfo,
       featureFlags,
-      emailSettings,
+      emailSettings: mail,
     });
   } catch (error) {
     console.error("Erro ao buscar configurações:", error);

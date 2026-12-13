@@ -33,3 +33,20 @@ it('fails safely without a key', async () => {
   await expect(sendAccessCodeEmail(resident)).rejects.toThrow('RESEND_API_KEY');
   expect(mockSend).not.toHaveBeenCalled();
 });
+
+it('exposes only the sender and configuration indicators in master settings', async () => {
+  const { emailSettings } = await import('../email-settings');
+  const previous = process.env.CRON_SECRET;
+  try {
+    process.env.CRON_SECRET = 'scheduler-test';
+    expect(emailSettings()).toEqual({
+      provider: 'Resend', fromEmail: 'Chegou Entrega <notificacoes@chegouentrega.com.br>',
+      keyPresent: true, cronSecretPresent: true,
+    });
+    delete process.env.RESEND_API_KEY;
+    expect(emailSettings().keyPresent).toBe(false);
+  } finally {
+    if (previous === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = previous;
+  }
+});

@@ -27,28 +27,9 @@ CRON_SECRET=seu_token_secreto_aqui
 
 ##### Opção A: Vercel Cron (Recomendado para Vercel)
 
-1. Crie `vercel.json` na raiz do projeto:
-```json
-{
-  "crons": [{
-    "path": "/api/cron/trial-expiration",
-    "schedule": "0 10 * * *"
-  }]
-}
-```
+O `vercel.json` do projeto já agenda os alertas para as 13h UTC (10h de Brasília) e a renovação dos contadores no primeiro dia do mês. Preserve os dois agendamentos.
 
-2. Configure `CRON_SECRET` nas variáveis de ambiente da Vercel:
-   - Dashboard Vercel → Seu Projeto → Settings → Environment Variables
-   - Adicione: `CRON_SECRET` = `seu_token_secreto`
-
-3. Faça deploy:
-```bash
-git add vercel.json
-git commit -m "Add Vercel cron configuration"
-git push
-```
-
-**Nota**: Vercel Cron está disponível apenas em planos Pro ou superior. Para plano Hobby, use uma das outras opções.
+Configure `CRON_SECRET`, `RESEND_API_KEY` e `RESEND_FROM` em produção na Vercel. Use um remetente do domínio verificado no Resend. Publique novamente e confira o histórico de execuções no painel da Vercel e o resultado do envio no Resend. Use apenas um agendador para evitar avisos duplicados.
 
 ##### Opção B: Serviço de Cron Externo (Gratuito)
 
@@ -169,7 +150,7 @@ Verifique os logs da sua aplicação para monitorar a execução.
 - **Solução**: Verifique se o header `Authorization: Bearer SEU_TOKEN` está correto
 
 **Problema**: Emails não estão sendo enviados
-- **Solução**: Verifique configuração de email (SMTP ou Resend) no `.env`
+- **Solução**: Confira a chave de envio, o remetente e a verificação do domínio no Resend
 - Veja logs para mensagens de erro específicas
 
 **Problema**: Cron não está executando

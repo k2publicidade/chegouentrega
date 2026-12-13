@@ -66,19 +66,14 @@ interface SettingsData {
     multiLanguage: boolean;
   };
   emailSettings: {
-    smtpHost: string;
-    smtpPort: string;
-    smtpUser: string;
+    provider: string;
+    keyPresent: boolean;
+    cronSecretPresent: boolean;
     fromEmail: string;
   };
 }
 
 const featureLabels: Record<string, { label: string; description: string; icon: React.ElementType }> = {
-  emailNotifications: {
-    label: "Notificações por Email",
-    description: "Enviar emails para moradores sobre entregas",
-    icon: Mail,
-  },
   smsNotifications: {
     label: "Notificações por SMS",
     description: "Enviar SMS para moradores (requer integração)",
@@ -299,26 +294,29 @@ export default function SettingsPage() {
             <Separator className="bg-white/10" />
             <h4 className="text-white/80 text-sm font-medium flex items-center gap-2">
               <Mail className="h-4 w-4" />
-              Configurações de Email
+              Envio de e-mail
             </h4>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-white/60">SMTP Host</p>
-                <p className="text-white/70 font-mono text-xs">{data.emailSettings.smtpHost}</p>
+                <p className="text-white/60">Provedor</p>
+                <p className="text-white/70 font-mono text-xs">{data.emailSettings.provider}</p>
               </div>
               <div>
-                <p className="text-white/60">Porta</p>
-                <p className="text-white/70 font-mono">{data.emailSettings.smtpPort}</p>
+                <p className="text-white/60">Chave de envio</p>
+                <p className="text-white/70 font-mono">{data.emailSettings.keyPresent ? "Presente" : "Ausente ou inválida"}</p>
               </div>
               <div>
-                <p className="text-white/60">Usuário</p>
-                <p className="text-white/70 font-mono text-xs">{data.emailSettings.smtpUser}</p>
+                <p className="text-white/60">Chave do agendador</p>
+                <p className="text-white/70 font-mono text-xs">{data.emailSettings.cronSecretPresent ? "Presente" : "Ausente"}</p>
               </div>
               <div>
                 <p className="text-white/60">Remetente</p>
-                <p className="text-white/70 font-mono text-xs">{data.emailSettings.fromEmail}</p>
+                <p className="text-white/70 font-mono text-xs break-all">{data.emailSettings.fromEmail}</p>
               </div>
             </div>
+            <p className="text-xs text-white/70">
+              A presença das chaves não confirma a entrega. Confira o domínio e os registros de envio no Resend.
+            </p>
           </div>
         </motion.div>
 
